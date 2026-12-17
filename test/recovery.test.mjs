@@ -60,7 +60,7 @@ test(
     assert.deepEqual(saved.nextNodeIds, ['repair']);
     child.kill('SIGKILL');
     assert.equal((await exit)[1], 'SIGKILL');
-    const recovery = answers('MINIMUM');
+    const recovery = answers('UPGRADE');
     const summary = await run({ root, dir, model: recovery.model });
     assert.equal(summary.verdict, 'PROPOSE');
     assert.equal(summary.resumed, true);
@@ -159,6 +159,6 @@ test('the repair agent gets the diagnosis and exact pins, never raw manifest tex
     assert.match(prompt, /22\.18\.0/);
     assert.doesNotMatch(prompt, /private-sentinel|\{\{/);
   }
-  assert.match(prompts[1], /diagnosis is UPGRADE/);
+  assert.match(prompts[1], /Diagnosis is UPGRADE/);
   assert.doesNotMatch(read(join(dir, 'checkpoint.json')), /private-sentinel/);
 });

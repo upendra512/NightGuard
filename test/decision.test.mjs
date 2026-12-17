@@ -38,3 +38,29 @@ test('a named choice is resolved only against the inspected versions', () => {
   assert.equal(decide(newer, 'KEEP', normalize('MINIMUM')).verdict, 'REVIEW');
   assert.equal(decide(newer, 'KEEP', normalize('CURRENT')).verdict, 'SKIP');
 });
+
+test('action labels cannot bypass version comparison or the file allowlist', () => {
+  const newer = { ...facts, current: '24.1.0' };
+  assert.deepEqual(decide(facts, 'UPGRADE', 'UPGRADE'), {
+    verdict: 'PROPOSE',
+    proposed: '22.18.0',
+    verified: true,
+  });
+  assert.deepEqual(decide(newer, 'KEEP', 'KEEP'), {
+    verdict: 'SKIP',
+    proposed: '24.1.0',
+    verified: true,
+  });
+  for (const input of [facts, newer, { ...facts, current: facts.minimum }]) {
+    for (const [diagnosis, action] of [
+      ['UPGRADE', 'KEEP'],
+      ['KEEP', 'UPGRADE'],
+    ]) {
+      assert.equal(decide(input, diagnosis, action).verified, false);
+    }
+  }
+  assert.equal(decide(newer, 'UPGRADE', 'UPGRADE').verdict, 'REVIEW');
+  assert.equal(decide(facts, 'KEEP', 'KEEP').verdict, 'REVIEW');
+  assert.equal(decide({ ...facts, file: '.env' }, 'UPGRADE', 'UPGRADE').verdict, 'BLOCK');
+  assert.equal(decide(facts, 'UPGRADE', 'UPGRADE\nsecond line').verdict, 'BLOCK');
+});

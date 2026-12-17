@@ -33,7 +33,7 @@ A small model may return prose instead of the requested label or version. NightG
 ## How it works
 
 1. The inspector reads a bounded manifest and exactly one regular root file, either `.nvmrc` or `.node-version`. The supported format is an exact numeric version followed by LF and an engine of the form `>=x.y.z`. Complex ranges, links and ambiguous pins are refused.
-2. Two agents run through Omega. The first diagnoses the mismatch. The second agent chooses between the current pin and the engine minimum. The verifier resolves those labels against the original files. Tirion runs in an empty temporary directory in Ask mode with tools denied. Only validated versions and a bounded classification go into the prompts.
+2. Two agents run through Omega. The first diagnoses the mismatch. The second agent chooses between the current pin and the engine minimum. The verifier resolves UPGRADE to the engine minimum and KEEP to the current version, then checks that the action fits the facts. Tirion runs in an empty temporary directory in Ask mode with tools denied. Only validated versions and a bounded classification go into the prompts.
 3. The verifier checks an allowlist, numeric ordering and the independent `semver` library. It rereads the inputs before exporting any diff. A verified proposal only proves version compatibility.
 4. Each Omega checkpoint is saved by atomic rename. Rerun the same command after an interruption. Unchanged inputs reuse completed steps. If the pin or manifest changes, the CLI starts a distinct run.
 
