@@ -2,7 +2,7 @@
 
 **Catch a broken Node.js version pin before the next CI run.** A maintainer upgrades a dependency and raises the minimum Node version in `package.json`. CI still installs an older version from `.nvmrc`. NightGuard checks the mismatch, proposes a one-line diff and leaves the decision to the maintainer.
 
-A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift) project by Upendra Singh. This first milestone processes one repository per invocation.
+A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift) project by Upendra Singh. The overnight watcher also checks CI, SonarQube Cloud and new releases of the four public packages NightGuard uses.
 
 ## Try the tests
 
@@ -30,6 +30,24 @@ The tests run real Omega workflows with controlled model replies. One launches a
 
 A small model may return prose instead of the requested label or version. NightGuard rejects such a response. The CLI exits 2 for an unverified decision and 1 on execution errors.
 
+## Watch this repository
+
+With Tirion configured as above, run this from a clean Git checkout of NightGuard on main.
+
+```sh
+npm run shift -- full 370 10
+```
+
+The two numbers are the duration and interval in minutes. There is an immediate scan and a final scan at or after the deadline. In full mode, the Node pin check is cached by revision and file fingerprint. Two Omega reviewers take fresh observations each time.
+
+- The CI reviewer checks the main push to `tests.yml` for the exact observed commit. SonarQube results must match the same revision and analysis ID. Missing, stale and failed gates all require review. The public project key defaults to `upendra512_NightGuard` and can be set with `NIGHTGUARD_SONAR`.
+- The package reviewer compares the four direct pins to stable npm releases. It distinguishes major, minor and patch updates, and flags a pin ahead of the registry. The fixed list of names prevents sending private dependency names to npm.
+- The reviewers see only categories. A source failure, changed revision, rejected answer or outstanding repair keeps the combined result at REVIEW. Read the **Reason** column first. KEEP describes this observation only.
+
+The output directory contains `morning.md` and a timestamped `events.jsonl`. Keep the separate local pin checkpoints private. A new invocation starts a fresh clock. Modes `ci` and `packages` let you run either reviewer separately.
+
+The [live check](../../actions/workflows/probe.yml) uses a checksum-verified local model on GitHub Actions. Its short smoke test exercises real APIs and model calls. Success means the watcher produced observations. Check the report separately for findings. The model server restricts generated labels to KEEP, UPGRADE or REVIEW. The policy still checks each answer.
+
 ## How it works
 
 1. The inspector reads a bounded manifest and exactly one regular root file, either `.nvmrc` or `.node-version`. The supported format is an exact numeric version followed by LF and an engine of the form `>=x.y.z`. Complex ranges, links and ambiguous pins are refused.
@@ -41,7 +59,7 @@ Run one process at a time per target. Use a trusted local home directory. Keep c
 
 ## Build notes
 
-Tirion with a local Qwen2.5-Coder model drafted the Omega workflow, policy and report. Codex assisted with design, integration, corrections, testing and documentation. See [acceptance criteria](docs/acceptance.md) for the checks and outstanding event evidence.
+Tirion with a local Qwen2.5-Coder model drafted the Omega workflow, policy, reports, timer, reviewers and data source adapters. Codex assisted with design, integration, corrections, testing and documentation. See [acceptance criteria](docs/acceptance.md) for the checks and outstanding event evidence.
 
 The SonarQube Cloud gate and unattended six-hour run are pending. The fixture and tests do not count as an overnight run.
 

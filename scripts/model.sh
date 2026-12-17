@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Ubuntu x86-64 runner only. Model, credentials and CLI stay outside the checkout.
+set -euo pipefail
+umask 077
+token=${NIGHTGUARD_GITHUB_TOKEN:-}
+unset NIGHTGUARD_GITHUB_TOKEN
+base=$(mktemp -d "${RUNNER_TEMP:?}/model.XXXXXXXX")
+repo=$PWD
+export HOME="$base/home"
+export TIRION_HOME="$HOME/.tirion"
+export TIRION_INSTALL_DIR="$base/bin"
+export PATH="$TIRION_INSTALL_DIR:$PATH"
+mkdir -p "$TIRION_HOME/config"
+cd "$base"
+
+download() {
+  curl -fsSL --proto '=https' --retry 3 --connect-timeout 20 --max-time 480 "$1" -o "$2"
+  printf '%s  %s\n' "$3" "$2" | sha256sum --check
+}
+
+download 'https://raw.githubusercontent.com/tirioncode/tirion/b946053fcb43271d49a7dc316d85addf8b53f1e5/install.sh' \
+  install.sh 1ea60f9dd00cc6401eb2dc081fb68b575a24ca1bbd54aabc2fa09ffa2220700f
+sh install.sh --no-shell-update --no-app --version 0.5.0.983
+echo '22a1619cc370d24c17693130c14bf692a53ee1a862beb4b0b7d73aa11a35b919  bin/tirion' | sha256sum --check
+download 'https://github.com/ggml-org/llama.cpp/releases/download/b13432/llama-b13432-bin-ubuntu-x64.tar.gz' \
+  llama.tar.gz ee23fa6e0a32f9f5f6ffe9d3f8fb7cf638d4ec9c5df76a4bdae9b61b1f31c37f
+tar -xzf llama.tar.gz
+download 'https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf' \
+  coder.gguf cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046
+cat > "$TIRION_HOME/config/user-settings.toml" <<'SETTINGS'
+[provider_profiles.llamacpp]
+base_url = "http://127.0.0.1:9931/v1"
+authentication = { primary = { source = "none" } }
+
+[model_profiles.local]
+provider_profile = "llamacpp"
+base_model = "qwen2.5-coder"
+
+[roles]
+build = "local"
+ask = "local"
+plan = "local"
+SETTINGS
+
+export TIRION_OFFLINE=1
+export NO_PROXY=localhost,127.0.0.1
+export no_proxy="$NO_PROXY"
+./llama-b13432/llama-server --model coder.gguf --alias qwen2.5-coder --host 127.0.0.1 --port 9931 \
+  --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja --grammar 'root ::= "KEEP" | "UPGRADE" | "REVIEW"' --no-webui --no-warmup >server.log 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+for i in {1..90}; do
+  kill -0 "$pid"
+  if curl -fsS --max-time 2 http://127.0.0.1:9931/health >/dev/null 2>&1; then
+    echo "Loopback model ready"
+    cd "$repo"
+    NIGHTGUARD_GITHUB_TOKEN="$token" node src/shift.mjs "$@"
+    exit 0
+  fi
+  sleep 1
+done
+echo "Model server unavailable" >&2
+exit 1

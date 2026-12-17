@@ -1,0 +1,33 @@
+import semver from 'semver';
+import { isPin } from './policy.mjs';
+
+// Only these public package names can leave the checkout.
+const names = [
+  '@future-agi/omega-core',
+  '@future-agi/omega-sdk',
+  '@future-agi/omega-memory',
+  'semver',
+];
+
+export async function checkPackage(name, current, get = fetch) {
+  if (!names.includes(name) || !isPin(current))
+    throw new TypeError('Expected a known public package and an exact version');
+  const unknown = { name, current, latest: null, change: 'unknown' };
+  const url = 'https://registry.npmjs.org/' + name.replace('/', '%2F') + '/latest';
+  try {
+    const response = await get(url, { signal: AbortSignal.timeout(12000), redirect: 'error' });
+    if (!response.ok) return unknown;
+    const data = await response.json();
+    const latest = data.version;
+    if (data.name !== name || !isPin(latest)) return unknown;
+    if (current === latest) return { name, current, latest, change: 'current' };
+    const change = semver.gt(current, latest) ? 'ahead' : semver.diff(current, latest);
+    return { name, current, latest, change };
+  } catch {
+    return unknown;
+  }
+}
+
+export function releases(dependencies, get) {
+  return Promise.all(names.map((name) => checkPackage(name, dependencies[name], get)));
+}

@@ -1,0 +1,56 @@
+name: NightGuard live check
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/probe.yml
+      - scripts/model.sh
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      mode:
+        required: true
+        type: string
+      minutes:
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run Omega with local Tirion and collect read-only observations
+        env:
+          MODE: ${{ inputs.mode || 'full' }}
+          MINUTES: ${{ inputs.minutes || 1 }}
+          NIGHTGUARD_SONAR: ${{ vars.NIGHTGUARD_SONAR }}
+          NIGHTGUARD_GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/model.sh "$MODE" "$MINUTES" 10 "$RUNNER_TEMP/report"
+      - name: Publish the morning report
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/report/morning.md"; then
+            cat "$RUNNER_TEMP/report/morning.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: observations-${{ inputs.mode || 'smoke' }}
+          path: |
+            ${{ runner.temp }}/report/events.jsonl
+            ${{ runner.temp }}/report/morning.md
+          if-no-files-found: error
+          retention-days: 14

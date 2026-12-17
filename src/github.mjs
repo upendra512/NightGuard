@@ -1,0 +1,38 @@
+import { isRevision } from './sonar.mjs';
+
+export async function latest(repo, get = fetch, token) {
+  if (
+    typeof repo !== 'string' ||
+    !/^[a-zA-Z0-9-]{1,39}\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,99}$/.test(repo)
+  ) {
+    throw new TypeError('Expected owner/repository');
+  }
+  async function read(path) {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const response = await get('https://api.github.com/repos/' + repo + path, {
+      headers,
+      redirect: 'error',
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error('GitHub unavailable');
+    return response.json();
+  }
+  const { sha } = await read('/commits/main');
+  if (!isRevision(sha)) throw new Error('Missing main revision');
+  const fallback = { sha, ci: 'unknown' };
+  try {
+    const data = await read(
+      '/actions/workflows/tests.yml/runs?branch=main&event=push&head_sha=' + sha + '&per_page=1',
+    );
+    const run = data.workflow_runs?.[0];
+    if (run?.head_sha !== sha || run.head_branch !== 'main' || run.event !== 'push')
+      return fallback;
+    if (run.status !== 'completed') return { sha, ci: 'pending' };
+    if (['success', 'failure', 'cancelled'].includes(run.conclusion))
+      return { sha, ci: run.conclusion };
+  } catch {
+    // Keep the observed revision for SonarQube even if Actions is unavailable.
+  }
+  return fallback;
+}

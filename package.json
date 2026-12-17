@@ -10,6 +10,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "shift": "node src/shift.mjs",
     "start": "node src/main.mjs"
   },
   "dependencies": {

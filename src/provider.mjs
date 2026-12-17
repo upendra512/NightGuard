@@ -21,7 +21,8 @@ const configNames = [
 // label or an exact version crosses the handoff or enters an Omega checkpoint.
 export function normalize(text) {
   const value = typeof text === 'string' ? text.trim() : '';
-  if (['KEEP', 'UPGRADE', 'MINIMUM', 'CURRENT'].includes(value) || isPin(value)) return value;
+  if (['KEEP', 'UPGRADE', 'MINIMUM', 'CURRENT', 'REVIEW'].includes(value) || isPin(value))
+    return value;
   return 'INVALID';
 }
 
