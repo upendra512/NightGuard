@@ -1,0 +1,79 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { promisify } from 'node:util';
+import { isPin } from './policy.mjs';
+
+const exec = promisify(execFile);
+const configNames = [
+  'HOME',
+  'PATH',
+  'TIRION_HOME',
+  'TIRION_SETTINGS_PATH',
+  'USERPROFILE',
+  'SystemRoot',
+  'TEMP',
+  'TMPDIR',
+];
+
+// Treat all text from a coding assistant as untrusted. Nothing except a known
+// label or an exact version crosses the handoff or enters an Omega checkpoint.
+export function normalize(text) {
+  const value = typeof text === 'string' ? text.trim() : '';
+  if (value === 'KEEP' || value === 'UPGRADE' || isPin(value)) return value;
+  return 'INVALID';
+}
+
+async function ask(prompt) {
+  if (typeof prompt !== 'string' || !prompt || prompt.length > 1024)
+    throw new Error('Unexpected input');
+  const cwd = await mkdtemp(join(tmpdir(), 'nightguard-ask-'));
+  try {
+    const env = Object.fromEntries(
+      configNames.filter((k) => process.env[k]).map((k) => [k, process.env[k]]),
+    );
+    const { stdout } = await exec(
+      'tirion',
+      [
+        '--mode',
+        'ask',
+        '--no-subagents',
+        '--deny-tool',
+        '*',
+        '--no-memory-auto-save',
+        '--prompt-permission-mode',
+        'fail-on-ask',
+        '--timeout',
+        '320',
+        '--max-model-requests',
+        '1',
+        '--max-output-tokens',
+        '90',
+        '--format',
+        'result-json',
+        '--prompt',
+        prompt,
+      ],
+      { cwd, env: { ...env, TIRION_OFFLINE: '1' }, timeout: 340000, maxBuffer: 1048576 },
+    );
+    const data = JSON.parse(stdout);
+    if (data.outcome?.status !== 'completed') throw new Error('Incomplete response');
+    return normalize(data.final_text);
+  } catch {
+    throw new Error('Check the Tirion CLI and your local model server.');
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+}
+
+export function tirionProvider() {
+  return {
+    id: 'tirion-local',
+    supports: ['text'],
+    async generate({ messages }) {
+      const prompt = messages.findLast((m) => m.role === 'user')?.content;
+      return { content: await ask(prompt) };
+    },
+  };
+}

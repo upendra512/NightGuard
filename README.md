@@ -1,20 +1,48 @@
 # NightGuard
 
-A developer upgrades a package and its minimum Node version. The CI runner still reads an older pin from `.nvmrc`. NightGuard checks the mismatch, prepares the smallest possible repair and leaves a maintainer a patch to review in the morning.
+**Catch a broken Node.js version pin before the next CI run.** A maintainer upgrades a dependency and raises the minimum Node version in `package.json`. CI still installs an older version from `.nvmrc`. NightGuard checks the mismatch, proposes a one-line diff and leaves the decision to the maintainer.
 
-This is a solo [Night Shift](https://www.wemakedevs.org/hackathons/nightshift) project by Upendra Singh. Work in progress.
+A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift) project by Upendra Singh. This first milestone processes one repository per invocation.
 
-## First milestone
+## Try the tests
 
-- Read a repository's Node engine requirement and one version pin. Pass only validated version numbers to the agents.
-- Give diagnosis and repair to separate Omega agents backed by Tirion. Persist their progress after each step.
-- Recheck the suggestion with deterministic policy and an independent semver check. Reject unrelated paths and unexpected output. Keep every suggestion local.
-- Show the exact before and after values, outstanding checks and human decision in a morning report.
+Use Node.js 22.18.0 or later and Git. Tests make no API calls.
 
-The sample in `examples/legacy` deliberately pins Node 20.12.2 against a minimum of 22.18.0. It is a test fixture. No qualifying overnight run has been recorded.
+```sh
+npm ci --ignore-scripts
+npm test
+```
 
-## Development
+The tests run real Omega workflows with controlled model replies. One launches a child process, kills it during its second agent call, resumes the saved checkpoint and checks that the diagnosis is not repeated. It runs `git apply --check` on the resulting diff and confirms the input file did not change.
 
-Use Node.js 22.18.0 or later. Run `npm ci --ignore-scripts` to install the locked Omega packages and semver. The [acceptance criteria](docs/acceptance.md) define this first repair.
+## Run with a local model
 
-Tirion is the planned build tool and agent backend. Codex assisted with setup, design and the test harness. MIT licensed.
+1. Install [Tirion](https://www.tirioncode.com/docs/) and configure a [local model](https://www.tirioncode.com/docs/local-models/) for Ask mode. Start its server on loopback. The integration uses Tirion 0.5.0.983 flags and runs with external model connections disabled.
+2. From this checkout run `npm start -- ./examples/legacy`. This sample intentionally pins 20.12.2 against an engine minimum of 22.18.0. Replace the path with a trusted checkout for a real scan.
+3. Open the printed run directory under `~/.nightguard/`. Read `morning.md` and inspect `repair.patch` if one was produced. Review before applying anything. No command in NightGuard pushes or merges changes.
+
+| Decision | What happened |
+| --- | --- |
+| PROPOSE | Both checks agree. The patch targets the declared minimum. |
+| SKIP | The current pin already satisfies the engine range. |
+| REVIEW | The agents or the checks disagree. No patch is written. |
+| BLOCK | A proposed value or file is outside policy. No patch is written. |
+
+A small model may return prose instead of the requested label or version. NightGuard rejects such a response. The CLI exits 2 for an unverified decision and 1 on execution errors.
+
+## How it works
+
+1. The inspector reads a bounded manifest and exactly one regular root file, either `.nvmrc` or `.node-version`. The supported format is an exact numeric version followed by LF and an engine of the form `>=x.y.z`. Complex ranges, links and ambiguous pins are refused.
+2. Two agents run through Omega. The first diagnoses the mismatch. Its answer is passed to a second agent that suggests a pin. Tirion runs in an empty temporary directory in Ask mode with tools denied. Only validated versions and a bounded classification go into the prompts.
+3. The verifier checks an allowlist, numeric ordering and the independent `semver` library. It rereads the inputs before exporting any diff. A verified proposal only proves version compatibility.
+4. Each Omega checkpoint is saved by atomic rename. Rerun the same command after an interruption. Unchanged inputs reuse completed steps. If the pin or manifest changes, the CLI starts a distinct run.
+
+Run one process at a time per target. Use a trusted local home directory. Keep checkpoints private. The timestamped `events.jsonl` records progress without raw agent replies. A completed run is cached by path and input fingerprint.
+
+## Build notes
+
+Tirion with a local Qwen2.5-Coder model drafted the Omega workflow, policy and report. Codex assisted with design, integration, corrections, testing and documentation. See [acceptance criteria](docs/acceptance.md) for the checks and outstanding event evidence.
+
+The SonarQube Cloud gate and unattended six-hour run are pending. The fixture and tests do not count as an overnight run.
+
+[MIT license](LICENSE)

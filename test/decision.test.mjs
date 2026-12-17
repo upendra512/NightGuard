@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalize } from '../src/provider.mjs';
+import { decide } from '../src/decide.mjs';
+
+const facts = { file: '.nvmrc', current: '22.9.0', minimum: '22.18.0' };
+test('strict handoff ignores arbitrary model output', () => {
+  for (const value of [false, {}, '', 'UPGRADE extra', '22.18.0\nsecond line', 'Use 22.18.0']) {
+    assert.equal(normalize(value), 'INVALID');
+  }
+  for (const value of ['UPGRADE', 'KEEP', '22.18.0']) assert.equal(normalize(value + '\n'), value);
+});
+test('a maintainer receives a patch only when both checks agree', () => {
+  assert.deepEqual(decide(facts, 'UPGRADE', '22.18.0'), {
+    verdict: 'PROPOSE',
+    proposed: '22.18.0',
+    verified: true,
+  });
+  assert.equal(decide(facts, 'KEEP', '22.18.0').verdict, 'REVIEW');
+  assert.equal(decide(facts, 'UPGRADE', '22.17.9').verdict, 'REVIEW');
+  assert.equal(decide(facts, 'UPGRADE', '22.18.1').verdict, 'REVIEW');
+  assert.equal(decide(facts, 'UPGRADE', '22.18.0\nBAD').verdict, 'BLOCK');
+  const newer = { ...facts, current: '24.2.1' };
+  assert.equal(decide(newer, 'KEEP', '24.2.1').verdict, 'SKIP');
+  assert.equal(decide(newer, 'KEEP', '22.18.0').verdict, 'REVIEW');
+});

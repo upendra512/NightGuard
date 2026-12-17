@@ -17,7 +17,12 @@ export function isPin(value) {
 }
 
 export function authorize({ file, current, minimum, proposed }) {
-  if (!['.nvmrc', '.node-version'].includes(file) || !isPin(current) || !isPin(minimum) || !isPin(proposed)) {
+  if (
+    !['.nvmrc', '.node-version'].includes(file) ||
+    !isPin(current) ||
+    !isPin(minimum) ||
+    !isPin(proposed)
+  ) {
     return 'BLOCK';
   }
 
