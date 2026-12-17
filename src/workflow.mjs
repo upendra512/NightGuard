@@ -20,7 +20,7 @@ export function buildCrew(model, onEvent) {
   const secondSpec = {
     id: 'repair',
     name: 'Recommend a single version',
-    instructions: `If diagnosis is UPGRADE, return the exact minimum version. If KEEP, return the current version. Otherwise return INVALID. Diagnosis: {{nodes.diagnose.content}}. Current: {{input.current}}. Minimum: {{input.minimum}}. Output only a single version number like 1.2.3 without formatting or explanation.`,
+    instructions: `Choose a Node.js version to pin. The diagnosis is {{nodes.diagnose.content}}. The installed version is {{input.current}} and the package requires at least {{input.minimum}}. UPGRADE selects the minimum required version. KEEP selects the installed version. Reply with only the selected version number. Selected version:`,
     model: model.id,
     tools: [],
   };

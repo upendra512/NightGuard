@@ -15,7 +15,7 @@ async function main(args) {
   const root = realpathSync(args[0]);
   const { fingerprint, file, current, minimum } = inspect(root);
   const id = createHash('sha256')
-    .update(JSON.stringify([root, fingerprint]))
+    .update(JSON.stringify(['pin-workflow-v2', root, fingerprint]))
     .digest('hex');
   const dir = join(homedir(), '.nightguard', id);
   console.log(`Checking ${file} at ${current} against Node >=${minimum}`);

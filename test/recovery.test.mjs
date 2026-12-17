@@ -131,3 +131,34 @@ test('a crash after the final checkpoint can rebuild the report without model ca
   assert.equal(restart.count(), 0);
   assert.ok(existsSync(join(dir, 'morning.md')));
 });
+
+test('the repair agent gets the diagnosis and exact pins, never raw manifest text', async (t) => {
+  const { root, dir } = fixture(t);
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({
+      name: 'private-sentinel',
+      description: 'This content must never leave inspection.',
+      engines: { node: '>=22.18.0' },
+    }),
+  );
+  const prompts = [];
+  const model = {
+    id: 'unit-test',
+    supports: ['text'],
+    async generate(request) {
+      prompts.push(request.messages.findLast((m) => m.role === 'user').content);
+      return { content: prompts.length === 1 ? 'UPGRADE' : '22.18.0' };
+    },
+  };
+  const summary = await run({ root, dir, model });
+  assert.equal(summary.verdict, 'PROPOSE');
+  assert.equal(prompts.length, 2);
+  for (const prompt of prompts) {
+    assert.match(prompt, /20\.12\.2/);
+    assert.match(prompt, /22\.18\.0/);
+    assert.doesNotMatch(prompt, /private-sentinel|\{\{/);
+  }
+  assert.match(prompts[1], /diagnosis is UPGRADE/);
+  assert.doesNotMatch(read(join(dir, 'checkpoint.json')), /private-sentinel/);
+});
