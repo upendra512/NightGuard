@@ -1,0 +1,5 @@
+{
+  "name": "legacy-worker",
+  "private": true,
+  "engines": { "node": ">=22.18.0" }
+}

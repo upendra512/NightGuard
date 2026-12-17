@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.nightguard/
+.scannerwork/
+coverage/
+runs/*
+!runs/README.md
+*.log
+*.pem
+.DS_Store
