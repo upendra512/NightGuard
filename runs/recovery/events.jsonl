@@ -1,0 +1,8 @@
+{"time":"2026-12-17T19:59:22.763Z","event":"start","file":".nvmrc","fingerprint":"b8bbfb6a138390949b0a64d015a90c1d55836563eb9a89666d1adef0433b3edf","model":"tirion-local"}
+{"time":"2026-12-17T19:59:22.798Z","event":"checkpoint","step":0,"phase":"after_superstep","next":["diagnose"],"completed":["input"]}
+{"time":"2026-12-17T20:00:04.083Z","event":"checkpoint","step":1,"phase":"after_superstep","next":["repair"],"completed":["input","diagnose"]}
+{"time":"2026-12-17T20:00:07.718Z","event":"resume","file":".nvmrc","fingerprint":"b8bbfb6a138390949b0a64d015a90c1d55836563eb9a89666d1adef0433b3edf","model":"tirion-local"}
+{"time":"2026-12-17T20:01:43.479Z","event":"checkpoint","step":2,"phase":"after_superstep","next":["final"],"completed":["input","diagnose","repair"]}
+{"time":"2026-12-17T20:01:43.492Z","event":"checkpoint","step":3,"phase":"after_superstep","next":[],"completed":["input","diagnose","repair","final"]}
+{"time":"2026-12-17T20:01:43.501Z","event":"checkpoint","step":3,"phase":"finished","next":[],"completed":["input","diagnose","repair","final"]}
+{"time":"2026-12-17T20:01:43.508Z","event":"decision","file":".nvmrc","current":"20.12.2","minimum":"22.18.0","fingerprint":"b8bbfb6a138390949b0a64d015a90c1d55836563eb9a89666d1adef0433b3edf","verdict":"PROPOSE","proposed":"22.18.0","verified":true,"resumed":true,"sonar":"Not checked"}

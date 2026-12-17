@@ -38,7 +38,7 @@ With Tirion configured as above, run this from a clean Git checkout of NightGuar
 npm run shift -- full 370 10
 ```
 
-The two numbers are the duration and interval in minutes. There is an immediate scan and a final scan at or after the deadline. In full mode, the Node pin check is cached by revision and file fingerprint. Two Omega reviewers take fresh observations each time.
+The two numbers are the duration and interval in minutes. There is an immediate scan and a final scan at or after the deadline. In full mode, an exact match passes the Node pin check without inference. Other pins use a repair decision cached by revision and file fingerprint. Two Omega reviewers take fresh observations each time.
 
 - The CI reviewer checks the main push to `tests.yml` for the exact observed commit. SonarQube results must match the same revision and analysis ID. Missing, stale and failed gates all require review. The public project key defaults to `upendra512_NightGuard` and can be set with `NIGHTGUARD_SONAR`.
 - The package reviewer compares the four direct pins to stable npm releases. It distinguishes major, minor and patch updates, and flags a pin ahead of the registry. The fixed list of names prevents sending private dependency names to npm.
@@ -46,7 +46,15 @@ The two numbers are the duration and interval in minutes. There is an immediate 
 
 The output directory contains `morning.md` and a timestamped `events.jsonl`. Keep the separate local pin checkpoints private. A new invocation starts a fresh clock. Modes `ci` and `packages` let you run either reviewer separately.
 
-The [live check](../../actions/workflows/probe.yml) uses a checksum-verified local model on GitHub Actions. Its short smoke test exercises real APIs and model calls. Success means the watcher produced observations. Check the report separately for findings. The model server restricts generated labels to KEEP, UPGRADE or REVIEW. The policy still checks each answer.
+The [live check](https://github.com/upendra512/NightGuard/actions/workflows/probe.yml) uses a checksum-verified local model on GitHub Actions. Its short smoke test exercises real APIs and model calls. Success means the watcher produced observations. Check the report separately for findings. The model server restricts generated labels to KEEP, UPGRADE or REVIEW. The policy still checks each answer.
+
+## Run overnight
+
+Start [NightGuard overnight](https://github.com/upendra512/NightGuard/actions/workflows/night.yml) manually on main. The standard hosted runner has a six-hour limit per job. A CI watcher runs for 95 minutes while the release watcher runs for 55. Once the release watcher finishes, a combined watcher takes over for 325 minutes. The overlap allows for model setup and queue time. All jobs run against one checkout revision with read-only permissions. No recurring schedule is installed.
+
+The final job combines the three journals, checks the timestamps against monotonic elapsed time, and counts overlapping time once. It flags any gap between jobs, a continuous span under six hours, or more than 25 minutes between completed observations in a job. The 25-minute threshold is a project safeguard. Individual failures remain in the report. The combined artifact is named `nightguard-morning`. Inspect the raw events and compare the workflow timestamps before publishing a log. A timing check alone cannot establish the quality of a repair or a SonarQube pass.
+
+The [live crash test](runs/recovery/README.md) uses the legacy example and its own private checkpoint. Run `node scripts/recovery.mjs` to reproduce it on Linux.
 
 ## How it works
 

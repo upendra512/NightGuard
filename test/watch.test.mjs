@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { watch } from '../src/watch.mjs';
@@ -126,6 +126,9 @@ function settings(t) {
 
 test('recheck live evidence, reuse the completed pin diagnosis, flag a moved main', async (t) => {
   const s = settings(t);
+  s.root = join(s.state, 'source');
+  cpSync('examples/legacy', s.root, { recursive: true });
+  writeFileSync(join(s.root, '.nvmrc'), '24.10.0\n');
   assert.equal((await observe(s)).decision, 'KEEP');
   assert.equal(s.prompts.length, 4);
   const moved = await observe({ ...s, revision: 'c'.repeat(40) });
@@ -181,4 +184,12 @@ test('unavailable registry and model disagreement require review', async (t) => 
   ]);
   assert.match(report, /Last dependency scan/);
   assert.ok(report.includes('first\\|second third'));
+});
+
+test('an exact engine minimum has no repair choice and bypasses both pin prompts', async (t) => {
+  const s = settings(t);
+  const result = await observe(s);
+  assert.equal(result.pin, 'SKIP');
+  assert.equal(result.decision, 'KEEP');
+  assert.equal(s.prompts.length, 2);
 });

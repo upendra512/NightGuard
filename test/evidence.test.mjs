@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { audit } from '../src/evidence.mjs';
+import { coverage } from '../src/coverage.mjs';
+
+const revision = 'a'.repeat(40);
+const minute = 60000;
+
+// Synthetic times deliberately start at the Unix epoch. These are tests only.
+function journal(mode, from, length) {
+  const record = (event, index, extra = {}) => ({
+    mode,
+    revision,
+    event,
+    elapsedMs: index * 10 * minute,
+    time: new Date((from + index * 10) * minute).toISOString(),
+    ...extra,
+  });
+  const count = length / 10 + 1;
+  const observations = Array.from({ length: count }, (_, i) =>
+    record('observation', i, { index: i + 1, ok: true, decision: 'REVIEW' }),
+  );
+  return [
+    record('start', 0, { durationMs: length * minute, intervalMs: 10 * minute }),
+    ...observations,
+    record('finish', count - 1, { attempts: count, successes: count }),
+  ];
+}
+function fixture(from = 60) {
+  return {
+    ci: journal('ci', 0, 90),
+    packages: journal('packages', 1, 50),
+    full: journal('full', from, 320),
+  };
+}
+
+test('overlap is counted once and a handoff gap cannot be hidden by adding durations', () => {
+  const ok = audit(fixture(), revision);
+  assert.equal(ok.complete, true);
+  assert.equal(ok.totalMs, 380 * minute);
+  assert.equal(ok.totalMs, ok.longestMs);
+  const gap = audit(fixture(91), revision);
+  assert.equal(gap.gaps, 1);
+  assert.equal(gap.complete, false);
+  assert.equal(gap.longestMs, 320 * minute);
+  assert.equal(audit(fixture(30), revision).complete, false);
+});
+
+test('timing evidence rejects truncated, retimed or mixed-commit observations', () => {
+  for (const alter of [
+    (f) => f.ci.pop(),
+    (f) => (f.full[3].revision = 'b'.repeat(40)),
+    (f) => (f.full[2].elapsedMs += minute),
+    (f) => (f.ci[1].index = 2),
+    (f) => f.packages.at(-1).successes++,
+    (f) => (f.packages[0].time = 'bad'),
+  ]) {
+    const f = fixture();
+    alter(f);
+    assert.throws(() => audit(f, revision));
+  }
+});
+
+test('a long interval with only errors is visible even within an active job', () => {
+  const f = fixture();
+  f.full[3].ok = false;
+  f.full[4].ok = false;
+  f.full.at(-1).successes -= 2;
+  const result = audit(f, revision);
+  assert.equal(result.largestGapMs, 30 * minute);
+  assert.equal(result.complete, false);
+});
+
+test('merge out of order, nested and touching windows without mutating them', () => {
+  const windows = [
+    { start: 10, end: 20 },
+    { start: 2, end: 10 },
+    { start: 5, end: 7 },
+    { start: 30, end: 31 },
+  ];
+  const original = structuredClone(windows);
+  assert.deepEqual(coverage(windows), { longestMs: 18, totalMs: 19, gaps: 1 });
+  assert.deepEqual(windows, original);
+  for (const invalid of [[], [{ start: 1, end: 1 }], [{ start: NaN, end: 3 }]])
+    assert.throws(() => coverage(invalid));
+});

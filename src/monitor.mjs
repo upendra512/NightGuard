@@ -35,7 +35,9 @@ async function packageReview({ dependencies, get, model }) {
 }
 
 async function pinReview({ root, state, model }) {
-  const { fingerprint } = inspect(root);
+  const { fingerprint, current, minimum } = inspect(root);
+  // No choice of pin exists when the two allowed values are identical.
+  if (current === minimum) return { pin: 'SKIP', fingerprint, reasons: [] };
   const dir = join(state, fingerprint);
   const pin = await run({ root, dir, model });
   return {
@@ -103,7 +105,7 @@ export async function monitor(settings) {
     log(event, details) {
       if (event === 'sweep-end') {
         const data = details.ok ? pending : { decision: 'REVIEW', reason: 'check interrupted' };
-        const row = { time: new Date().toISOString(), ...details, ...data };
+        const row = { time: new Date().toISOString(), mode, ...details, ...data };
         rows.push(row);
         log('observation', row);
         atomicWrite(join(out, 'morning.md'), summary(rows));

@@ -42,7 +42,7 @@ export async function reviewPackages(model, changes) {
     throw new TypeError('Invalid release evidence');
   }
   const prompt =
-    'Output exactly one word, KEEP if every package is current, REVIEW otherwise. No explanation or code. Package states: ' +
+    'Classify package states. Respond with one word and no explanation. Example: major, current → REVIEW. Example: current, current → KEEP. Use REVIEW if any state is not current. If all are current use KEEP. Package states: ' +
     changes.join(', ') +
     '. Your one-word classification:';
   return review(

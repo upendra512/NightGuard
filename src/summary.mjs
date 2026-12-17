@@ -16,6 +16,7 @@ export function summary(rows) {
         '| ' +
         [
           time,
+          row.mode,
           row.sha?.slice(0, 8),
           row.ci,
           row.gate,
@@ -39,8 +40,8 @@ export function summary(rows) {
     '',
     countChecks + ' checks · ' + countReview + ' flagged for review. ' + needHuman,
     '',
-    '| Time UTC | Commit | CI | Sonar | Node pin | Package updates | Advice | Decision | Reason |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Time UTC | Scope | Commit | CI | Sonar | Node pin | Package updates | Advice | Decision | Reason |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     table,
     '',
   ];
