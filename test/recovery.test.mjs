@@ -60,7 +60,7 @@ test(
     assert.deepEqual(saved.nextNodeIds, ['repair']);
     child.kill('SIGKILL');
     assert.equal((await exit)[1], 'SIGKILL');
-    const recovery = answers('22.18.0');
+    const recovery = answers('MINIMUM');
     const summary = await run({ root, dir, model: recovery.model });
     assert.equal(summary.verdict, 'PROPOSE');
     assert.equal(summary.resumed, true);

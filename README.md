@@ -33,11 +33,11 @@ A small model may return prose instead of the requested label or version. NightG
 ## How it works
 
 1. The inspector reads a bounded manifest and exactly one regular root file, either `.nvmrc` or `.node-version`. The supported format is an exact numeric version followed by LF and an engine of the form `>=x.y.z`. Complex ranges, links and ambiguous pins are refused.
-2. Two agents run through Omega. The first diagnoses the mismatch. Its answer is passed to a second agent that suggests a pin. Tirion runs in an empty temporary directory in Ask mode with tools denied. Only validated versions and a bounded classification go into the prompts.
+2. Two agents run through Omega. The first diagnoses the mismatch. The second agent chooses between the current pin and the engine minimum. The verifier resolves those labels against the original files. Tirion runs in an empty temporary directory in Ask mode with tools denied. Only validated versions and a bounded classification go into the prompts.
 3. The verifier checks an allowlist, numeric ordering and the independent `semver` library. It rereads the inputs before exporting any diff. A verified proposal only proves version compatibility.
 4. Each Omega checkpoint is saved by atomic rename. Rerun the same command after an interruption. Unchanged inputs reuse completed steps. If the pin or manifest changes, the CLI starts a distinct run.
 
-Run one process at a time per target. Use a trusted local home directory. Keep checkpoints private. The timestamped `events.jsonl` records progress without raw agent replies. A completed run is cached by path and input fingerprint.
+Run one process at a time per target. Use a trusted local home directory. Keep checkpoints private. The timestamped `events.jsonl` records progress without raw agent replies. A completed run is cached by workflow version, path and input fingerprint.
 
 ## Build notes
 

@@ -1,7 +1,14 @@
 import semver from 'semver';
 import { authorize, isPin } from './policy.mjs';
 
-export function decide(facts, diagnosis, answer) {
+function resolvePin(facts, selection) {
+  if (selection === 'MINIMUM') return facts.minimum;
+  if (selection === 'CURRENT') return facts.current;
+  return selection;
+}
+
+export function decide(facts, diagnosis, selection) {
+  const answer = resolvePin(facts, selection);
   if (!isPin(answer)) return { verdict: 'BLOCK', proposed: 'invalid', verified: false };
   const range = '>=' + facts.minimum;
   const compliant = semver.satisfies(facts.current, range);

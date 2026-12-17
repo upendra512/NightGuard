@@ -24,3 +24,17 @@ test('a maintainer receives a patch only when both checks agree', () => {
   assert.equal(decide(newer, 'KEEP', '24.2.1').verdict, 'SKIP');
   assert.equal(decide(newer, 'KEEP', '22.18.0').verdict, 'REVIEW');
 });
+
+test('a named choice is resolved only against the inspected versions', () => {
+  assert.deepEqual(decide(facts, 'UPGRADE', normalize('MINIMUM')), {
+    verdict: 'PROPOSE',
+    proposed: '22.18.0',
+    verified: true,
+  });
+  assert.equal(decide(facts, 'UPGRADE', normalize('CURRENT')).verdict, 'REVIEW');
+  assert.equal(decide(facts, 'KEEP', normalize('MINIMUM')).verdict, 'REVIEW');
+  assert.equal(decide(facts, 'UPGRADE', normalize('MINIMUM plus extras')).verdict, 'BLOCK');
+  const newer = { ...facts, current: '24.0.0' };
+  assert.equal(decide(newer, 'KEEP', normalize('MINIMUM')).verdict, 'REVIEW');
+  assert.equal(decide(newer, 'KEEP', normalize('CURRENT')).verdict, 'SKIP');
+});
