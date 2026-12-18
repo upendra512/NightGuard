@@ -193,3 +193,20 @@ test('same fingerprint does not excuse modified checkpoint data', async (t) => {
   await assert.rejects(prepareRepair(s), /Checkpoint/);
   assert.equal(s.prompts.length, 2);
 });
+
+for (const phase of ['diagnose', 'repair']) {
+  test('provider outage preserves the last resumable step during ' + phase, async (t) => {
+    const replies =
+      phase === 'diagnose' ? [undefined, 'UPGRADE', pin] : ['UPGRADE', undefined, pin];
+    const s = setup(t, ...replies);
+    await assert.rejects(prepareRepair(s), /interrupted/);
+    assert.equal(existsSync(s.patch), false);
+    const state = JSON.parse(read(join(s.dir, 'checkpoint.json')));
+    assert.deepEqual(state.nextNodeIds, [phase]);
+    const journal = read(join(s.dir, 'trace.jsonl'));
+    assert.match(journal, /"phase":"failed"/);
+    assert.doesNotMatch(journal, /Unexpected call/);
+    assert.equal((await prepareRepair(s)).verdict, 'PROPOSE');
+    assert.equal(s.prompts.length, 3);
+  });
+}

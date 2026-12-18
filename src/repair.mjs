@@ -28,13 +28,31 @@ function reporter(dir, emit) {
   };
 }
 
+// A failed Omega checkpoint has no next nodes. Keep the last resumable
+// checkpoint on disk and journal the failure without raw provider errors.
+function saveProgress(dir, log) {
+  const save = checkpointSaver(dir, log);
+  return async (event) => {
+    if (event.kind === 'workflow.checkpointed' && event.checkpoint.phase === 'failed') {
+      log('checkpoint', {
+        step: event.checkpoint.superstep,
+        phase: 'failed',
+        next: [],
+        completed: event.checkpoint.completedNodeIds,
+      });
+      return;
+    }
+    await save(event);
+  };
+}
+
 async function writePin({ dir, model, input, log }) {
   const checkpoint = read(join(dir, 'checkpoint.json'));
   if (checkpoint && JSON.stringify(checkpoint.state?.input) !== JSON.stringify(input))
     throw new Error('Checkpoint does not match source');
   if (checkpoint?.phase === 'finished') return checkpoint.state.nodes;
   log(checkpoint ? 'resume' : 'start', { file: input.file, fingerprint: input.fingerprint });
-  const { runner, workflow } = buildCrew(model, checkpointSaver(dir, log), { writePin: true });
+  const { runner, workflow } = buildCrew(model, saveProgress(dir, log), { writePin: true });
   const result = checkpoint
     ? await runner.resume(workflow, { input }, { checkpoint })
     : await runner.run(workflow, { input });
