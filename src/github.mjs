@@ -1,6 +1,6 @@
 import { isRevision } from './sonar.mjs';
 
-export async function latest(repo, get = fetch, token) {
+function githubReader(repo, get, token) {
   if (
     typeof repo !== 'string' ||
     !/^[a-zA-Z0-9-]{1,39}\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,99}$/.test(repo)
@@ -10,8 +10,8 @@ export async function latest(repo, get = fetch, token) {
   if (token !== undefined && (typeof token !== 'string' || !/^[!-~]{1,512}$/.test(token))) {
     throw new TypeError('Expected a bounded GitHub token');
   }
-  async function read(path) {
-    const headers = { Accept: 'application/vnd.github+json' };
+  return async (path) => {
+    const headers = { Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache' };
     if (token) headers.Authorization = 'Bearer ' + token;
     const response = await get('https://api.github.com/repos/' + repo + path, {
       headers,
@@ -20,9 +20,19 @@ export async function latest(repo, get = fetch, token) {
     });
     if (!response.ok) throw new Error('GitHub unavailable');
     return response.json();
-  }
+  };
+}
+
+export async function mainHead(repo, get = fetch, token) {
+  const read = githubReader(repo, get, token);
   const { sha } = await read('/commits/main');
   if (!isRevision(sha)) throw new Error('Missing main revision');
+  return sha;
+}
+
+export async function latest(repo, get = fetch, token) {
+  const sha = await mainHead(repo, get, token);
+  const read = githubReader(repo, get, token);
   const fallback = { sha, ci: 'unknown' };
   try {
     const data = await read(

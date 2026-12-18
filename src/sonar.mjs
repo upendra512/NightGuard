@@ -2,6 +2,10 @@ export function isRevision(value) {
   return typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
 }
 
+export function validProject(project) {
+  return typeof project === 'string' && /^[a-zA-Z0-9._:-]{1,180}$/.test(project);
+}
+
 async function query(get, route, params) {
   const url = new URL(route, 'https://sonarcloud.io/api/');
   url.search = new URLSearchParams(params);
@@ -13,30 +17,42 @@ async function query(get, route, params) {
   return data;
 }
 
-export async function sonarGate(project, revision, get = fetch) {
-  if (
-    typeof project !== 'string' ||
-    !/^[a-zA-Z0-9._:-]{1,180}$/.test(project) ||
-    !isRevision(revision)
-  ) {
+function analysisProblem(data, revision) {
+  if (data === null) return { status: 'MISSING', detail: 'project or main branch not found' };
+  if (!Array.isArray(data.analyses)) return { status: 'UNKNOWN', detail: 'invalid analysis list' };
+  if (!data.analyses.length) return { status: 'MISSING', detail: 'no main analysis yet' };
+  const { revision: analyzed, key } = data.analyses[0] ?? {};
+  if (!isRevision(analyzed)) return { status: 'UNKNOWN', detail: 'missing analysis SHA' };
+  if (analyzed !== revision) return { status: 'STALE', analyzed };
+  if (typeof key !== 'string' || !/^[a-zA-Z0-9_-]{1,180}$/.test(key)) {
+    return { status: 'UNKNOWN', detail: 'invalid analysis ID' };
+  }
+}
+
+// Keep the observed revision and the gate tied together even during a new push.
+export async function inspectGate(project, revision, get = fetch) {
+  if (!validProject(project) || !isRevision(revision)) {
     throw new TypeError('Invalid SonarQube project or revision');
   }
+  let detail = 'analysis lookup unavailable';
   try {
-    const data = await query(get, 'project_analyses/search', { project, ps: '1' });
-    if (data === null) return { status: 'MISSING' };
-    if (!Array.isArray(data.analyses)) return { status: 'UNKNOWN' };
-    if (data.analyses.length === 0) return { status: 'MISSING' };
-    const { revision: analyzed, key: analysisId } = data.analyses[0];
-    if (!isRevision(analyzed)) return { status: 'UNKNOWN' };
-    if (analyzed !== revision) return { status: 'STALE' };
-    if (typeof analysisId !== 'string' || !/^[a-zA-Z0-9_-]{1,180}$/.test(analysisId))
-      return { status: 'UNKNOWN' };
+    const data = await query(get, 'project_analyses/search', { project, branch: 'main', ps: '1' });
+    const problem = analysisProblem(data, revision);
+    if (problem) return problem;
+    const analysisId = data.analyses[0].key;
+    detail = 'quality gate unavailable';
     const gate = await query(get, 'qualitygates/project_status', { analysisId });
     const status = gate?.projectStatus?.status;
-    if (status === 'OK') return { status: 'PASS', analysisId };
-    if (status === 'ERROR') return { status: 'FAIL', analysisId };
+    const evidence = { analyzed: revision, analysisId };
+    if (status === 'OK') return { status: 'PASS', ...evidence };
+    if (status === 'ERROR') return { status: 'FAIL', ...evidence };
+    return { status: 'UNKNOWN', detail, ...evidence };
   } catch {
-    // Absence of evidence never grants approval.
+    return { status: 'UNKNOWN', detail };
   }
-  return { status: 'UNKNOWN' };
+}
+
+export async function sonarGate(project, revision, get) {
+  const { status, analysisId } = await inspectGate(project, revision, get);
+  return analysisId && ['PASS', 'FAIL'].includes(status) ? { status, analysisId } : { status };
 }
