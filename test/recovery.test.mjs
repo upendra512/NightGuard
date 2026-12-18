@@ -192,3 +192,26 @@ test('the repair agent gets the diagnosis and exact pins, never raw manifest tex
   assert.match(prompts[1], /Diagnosis is UPGRADE/);
   assert.doesNotMatch(read(join(dir, 'checkpoint.json')), /private-sentinel/);
 });
+
+test('a changed or missing proposal cannot be reused as verified', async (t) => {
+  const { root, dir } = fixture(t);
+  await run({ root, dir, ...answers('UPGRADE', 'UPGRADE') });
+  const path = join(dir, 'repair.patch');
+  writeFileSync(path, 'different contents');
+  await assert.rejects(run({ root, dir, ...answers() }), /patch missing or changed/);
+  assert.equal(read(path), 'different contents');
+  rmSync(path);
+  await assert.rejects(run({ root, dir, ...answers() }), /patch missing or changed/);
+});
+
+test('a SKIP receipt cannot hide a different proposed pin or an unexpected patch', async (t) => {
+  const { root, dir } = fixture(t);
+  writeFileSync(join(root, '.nvmrc'), '24.1.0\n');
+  const receipt = await run({ root, dir, ...answers('KEEP', 'KEEP') });
+  const path = join(dir, 'result.json');
+  writeFileSync(path, JSON.stringify({ ...receipt, proposed: '25.0.0' }));
+  await assert.rejects(run({ root, dir, ...answers() }), /Invalid cached result/);
+  writeFileSync(path, JSON.stringify(receipt));
+  writeFileSync(join(dir, 'repair.patch'), 'unexpected');
+  await assert.rejects(run({ root, dir, ...answers() }), /Unexpected patch/);
+});

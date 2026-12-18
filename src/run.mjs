@@ -58,6 +58,7 @@ function validateResult(result, input) {
     result?.verified === true &&
     ['PROPOSE', 'SKIP'].includes(result.verdict) &&
     validProposal &&
+    (result.verdict !== 'SKIP' || result.proposed === input.current) &&
     authorize({ ...input, proposed: result.proposed }) === result.verdict;
   const unverified =
     result?.verified === false &&
@@ -76,6 +77,14 @@ export async function run({ root, dir, model }) {
   if (previous) {
     ensureCurrent(input, previous.fingerprint);
     validateResult(previous, input);
+    const patch = join(dir, 'repair.patch');
+    if (previous.verdict === 'PROPOSE') {
+      if (!existsSync(patch) || readFileSync(patch, 'utf8') !== renderPatch(previous)) {
+        throw new Error('Cached patch missing or changed. Inspect the run directory.');
+      }
+    } else if (existsSync(patch)) {
+      throw new Error('Unexpected patch for a non-proposal');
+    }
     return previous;
   }
   const checkpoint = readJSON(join(dir, 'checkpoint.json'));
