@@ -54,6 +54,12 @@ Start [NightGuard overnight](https://github.com/upendra512/NightGuard/actions/wo
 
 The final job combines the three journals, checks the timestamps against monotonic elapsed time, and counts overlapping time once. It flags any gap between jobs, a continuous span under six hours, or more than 25 minutes between completed observations in a job. The 25-minute threshold is a project safeguard. Individual failures remain in the report. The combined artifact is named `nightguard-morning`. Inspect the raw events and compare the workflow timestamps before publishing a log. A timing check alone cannot establish the quality of a repair or a SonarQube pass.
 
+To group repeated findings from the published shift, run the following command. The summary groups observations by the entire commit SHA and exact reason. Its first and last times are UTC. The full table follows, including every decision in the original journal.
+
+```sh
+node scripts/brief.mjs runs/2026-12-18/events.jsonl
+```
+
 The [live crash test](runs/recovery/README.md) uses the legacy example and its own private checkpoint. Run `node scripts/recovery.mjs` to reproduce it on Linux.
 
 ## How it works

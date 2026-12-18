@@ -1,7 +1,27 @@
+import { groupReviews } from './reviews.mjs';
+
 function cell(value) {
   return String(value ?? '—')
     .replaceAll('|', '\\|')
     .replaceAll(/[\r\n]/g, ' ');
+}
+
+function reviewTable(rows) {
+  const groups = groupReviews(rows);
+  if (!groups.length) return [];
+  const lines = [
+    '## Review groups',
+    '',
+    'Repeated reasons are counted by commit. Each observation keeps its original decision.',
+    '',
+    '| Commit | Reason | Count | First seen UTC | Last seen UTC |',
+    '| --- | --- | ---: | --- | --- |',
+  ];
+  for (const { sha, reason, count, first, last } of groups) {
+    const values = [sha?.slice(0, 12), reason, count, first, last];
+    lines.push('| ' + values.map(cell).join(' | ') + ' |');
+  }
+  return [...lines, ''];
 }
 
 export function summary(rows) {
@@ -38,7 +58,12 @@ export function summary(rows) {
   const lines = [
     header,
     '',
-    countChecks + ' checks · ' + countReview + ' flagged for review. ' + needHuman,
+    [countChecks, countChecks === 1 ? 'check' : 'checks', '·', countReview, 'flagged for review.', needHuman]
+      .join(' ')
+      .trim(),
+    '',
+    ...reviewTable(rows),
+    '## Observations',
     '',
     '| Time UTC | Scope | Commit | CI | Sonar | Node pin | Package updates | Advice | Decision | Reason |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
