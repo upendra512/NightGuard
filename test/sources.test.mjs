@@ -84,6 +84,8 @@ test('only completed main push tests on the observed SHA can pass', async () => 
     [{ head_branch: 'dev' }, 'unknown'],
     [{ status: 'queued' }, 'pending'],
     [{ conclusion: 'failure' }, 'failure'],
+    [{ conclusion: 'timed_out' }, 'failure'],
+    [{ conclusion: 'action_required' }, 'failure'],
     [{ conclusion: 'skip' }, 'unknown'],
   ]) {
     const { get, calls } = source({ sha }, { workflow_runs: [{ ...row, ...patch }] });

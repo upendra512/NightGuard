@@ -32,8 +32,10 @@ export async function latest(repo, get = fetch, token) {
     if (run?.head_sha !== sha || run.head_branch !== 'main' || run.event !== 'push')
       return fallback;
     if (run.status !== 'completed') return { sha, ci: 'pending' };
-    if (['success', 'failure', 'cancelled'].includes(run.conclusion))
+    if (run.conclusion === 'success' || run.conclusion === 'cancelled')
       return { sha, ci: run.conclusion };
+    if (['failure', 'timed_out', 'action_required', 'startup_failure', 'stale'].includes(run.conclusion))
+      return { sha, ci: 'failure' };
   } catch {
     // Keep the observed revision for SonarQube even if Actions is unavailable.
   }
