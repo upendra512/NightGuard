@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sonarGate } from '../src/sonar.mjs';
 import { latest } from '../src/github.mjs';
-import { checkPackage } from '../src/registry.mjs';
+import { checkPackage, releases } from '../src/registry.mjs';
 import { reviewCI, reviewPackages } from '../src/crew.mjs';
 import { normalize } from '../src/provider.mjs';
 
@@ -127,6 +127,18 @@ test('release checks accept stable numeric pins and query only known public pack
   const { get, calls } = source();
   await assert.rejects(checkPackage('@private/project', '1.0.0', get));
   assert.equal(calls.length, 0);
+});
+
+test('missing dependency pins become reviewable evidence instead of aborting the scan', async () => {
+  const { get, calls } = source({ name: 'semver', version: '7.8.6' });
+  const rows = await releases({ semver: '7.8.6' }, get);
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows.filter((row) => row.change === 'unknown').map((row) => row.name), [
+    '@future-agi/omega-core',
+    '@future-agi/omega-sdk',
+    '@future-agi/omega-memory',
+  ]);
+  assert.equal(calls.length, 1);
 });
 
 function agent(content) {

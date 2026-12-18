@@ -29,5 +29,11 @@ export async function checkPackage(name, current, get = fetch) {
 }
 
 export function releases(dependencies, get) {
-  return Promise.all(names.map((name) => checkPackage(name, dependencies[name], get)));
+  return Promise.all(
+    names.map((name) => {
+      const current = dependencies?.[name];
+      if (!isPin(current)) return { name, current: null, latest: null, change: 'unknown' };
+      return checkPackage(name, current, get);
+    }),
+  );
 }
