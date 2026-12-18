@@ -102,6 +102,11 @@ test('only completed main push tests on the observed SHA can pass', async () => 
   await assert.rejects(latest(repo, source({ sha: 42 }).get));
   for (const unsafe of ['a/..', 'a/xx?y', 'a/b/c', 'a/b#', '/'])
     await assert.rejects(latest(unsafe, source().get), TypeError);
+  for (const token of ['', 'token\nheader', 'x'.repeat(513), { secret: true }]) {
+    const { get, calls } = source();
+    await assert.rejects(latest(repo, get, token), TypeError);
+    assert.equal(calls.length, 0);
+  }
 });
 
 test('release checks accept stable numeric pins and query only known public packages', async () => {

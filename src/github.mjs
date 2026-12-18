@@ -7,6 +7,9 @@ export async function latest(repo, get = fetch, token) {
   ) {
     throw new TypeError('Expected owner/repository');
   }
+  if (token !== undefined && (typeof token !== 'string' || !/^[!-~]{1,512}$/.test(token))) {
+    throw new TypeError('Expected a bounded GitHub token');
+  }
   async function read(path) {
     const headers = { Accept: 'application/vnd.github+json' };
     if (token) headers.Authorization = 'Bearer ' + token;
