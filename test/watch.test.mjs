@@ -309,3 +309,34 @@ test('a proven release match can never clear a missing gate or an unavailable re
   assert.equal(offline.decision, 'REVIEW');
   assert.equal(offline.incomplete, true);
 });
+
+test('only the official Sonar check on the same revision and branch can resolve CI dissent', async (t) => {
+  const s = settings(t);
+  s.model.generate = async () => ({ content: 'REVIEW' });
+  const check = {
+    name: 'SonarCloud Code Analysis',
+    status: 'completed',
+    conclusion: 'success',
+    head_sha: revision,
+    app: { id: 12526, slug: 'sonarqubecloud' },
+    details_url: 'https://sonarcloud.io/dashboard?id=key&branch=main',
+  };
+  for (const delta of [
+    {},
+    { app: { id: 1, slug: 'sonarqubecloud' } },
+    { status: 'pending' },
+    { head_sha: 'e'.repeat(40) },
+    { conclusion: 'neutral' },
+    { name: 'Other' },
+    { details_url: 'https://sonarcloud.io/dashboard?id=key&branch=test' },
+    { details_url: 'https://sonarcloud.io/dashboard?id=other&branch=main' },
+  ]) {
+    const get = (url, opts) =>
+      new URL(url).pathname.endsWith('/check-runs')
+        ? Response.json({ total_count: 1, check_runs: [{ ...check, ...delta }] })
+        : s.get(url, opts);
+    const row = await observe({ ...s, mode: 'ci', get });
+    assert.equal(row.advice, 'REVIEW');
+    assert.equal(row.decision, Object.keys(delta).length === 0 ? 'KEEP' : 'REVIEW');
+  }
+});

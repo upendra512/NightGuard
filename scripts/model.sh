@@ -18,9 +18,12 @@ download() {
   printf '%s  %s\n' "$3" "$2" | sha256sum --check
 }
 
-download 'https://raw.githubusercontent.com/tirioncode/tirion/b946053fcb43271d49a7dc316d85addf8b53f1e5/install.sh' \
-  install.sh 1ea60f9dd00cc6401eb2dc081fb68b575a24ca1bbd54aabc2fa09ffa2220700f
-sh install.sh --no-shell-update --no-app --version 0.5.0.983
+# Pin both the published archive and the previously verified executable.
+# No shell installer, background services or shell profile changes are needed.
+mkdir -p "$TIRION_INSTALL_DIR"
+download 'https://github.com/tirioncode/tirion/releases/download/v0.5.0.983/tirion-x86_64-unknown-linux-musl.tar.gz' \
+  tirion.tar.gz 1f6485f557e6669a2d766d57c0500490cc8fe2ecbd40a606ba7b7773d5b0529e
+tar -xzf tirion.tar.gz -C "$TIRION_INSTALL_DIR" tirion
 echo '22a1619cc370d24c17693130c14bf692a53ee1a862beb4b0b7d73aa11a35b919  bin/tirion' | sha256sum --check
 download 'https://github.com/ggml-org/llama.cpp/releases/download/b13432/llama-b13432-bin-ubuntu-x64.tar.gz' \
   llama.tar.gz ee23fa6e0a32f9f5f6ffe9d3f8fb7cf638d4ec9c5df76a4bdae9b61b1f31c37f

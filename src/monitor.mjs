@@ -2,7 +2,7 @@ import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from './run.mjs';
 import { inspect } from './inspector.mjs';
-import { latest, mainHead } from './github.mjs';
+import { latest, mainHead, sonarCheck } from './github.mjs';
 import { isRevision, inspectGate } from './sonar.mjs';
 import { releases, reconcileReleases } from './registry.mjs';
 import { reviewCI, reviewPackages } from './crew.mjs';
@@ -26,8 +26,12 @@ async function buildReview({ repo, revision, project, model, get, token }) {
   if (changed) reasons.push('main moved');
   if (ci !== 'success') reasons.push('CI ' + ci);
   if (gate !== 'PASS') reasons.push('Sonar ' + gate);
-  explainReview('CI', review, reasons);
-  return { sha, ci, gate, ...evidence, changed, review, reasons };
+  const ciReconciled =
+    reasons.length === 0 &&
+    review.advice === 'REVIEW' &&
+    (await sonarCheck({ repo, project, sha, get, token }));
+  if (!ciReconciled) explainReview('CI', review, reasons);
+  return { sha, ci, gate, ...evidence, changed, review, reasons, ciReconciled };
 }
 
 async function packageReview({ dependencies, get, model, lock }) {
@@ -115,6 +119,9 @@ export async function observe(settings) {
   if (pin.fingerprint && inspect(settings.root).fingerprint !== pin.fingerprint)
     reasons.push('input changed');
   const decision = reasons.length ? 'REVIEW' : 'KEEP';
+  const confirmations = [];
+  if (build.ciReconciled) confirmations.push('Sonar app confirms analysis');
+  if (pkgReview?.reconciled) confirmations.push('four pins match registry and lockfile');
   return {
     ...build,
     ...registry,
@@ -123,9 +130,7 @@ export async function observe(settings) {
     pin: pin.pin,
     advice,
     decision,
-    reason:
-      reasons.join(', ') ||
-      (pkgReview?.reconciled ? 'four pins match registry and lockfile' : 'checks clear'),
+    reason: reasons.join(', ') || confirmations.join(', ') || 'checks clear',
   };
 }
 

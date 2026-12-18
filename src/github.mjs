@@ -60,3 +60,30 @@ export async function latest(repo, get = fetch, token) {
   }
   return fallback;
 }
+
+// Corroborate a conservative CI flag with the official app's completed check.
+// A green check alone can never substitute for a revision-bound analysis.
+export async function sonarCheck({ repo, project, sha, get = fetch, token }) {
+  if (!isRevision(sha)) return false;
+  try {
+    const read = githubReader(repo, get, token);
+    const name = 'SonarCloud Code Analysis';
+    const data = await read('/commits/main/check-runs', { check_name: name, filter: 'latest' });
+    if (data.total_count !== 1 || data.check_runs?.length !== 1) return false;
+    const [check] = data.check_runs;
+    const url = new URL(check.details_url);
+    return (
+      check.app?.id === 12526 &&
+      check.app.slug === 'sonarqubecloud' &&
+      check.name === name &&
+      check.head_sha === sha &&
+      check.status === 'completed' &&
+      check.conclusion === 'success' &&
+      url.origin === 'https://sonarcloud.io' &&
+      url.searchParams.get('id') === project &&
+      url.searchParams.get('branch') === 'main'
+    );
+  } catch {
+    return false;
+  }
+}
