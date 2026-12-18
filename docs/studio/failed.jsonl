@@ -1,0 +1,10 @@
+{"time":"2026-12-18T18:57:23.351Z","event":"start","file":".nvmrc","fingerprint":"b8bbfb6a138390949b0a64d015a90c1d55836563eb9a89666d1adef0433b3edf"}
+{"time":"2026-12-18T18:57:23.370Z","event":"checkpoint","step":0,"phase":"after_superstep","next":["diagnose"],"completed":["input"]}
+{"time":"2026-12-18T18:57:23.409Z","event":"call","calls":1}
+{"time":"2026-12-18T18:58:40.630Z","event":"checkpoint","step":1,"phase":"after_superstep","next":["repair"],"completed":["input","diagnose"]}
+{"time":"2026-12-18T18:58:40.641Z","event":"call","calls":2}
+{"time":"2026-12-18T18:58:41.343Z","event":"SIGKILL","during":"repair"}
+{"time":"2026-12-18T18:58:41.356Z","event":"restored","diagnosis":"UPGRADE","next":"repair"}
+{"time":"2026-12-18T18:58:43.717Z","event":"resume","file":".nvmrc","fingerprint":"b8bbfb6a138390949b0a64d015a90c1d55836563eb9a89666d1adef0433b3edf"}
+{"time":"2026-12-18T18:58:43.779Z","event":"call","calls":1}
+{"time":"2026-12-18T19:00:31.019Z","event":"checkpoint","step":2,"phase":"failed","next":[],"completed":["input","diagnose"]}
