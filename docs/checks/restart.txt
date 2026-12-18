@@ -1,0 +1,13 @@
+before interruption { calls: 1, time: '2026-12-18T09:30:29.956Z' }
+before interruption { calls: 2, time: '2026-12-18T09:31:50.179Z' }
+persisted diagnosis UPGRADE
+SIGKILL issued to worker group 2026-12-18T09:31:51.064Z
+after restart { calls: 1, time: '2026-12-18T09:31:54.585Z' }
+after restart {
+  status: 'PROPOSE',
+  resumed: true,
+  calls: 1,
+  time: '2026-12-18T09:33:25.492Z'
+}
+git apply --check passed
+source unchanged

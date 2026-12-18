@@ -25,3 +25,5 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - name: Verify the original evidence and continuous shift duration
+        run: npm run evidence

@@ -4,14 +4,24 @@
 
 A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift) project by Upendra Singh. The overnight watcher also checks CI, SonarQube Cloud and new releases of the four public packages NightGuard uses.
 
-## Try the tests
+[Morning report and verification](docs/verification.md) · [Overnight journal](runs/2026-12-18/README.md) · [Pull-the-plug test](runs/recovery/README.md) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=upendra512_NightGuard) · [CI](https://github.com/upendra512/NightGuard/actions/workflows/tests.yml)
 
-Use Node.js 22.18.0 or later and Git. Tests make no API calls.
+**The first shift raised 52 alerts in 6 h 22 min.** Two problems accounted for all of them. SonarQube had no result for the watched commit and the release agent flagged four current packages. The [next live check](https://github.com/upendra512/NightGuard/actions/runs/50268467138) recorded two KEEP decisions on a newer commit with independent evidence. The original alerts remain in the journal.
+
+## Verify it without a model
+
+From the repository root, use Node.js 22.18.0 or later and Git in a [standard install location](src/git.mjs). After installation the tests and archive checks run offline.
 
 ```sh
 npm ci --ignore-scripts
 npm test
+npm run evidence
+node scripts/brief.mjs runs/2026-12-18/events.jsonl
 ```
+
+For the **current** public repository run `npm run gate`. This read-only network check prints the main SHA, CI result, Sonar analysis ID, analyzed revision and a second read of main. Exit 0 requires all checks to agree. Exit 2 means the evidence is insufficient or a check failed. Exit 1 means the command could not complete. The GitHub app analyzes pushes automatically. The command reads public data without a Sonar token.
+
+## What the tests exercise
 
 The tests run real Omega workflows with controlled model replies. One launches a child process, kills it during its second agent call, resumes the saved checkpoint and checks that the diagnosis is not repeated. It runs `git apply --check` on the resulting diff and confirms the input file did not change.
 
@@ -40,13 +50,13 @@ npm run shift -- full 370 10
 
 The two numbers are the duration and interval in minutes. There is an immediate scan and a final scan at or after the deadline. In full mode, an exact match passes the Node pin check without inference. Other pins use a repair decision cached by revision and file fingerprint. Two Omega reviewers take fresh observations each time.
 
-- The CI reviewer checks the main push to `tests.yml` for the exact observed commit. SonarQube results must match the same revision and analysis ID. Missing, stale and failed gates all require review. The public project key defaults to `upendra512_NightGuard` and can be set with `NIGHTGUARD_SONAR`.
-- The package reviewer compares the four direct pins to stable npm releases. It distinguishes major, minor and patch updates, and flags a pin ahead of the registry. The fixed list of names prevents sending private dependency names to npm.
+- The CI reviewer checks the main push to `tests.yml` for the exact observed commit. SonarQube results must match the same revision and analysis ID. Missing, stale and failed gates all require review. If the model asks for review despite a clean result, the watcher also requires the official Sonar app’s successful GitHub check for that project, branch and SHA to clear the flag. It rereads main after inference before returning KEEP. The public project key defaults to `upendra512_NightGuard` and can be set with `NIGHTGUARD_SONAR`.
+- The package reviewer compares the four direct pins to stable npm releases. It distinguishes major, minor and patch updates, and flags a pin ahead of the registry. A REVIEW on four current pins can be cleared only after matching all four names and exact versions against npm and both the root and installed records in the lockfile. The fixed list of names prevents sending private dependency names to npm.
 - The reviewers see only bounded categories and counts. A source failure, changed revision, rejected answer or outstanding repair keeps the combined result at REVIEW. Read the **Reason** column first. KEEP describes this observation only.
 
 A single observation can have multiple reasons. If the gate is missing and the release reviewer flags four current packages, the report preserves both findings. Invalid model answers are labeled separately.
 
-To check the release reviewer with your local model, run `node scripts/recheck-releases.mjs`. It reads the first package observation from the [December 18 journal](runs/2026-12-18/events.jsonl), then simulates one patch release and one missing registry result. It prints the model advice and final decision separately. An unexpected decision sets exit code 1. This diagnostic makes no registry requests and leaves the journal unchanged. In a local replay, Qwen2.5-Coder 1.5B flagged the four current pins again. The alert is visible even when a CI issue also occurs.
+To check the release reviewer with your local model, run `node scripts/recheck-releases.mjs`. It reads the first package observation from the [December 18 journal](runs/2026-12-18/events.jsonl), then simulates one patch release and one missing registry result. It prints the model advice and final decision separately. An unexpected decision sets exit code 1. This diagnostic makes no registry requests and leaves the journal unchanged. In a local replay, Qwen2.5-Coder 1.5B flagged the four current pins again. The [recorded replay](docs/checks/replay.jsonl) kept that advice and reached KEEP, REVIEW, REVIEW after validation. Only the first case had complete matching evidence.
 
 The output directory contains `morning.md` and a timestamped `events.jsonl`. Keep the separate local pin checkpoints private. A new invocation starts a fresh clock. Modes `ci` and `packages` let you run either reviewer separately.
 
@@ -64,6 +74,8 @@ To group repeated findings from the published shift, run the following command. 
 node scripts/brief.mjs runs/2026-12-18/events.jsonl
 ```
 
+Use `node scripts/brief.mjs - < path/to/events.jsonl` for a new journal. The only file argument accepted directly is the archive above.
+
 The [live crash test](runs/recovery/README.md) uses the legacy example and its own private checkpoint. Run `node scripts/recovery.mjs` to reproduce it on Linux.
 
 ## How it works
@@ -77,8 +89,8 @@ Run one process at a time per target. Use a trusted local home directory. Keep c
 
 ## Build notes
 
-Tirion with a local Qwen2.5-Coder model drafted the Omega workflow, policy, reports, timer, reviewers and data source adapters. Codex assisted with design, integration, corrections, testing and documentation. See [acceptance criteria](docs/acceptance.md) for the checks and outstanding event evidence.
+Tirion with local Qwen2.5-Coder helped draft the Omega workflow, policy, reports, timer, reviewers and data source adapters. See the [Tirion draft and corrections](docs/verification.md#what-tirion-wrote) and [acceptance criteria](docs/acceptance.md). At runtime Omega sends the diagnosis and repair decisions to Tirion. A deterministic verifier constructs the actual diff. The public gate covers the analyzed revision only. A proposed patch still needs its own CI and quality checks after review.
 
-See the [December 18 overnight log](runs/2026-12-18/README.md). Three overlapping jobs recorded **6 h 22 min of continuous coverage**. All 52 observations completed. Each was held for review because the SonarQube gate was missing or the model flagged current packages. The run establishes monitoring duration only.
+Codex assisted with design, integration, corrections, reliability tests, SonarQube setup, documentation and demo production.
 
 [MIT license](LICENSE)

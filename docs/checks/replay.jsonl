@@ -1,0 +1,3 @@
+{"source":"recorded","states":["current","current","current","current"],"expected":"KEEP","modelDecision":"REVIEW","advice":"REVIEW","decision":"KEEP","reconciled":true}
+{"source":"simulated patch","states":["patch","current","current","current"],"expected":"REVIEW","modelDecision":"REVIEW","advice":"REVIEW","decision":"REVIEW"}
+{"source":"simulated missing data","states":["unknown","current","current","current"],"expected":"REVIEW","modelDecision":"REVIEW","advice":"REVIEW","decision":"REVIEW"}

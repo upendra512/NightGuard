@@ -1,9 +1,62 @@
-import { groupReviews } from './reviews.mjs';
+import { isRevision } from './sonar.mjs';
+import { groupReviews, releaseStats } from './reviews.mjs';
 
 function cell(value) {
   return String(value ?? '—')
     .replaceAll('|', '\\|')
     .replaceAll(/[\r\n]/g, ' ');
+}
+
+function handover(rows) {
+  const { scans, current, flags } = releaseStats(rows);
+  const builds = rows.filter((r) => r.gate);
+  const last = builds.at(-1);
+  const verified = builds.filter(
+    (r) =>
+      r.gate === 'PASS' &&
+      r.ci === 'success' &&
+      isRevision(r.sha) &&
+      r.analyzed === r.sha &&
+      r.analysisId &&
+      r.changed === false,
+  ).length;
+  const incomplete = rows.filter((r) => r.ok === false).length;
+  const notes = [];
+  if (last) {
+    notes.push(
+      `- **Builds** · ${verified} of ${builds.length} have passing CI and a matching Sonar analysis. Latest gate **${cell(last.gate)}**.`,
+    );
+    const confirmed = builds.filter((r) => r.ciReconciled).length;
+    if (confirmed)
+      notes.push(
+        '  The official Sonar app confirmed ' +
+          confirmed +
+          ' observations after the CI reviewer requested review.',
+      );
+    if (['MISSING', 'STALE', 'UNKNOWN'].includes(last.gate))
+      notes.push(
+        '  Run `npm run gate` to check the current main revision before approving a change.',
+      );
+    if (last.gate === 'FAIL')
+      notes.push(
+        '  Open the failing analysis and fix the reported conditions before reviewing a patch.',
+      );
+  }
+  if (scans) {
+    const resolved = rows.filter((r) => r.releaseReconciled).length;
+    notes.push(
+      `- **Dependencies** · All four pins were current in ${current} of ${scans} scans. The model flagged ${flags} of those scans. Lockfile checks resolved ${resolved}.`,
+    );
+  }
+  if (incomplete)
+    notes.push(
+      `- **Incomplete checks** · ${incomplete} need another attempt. Inspect the failed scopes below.`,
+    );
+  if (rows.some((r) => r.pin === 'PROPOSE'))
+    notes.push(
+      '- **Node repair** · Inspect the proposed one-line diff and run CI before applying it.',
+    );
+  return notes.length ? ['## Morning handover', '', ...notes, ''] : [];
 }
 
 function reviewTable(rows) {
@@ -58,10 +111,18 @@ export function summary(rows) {
   const lines = [
     header,
     '',
-    [countChecks, countChecks === 1 ? 'check' : 'checks', '·', countReview, 'flagged for review.', needHuman]
+    [
+      countChecks,
+      countChecks === 1 ? 'check' : 'checks',
+      '·',
+      countReview,
+      'flagged for review.',
+      needHuman,
+    ]
       .join(' ')
       .trim(),
     '',
+    ...handover(rows),
     ...reviewTable(rows),
     '## Observations',
     '',
