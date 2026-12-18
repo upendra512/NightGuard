@@ -1,0 +1,69 @@
+{
+  "run": "https://github.com/upendra512/NightGuard/actions/runs/50315216246",
+  "attempt": 1,
+  "revision": "ebc220627003992d89dbb86e719845c3f341e5fd",
+  "jobs": [
+    {
+      "id": 155203420697,
+      "name": "builds / observe",
+      "started_at": "2026-12-18T14:26:19Z",
+      "completed_at": "2026-12-18T16:02:12Z",
+      "conclusion": "success",
+      "url": "https://github.com/upendra512/NightGuard/actions/runs/50315216246/job/155203420697"
+    },
+    {
+      "id": 155203421242,
+      "name": "releases / observe",
+      "started_at": "2026-12-18T14:26:19Z",
+      "completed_at": "2026-12-18T15:22:20Z",
+      "conclusion": "success",
+      "url": "https://github.com/upendra512/NightGuard/actions/runs/50315216246/job/155203421242"
+    },
+    {
+      "id": 155239774734,
+      "name": "combined / observe",
+      "started_at": "2026-12-18T15:22:22Z",
+      "completed_at": "2026-12-18T20:48:59Z",
+      "conclusion": "success",
+      "url": "https://github.com/upendra512/NightGuard/actions/runs/50315216246/job/155239774734"
+    },
+    {
+      "id": 155449182493,
+      "name": "report",
+      "started_at": "2026-12-18T20:49:02Z",
+      "completed_at": "2026-12-18T20:49:21Z",
+      "conclusion": "success",
+      "url": "https://github.com/upendra512/NightGuard/actions/runs/50315216246/job/155449182493"
+    }
+  ],
+  "archives": [
+    {
+      "id": 17266467011,
+      "name": "nightguard-morning",
+      "digest": "sha256:9183e4bf1c957d04dc44e8bb05efc50021ea42a200301b1eb4d2776d5ea24767",
+      "size_in_bytes": 4807,
+      "url": "https://github.com/upendra512/NightGuard/actions/runs/50315216246/artifacts/17266467011"
+    },
+    {
+      "id": 17265928742,
+      "name": "observations-full",
+      "digest": "sha256:2ed336f085fb92688bc15ef40cdfe9fc3845283cc020754fc98f877e14cff980",
+      "size_in_bytes": 3265,
+      "url": "https://github.com/upendra512/NightGuard/actions/runs/50315216246/artifacts/17265928742"
+    },
+    {
+      "id": 17242886663,
+      "name": "observations-ci",
+      "digest": "sha256:aa6b9411f4dbcdc2ded9501de281c506f63310752e349e48b5dd720e36586319",
+      "size_in_bytes": 1645,
+      "url": "https://github.com/upendra512/NightGuard/actions/runs/50315216246/artifacts/17242886663"
+    },
+    {
+      "id": 17238708837,
+      "name": "observations-packages",
+      "digest": "sha256:39825ce629dc0fae4e2b414f9dd2e5a689002cdef61ef8a6a565dde78f1acaf8",
+      "size_in_bytes": 1498,
+      "url": "https://github.com/upendra512/NightGuard/actions/runs/50315216246/artifacts/17238708837"
+    }
+  ]
+}

@@ -1,5 +1,15 @@
 # NightGuard · Morning report
 
+## Second shift · December 18–19
+
+[Run 50315216246](https://github.com/upendra512/NightGuard/actions/runs/50315216246) covered 19:56:41–02:18:55 IST with no observation window gaps. All 52 attempts completed. The build reviewer requested review 45 times. The matching analysis and official Sonar check corroborated passing CI each time. All 41 release checks found current versions without a warning. The 34 combined observations count in both groups. No edit was applied.
+
+[Comparison and provenance](../runs/2026-12-19-50315216246/README.md) · [Raw events](../runs/2026-12-19-50315216246/events.jsonl) · [Report](../runs/2026-12-19-50315216246/morning.md) · [Timing](../runs/2026-12-19-50315216246/timing.json)
+
+Run `npm run evidence` to verify both shifts offline. Use `npm run gate` separately for the current main commit.
+
+## First shift
+
 **18 December 2026 · 07:57 IST** | 6 h 22 min 32 s covered | 52 checks completed | 0 changes applied
 
 **Maintainer decision at wake-up — hold approval.** The tests passed, but the watched revision had no Sonar analysis. No dependency needed a version change. The 52 warnings reduce to two investigations.

@@ -90,3 +90,16 @@ test('the complete historical archive matches its manifest and measured timing',
   const output = execFileSync(process.execPath, ['scripts/audit.mjs'], { encoding: 'utf8' });
   assert.deepEqual(JSON.parse(output).filesVerified, 8);
 });
+
+test('the second shift retains its independent timing and reconciled advice', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const output = execFileSync(process.execPath, ['scripts/audit.mjs'], { encoding: 'utf8' });
+  const { secondShift } = JSON.parse(output);
+  assert.equal(secondShift.filesVerified, 5);
+  assert.equal(secondShift.longestMs, 22934494);
+  assert.equal(secondShift.totalMs, secondShift.longestMs);
+  assert.equal(secondShift.gaps, 0);
+  assert.equal(secondShift.observations, 52);
+  assert.equal(secondShift.reconciledBuilds, 45);
+  assert.equal(secondShift.allCurrentScans, 41);
+});
