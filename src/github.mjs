@@ -1,6 +1,6 @@
 import { isRevision } from './sonar.mjs';
 
-function githubReader(repo, get, token) {
+export function githubReader(repo, get, token) {
   if (
     typeof repo !== 'string' ||
     !/^[a-zA-Z0-9-]{1,39}\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,99}$/.test(repo)
@@ -63,12 +63,15 @@ export async function latest(repo, get = fetch, token) {
 
 // Corroborate a conservative CI flag with the official app's completed check.
 // A green check alone can never substitute for a revision-bound analysis.
-export async function sonarCheck({ repo, project, sha, get = fetch, token }) {
+export async function sonarCheck({ repo, project, sha, get = fetch, token, branch = 'main' }) {
   if (!isRevision(sha)) return false;
   try {
     const read = githubReader(repo, get, token);
     const name = 'SonarCloud Code Analysis';
-    const data = await read('/commits/main/check-runs', { check_name: name, filter: 'latest' });
+    const data = await read('/commits/' + (branch === 'main' ? 'main' : sha) + '/check-runs', {
+      check_name: name,
+      filter: 'latest',
+    });
     if (data.total_count !== 1 || data.check_runs?.length !== 1) return false;
     const [check] = data.check_runs;
     const url = new URL(check.details_url);
@@ -81,7 +84,7 @@ export async function sonarCheck({ repo, project, sha, get = fetch, token }) {
       check.conclusion === 'success' &&
       url.origin === 'https://sonarcloud.io' &&
       url.searchParams.get('id') === project &&
-      url.searchParams.get('branch') === 'main'
+      url.searchParams.get('branch') === branch
     );
   } catch {
     return false;

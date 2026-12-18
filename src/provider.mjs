@@ -26,7 +26,7 @@ export function normalize(text) {
   return 'INVALID';
 }
 
-async function ask(prompt) {
+async function ask(prompt, writerHome) {
   if (typeof prompt !== 'string' || !prompt || prompt.length > 1024)
     throw new Error('Unexpected input');
   const cwd = await mkdtemp(join(tmpdir(), 'nightguard-ask-'));
@@ -34,6 +34,11 @@ async function ask(prompt) {
     const env = Object.fromEntries(
       configNames.filter((k) => process.env[k]).map((k) => [k, process.env[k]]),
     );
+    // A separate optional local profile can constrain the writer to numeric releases.
+    if (writerHome && prompt.startsWith('Write the entire ')) {
+      env.TIRION_HOME = writerHome;
+      delete env.TIRION_SETTINGS_PATH;
+    }
     const { stdout } = await exec(
       'tirion',
       [
@@ -68,13 +73,13 @@ async function ask(prompt) {
   }
 }
 
-export function tirionProvider() {
+export function tirionProvider({ writerHome } = {}) {
   return {
     id: 'tirion-local',
     supports: ['text'],
     async generate({ messages }) {
       const prompt = messages.findLast((m) => m.role === 'user')?.content;
-      return { content: await ask(prompt) };
+      return { content: await ask(prompt, writerHome) };
     },
   };
 }

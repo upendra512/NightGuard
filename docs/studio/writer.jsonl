@@ -1,0 +1,16 @@
+{"time":"2026-12-18T19:05:17.159Z","event":"start","file":".nvmrc","fingerprint":"b8bbfb6a138390949b0a64d015a90c1d55836563eb9a89666d1adef0433b3edf"}
+{"time":"2026-12-18T19:05:17.173Z","event":"checkpoint","step":0,"phase":"after_superstep","next":["diagnose"],"completed":["input"]}
+{"time":"2026-12-18T19:05:17.223Z","event":"call","calls":1}
+{"time":"2026-12-18T19:06:08.383Z","event":"checkpoint","step":1,"phase":"after_superstep","next":["repair"],"completed":["input","diagnose"]}
+{"time":"2026-12-18T19:06:08.390Z","event":"call","calls":2}
+{"time":"2026-12-18T19:06:09.102Z","event":"SIGKILL","during":"repair"}
+{"time":"2026-12-18T19:06:09.132Z","event":"restored","diagnosis":"UPGRADE","next":"repair"}
+{"time":"2026-12-18T19:06:11.574Z","event":"resume","file":".nvmrc","fingerprint":"b8bbfb6a138390949b0a64d015a90c1d55836563eb9a89666d1adef0433b3edf"}
+{"time":"2026-12-18T19:06:11.624Z","event":"call","calls":1}
+{"time":"2026-12-18T19:07:45.448Z","event":"checkpoint","step":2,"phase":"after_superstep","next":["final"],"completed":["input","diagnose","repair"]}
+{"time":"2026-12-18T19:07:45.450Z","event":"checkpoint","step":3,"phase":"after_superstep","next":[],"completed":["input","diagnose","repair","final"]}
+{"time":"2026-12-18T19:07:45.450Z","event":"checkpoint","step":3,"phase":"finished","next":[],"completed":["input","diagnose","repair","final"]}
+{"time":"2026-12-18T19:07:45.460Z","event":"verify","file":".nvmrc","current":"20.12.2","proposed":"22.18.0"}
+{"time":"2026-12-18T19:07:45.480Z","event":"draft","patchHash":"89146afd94a700544c38a2f6d53a780fcdf9033db7754a84075697df86d5be7b","status":"awaiting candidate checks"}
+{"time":"2026-12-18T19:07:45.490Z","event":"result","calls":1,"verdict":"PROPOSE","proposed":"22.18.0"}
+{"time":"2026-12-18T19:07:45.541Z","event":"verified","unchanged":true,"patch":"--- a/.nvmrc\n+++ b/.nvmrc\n@@ -1 +1 @@\n-20.12.2\n+22.18.0\n"}
