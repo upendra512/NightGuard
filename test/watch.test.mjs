@@ -218,3 +218,94 @@ test('invalid release advice and a CI disagreement remain distinguishable', asyn
     'CI reviewer flagged clear checks, release reviewer returned invalid advice',
   );
 });
+
+test('a push or an outage during inference cannot leave a green decision', async (t) => {
+  const s = settings(t);
+  for (const final of ['b'.repeat(40), null]) {
+    let reads = 0;
+    const row = await observe({
+      ...s,
+      get: (url, options) => {
+        if (new URL(url).pathname.endsWith('/main') && ++reads === 2) {
+          if (!final) throw new Error('private');
+          return Response.json({ sha: final });
+        }
+        return s.get(url, options);
+      },
+    });
+    assert.equal(row.decision, 'REVIEW');
+    assert.equal(row.reason, final ? 'main moved during review' : 'main recheck unavailable');
+    assert.equal(row.analysisId, 'k1');
+    assert.equal(row.analyzed, revision);
+  }
+});
+
+test('a release-only KEEP still requires the pinned main revision', async (t) => {
+  const s = settings(t);
+  const row = await observe({ ...s, mode: 'packages', revision: 'b'.repeat(40) });
+  assert.equal(row.decision, 'REVIEW');
+  assert.equal(row.finalSha, revision);
+});
+
+test('a model outage keeps factual findings without inflating successful sweep counts', async (t) => {
+  const s = settings(t);
+  s.model.generate = async () => {
+    throw new Error('private');
+  };
+  const run = await monitor(s);
+  assert.equal(run.successes, 0);
+  const journal = readFileSync(join(s.out, 'events.jsonl'), 'utf8');
+  assert.doesNotMatch(journal, /private/);
+  const rows = journal.trim().split('\n').map(JSON.parse);
+  const errors = rows.filter((r) => r.event === 'sweep-error');
+  assert.deepEqual(
+    errors.map((e) => e.elapsedMs),
+    [0, 10],
+  );
+  for (const row of rows.filter((r) => r.event === 'observation')) {
+    assert.equal(row.ok, false);
+    assert.equal(row.decision, 'REVIEW');
+    assert.equal(row.ci, 'success');
+    assert.equal(row.packages.length, 4);
+    assert.equal(row.reason, 'CI reviewer unavailable, release reviewer unavailable');
+  }
+});
+
+test('GitHub outage preserves npm results, without carrying a previous successful SHA', async (t) => {
+  const s = settings(t);
+  const row = await observe({
+    ...s,
+    get: (url, options) => {
+      if (new URL(url).hostname === 'api.github.com') throw new Error('private');
+      return s.get(url, options);
+    },
+  });
+  assert.equal(row.sha, undefined);
+  assert.equal(row.decision, 'REVIEW');
+  assert.equal(row.incomplete, true);
+  assert.equal(row.reason, 'build check interrupted');
+  assert.equal(row.packages.length, 4);
+  assert.equal(row.pin, 'SKIP');
+});
+
+test('a proven release match can never clear a missing gate or an unavailable reviewer', async (t) => {
+  const s = settings(t);
+  const { default: lock } = await import('../package-lock.json', { with: { type: 'json' } });
+  s.model.generate = async () => ({ content: 'REVIEW' });
+  const get = (url, opts) =>
+    new URL(url).pathname.endsWith('/search') ? Response.json({ analyses: [] }) : s.get(url, opts);
+  const combined = await observe({ ...s, lock, get });
+  assert.equal(combined.releaseReconciled, true);
+  assert.equal(combined.reason, 'Sonar MISSING');
+  assert.equal(combined.decision, 'REVIEW');
+  assert.equal(combined.advice, 'REVIEW / REVIEW');
+  const clear = await observe({ ...s, lock, mode: 'packages' });
+  assert.equal(clear.decision, 'KEEP');
+  assert.match(clear.reason, /lockfile/);
+  s.model.generate = async () => {
+    throw new Error('unavailable');
+  };
+  const offline = await observe({ ...s, lock, mode: 'packages' });
+  assert.equal(offline.decision, 'REVIEW');
+  assert.equal(offline.incomplete, true);
+});

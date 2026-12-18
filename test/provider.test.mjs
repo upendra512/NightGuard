@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { tirionProvider } from '../src/provider.mjs';
+
+test(
+  'the CLI adapter isolates secrets, denies tools and rejects invalid output',
+  {
+    skip: process.platform === 'win32',
+  },
+  async (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'nightguard-cli-'));
+    const trace = join(root, 'trace.json');
+    const original = { ...process.env };
+    t.after(() => {
+      process.env.PATH = original.PATH;
+      if (original.NIGHTGUARD_GITHUB_TOKEN === undefined)
+        delete process.env.NIGHTGUARD_GITHUB_TOKEN;
+      else process.env.NIGHTGUARD_GITHUB_TOKEN = original.NIGHTGUARD_GITHUB_TOKEN;
+      rmSync(root, { recursive: true, force: true });
+    });
+    process.env.NIGHTGUARD_GITHUB_TOKEN = 'test-only-sentinel';
+    process.env.PATH = root + ':' + original.PATH;
+    writeFileSync(
+      join(root, 'tirion'),
+      `#!/usr/bin/env node
+const args = process.argv.slice(2);
+const text = args.at(-1);
+require('node:fs').writeFileSync(${JSON.stringify(trace)}, JSON.stringify({
+  args, cwd: process.cwd(), token: process.env.NIGHTGUARD_GITHUB_TOKEN,
+  offline: process.env.TIRION_OFFLINE
+}));
+if (text === 'fail') { console.error('sensitive'); process.exit(1); }
+console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'completed'},final_text:text}));
+`,
+      { mode: 0o700 },
+    );
+    const provider = tirionProvider();
+    const ask = (content) => provider.generate({ messages: [{ role: 'user', content }] });
+    assert.deepEqual(await ask('KEEP'), { content: 'KEEP' });
+    const info = JSON.parse(readFileSync(trace, 'utf8'));
+    assert.equal(info.offline, '1');
+    assert.equal(info.token, undefined);
+    assert.equal(existsSync(info.cwd), false);
+    assert.ok(info.args.includes('--no-subagents'));
+    for (const [flag, expected] of [
+      ['--mode', 'ask'],
+      ['--deny-tool', '*'],
+      ['--max-model-requests', '1'],
+    ]) {
+      assert.equal(info.args[info.args.indexOf(flag) + 1], expected);
+    }
+    assert.deepEqual(await ask('KEEP or REVIEW'), { content: 'INVALID' });
+    for (const invalid of ['stop', 'fail']) {
+      await assert.rejects(ask(invalid), {
+        message: 'Check the Tirion CLI and your local model server.',
+      });
+    }
+    await assert.rejects(ask('x'.repeat(1025)), /Unexpected input/);
+  },
+);

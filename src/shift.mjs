@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { monitor } from './monitor.mjs';
 import { tirionProvider } from './provider.mjs';
+import lock from '../package-lock.json' with { type: 'json' };
 import manifest from '../package.json' with { type: 'json' };
 
 async function main() {
@@ -34,6 +35,7 @@ async function main() {
     state: join(home, 'pins', revision),
     out,
     dependencies: manifest.dependencies,
+    lock,
     model: tirionProvider(),
     project: process.env.NIGHTGUARD_SONAR || repo.replace('/', '_'),
     token: process.env.NIGHTGUARD_GITHUB_TOKEN,

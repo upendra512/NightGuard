@@ -37,3 +37,24 @@ export function releases(dependencies, get) {
     }),
   );
 }
+
+// Reconcile only a conservative release flag. The model never sees the lockfile.
+// The public package list, not the number of returned rows, defines completeness.
+export function reconcileReleases(review, packages, lock) {
+  if (!lock || review.advice === 'INVALID' || review.advice === 'UNAVAILABLE') return review;
+  const confirmed =
+    packages.length === names.length &&
+    names.every((name) => {
+      const row = packages.find((p) => p?.name === name);
+      return (
+        row?.change === 'current' &&
+        isPin(row.current) &&
+        row.current === row.latest &&
+        lock.packages?.['']?.dependencies?.[name] === row.current &&
+        lock.packages?.['node_modules/' + name]?.version === row.current
+      );
+    });
+  if (!confirmed) return { ...review, decision: 'REVIEW' };
+  if (review.advice !== 'REVIEW') return review;
+  return { ...review, decision: 'KEEP', reconciled: true };
+}

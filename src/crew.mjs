@@ -1,11 +1,17 @@
 import { runAgent } from '@future-agi/omega-sdk';
 
 async function review(model, name, prompt, clear) {
-  const result = await runAgent(
-    { name, instructions: 'Review only the supplied evidence.', model: model.id, tools: [] },
-    prompt,
-    { providers: [model] },
-  );
+  let result;
+  try {
+    result = await runAgent(
+      { name, instructions: 'Review only the supplied evidence.', model: model.id, tools: [] },
+      prompt,
+      { providers: [model] },
+    );
+  } catch {
+    // Never log provider errors or discard the observations that prompted the call.
+    return { advice: 'UNAVAILABLE', decision: 'REVIEW' };
+  }
   const advice = ['KEEP', 'REVIEW'].includes(result.content) ? result.content : 'INVALID';
   const decision = clear && advice === 'KEEP' ? 'KEEP' : 'REVIEW';
   return { advice, decision };
@@ -38,6 +44,7 @@ export async function reviewPackages(model, changes) {
   if (
     !Array.isArray(changes) ||
     !changes.length ||
+    changes.length > 4 ||
     !Array.from(changes).every((c) =>
       ['major', 'minor', 'patch', 'current', 'ahead', 'unknown'].includes(c),
     )
@@ -46,12 +53,17 @@ export async function reviewPackages(model, changes) {
   }
   const exceptions = changes.filter((state) => state !== 'current');
   const current = changes.length - exceptions.length;
-  const prompt =
-    'Check whether every dependency is at the latest stable version. ' +
-    `Current packages: ${current} of ${changes.length}. ` +
-    `Exceptions: ${exceptions.join(', ') || 'none'}. ` +
-    'If any version is different or unknown, answer REVIEW. ' +
-    'If every version matches, answer KEEP. ' +
-    'Respond with one word. Is it safe to KEEP all these versions?';
-  return review(model, 'Release reviewer', prompt, changes.every((c) => c === 'current'));
+  const facts = `Current packages: ${current} of ${changes.length}. Exceptions: ${exceptions.join(', ') || 'none'}.`;
+  const prompt = exceptions.length
+    ? facts + ' A version differs or is unknown. Return REVIEW to request human inspection.'
+    : facts +
+      ' Every installed pin equals the latest version. ' +
+      'Choose the action that preserves these exact versions. KEEP means no changes. ' +
+      'Answer in one word only.';
+  return review(
+    model,
+    'Release reviewer',
+    prompt,
+    changes.every((c) => c === 'current'),
+  );
 }

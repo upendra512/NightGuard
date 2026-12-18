@@ -140,11 +140,10 @@ test('missing dependency pins become reviewable evidence instead of aborting the
   const { get, calls } = source({ name: 'semver', version: '7.8.6' });
   const rows = await releases({ semver: '7.8.6' }, get);
   assert.equal(rows.length, 4);
-  assert.deepEqual(rows.filter((row) => row.change === 'unknown').map((row) => row.name), [
-    '@future-agi/omega-core',
-    '@future-agi/omega-sdk',
-    '@future-agi/omega-memory',
-  ]);
+  assert.deepEqual(
+    rows.filter((row) => row.change === 'unknown').map((row) => row.name),
+    ['@future-agi/omega-core', '@future-agi/omega-sdk', '@future-agi/omega-memory'],
+  );
   assert.equal(calls.length, 1);
 });
 
@@ -223,11 +222,93 @@ test('malformed and sparse release evidence cannot become an all-current verdict
 
 test('the replay distinguishes a false alert from two simulated exceptions', async () => {
   const { recheckReleases } = await import('../scripts/recheck-releases.mjs');
-  const rows = await recheckReleases(agent('REVIEW'));
+  const rows = await recheckReleases(agent('REVIEW'), null);
   assert.deepEqual(rows[0].states, Array(4).fill('current'));
-  assert.deepEqual(rows.map((row) => row.states[0]), ['current', 'patch', 'unknown']);
-  assert.deepEqual(rows.map((row) => row.expected), ['KEEP', 'REVIEW', 'REVIEW']);
-  assert.deepEqual(rows.filter((row) => row.expected !== row.decision).map((row) => row.source), [
-    'recorded',
-  ]);
+  assert.deepEqual(
+    rows.map((row) => row.states[0]),
+    ['current', 'patch', 'unknown'],
+  );
+  assert.deepEqual(
+    rows.map((row) => row.expected),
+    ['KEEP', 'REVIEW', 'REVIEW'],
+  );
+  assert.deepEqual(
+    rows.filter((row) => row.expected !== row.decision).map((row) => row.source),
+    ['recorded'],
+  );
+});
+
+test('exhaust all 1,296 four-pin snapshots under optimistic agent advice', async () => {
+  const states = ['current', 'patch', 'minor', 'major', 'ahead', 'unknown'];
+  const keep = agent('KEEP');
+  for (let index = 0; index < states.length ** 4; index++) {
+    const changes = Array.from(
+      { length: 4 },
+      (_, i) => states[Math.floor(index / states.length ** i) % states.length],
+    );
+    const result = await reviewPackages(keep, changes);
+    assert.equal(result.decision, index === 0 ? 'KEEP' : 'REVIEW', changes.join(','));
+  }
+  await assert.rejects(reviewPackages(keep, Array(5).fill('current')), TypeError);
+});
+
+test('only one of 50 CI, gate and revision combinations can yield KEEP', async () => {
+  const keep = agent('KEEP');
+  for (const conclusion of ['success', 'failure', 'pending', 'cancelled', 'unknown']) {
+    for (const gate of ['PASS', 'FAIL', 'MISSING', 'STALE', 'UNKNOWN']) {
+      for (const changed of [true, false]) {
+        const result = await reviewCI(keep, { conclusion, gate, changed });
+        const clear = conclusion === 'success' && gate === 'PASS' && !changed;
+        assert.equal(result.decision, clear ? 'KEEP' : 'REVIEW');
+      }
+    }
+  }
+});
+
+test('recorded model dissent is visible, and only the lock-confirmed snapshot clears', async () => {
+  const { recheckReleases } = await import('../scripts/recheck-releases.mjs');
+  const rows = await recheckReleases(agent('REVIEW'));
+  assert.deepEqual(
+    rows.map((row) => row.decision),
+    ['KEEP', 'REVIEW', 'REVIEW'],
+  );
+  assert.equal(rows[0].advice, 'REVIEW');
+  assert.equal(rows[0].reconciled, true);
+  for (const reply of ['UPGRADE', 'INVALID', 'unexpected']) {
+    const bad = await recheckReleases(agent(reply));
+    assert.ok(bad.every((row) => row.decision === 'REVIEW'));
+  }
+});
+
+test('missing, duplicated, changed and unknown pins all prevent reconciliation', async () => {
+  const { reconcileReleases } = await import('../src/registry.mjs');
+  const { default: lock } = await import('../package-lock.json', { with: { type: 'json' } });
+  const rows = Object.entries(lock.packages[''].dependencies).map(([name, current]) => ({
+    name,
+    current,
+    latest: current,
+    change: 'current',
+  }));
+  for (const advice of ['KEEP', 'REVIEW']) {
+    const review = { advice, decision: advice };
+    assert.equal(reconcileReleases(review, rows, lock).decision, 'KEEP');
+    for (const bad of [
+      rows.slice(1),
+      rows.with(0, rows[1]),
+      ...[
+        { latest: '1.2.3' },
+        { latest: null },
+        { current: null },
+        { name: 'unexpected' },
+        { change: 'ahead' },
+        { change: 'unknown' },
+        { change: 'major' },
+      ].map((delta) => rows.with(0, { ...rows[0], ...delta })),
+    ]) {
+      assert.equal(reconcileReleases(review, bad, lock).decision, 'REVIEW');
+    }
+    const drift = structuredClone(lock);
+    drift.packages['node_modules/semver'].version = '1.0.0';
+    assert.equal(reconcileReleases(review, rows, drift).decision, 'REVIEW');
+  }
 });

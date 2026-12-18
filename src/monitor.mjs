@@ -2,23 +2,24 @@ import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from './run.mjs';
 import { inspect } from './inspector.mjs';
-import { latest } from './github.mjs';
-import { isRevision, sonarGate } from './sonar.mjs';
-import { releases } from './registry.mjs';
+import { latest, mainHead } from './github.mjs';
+import { isRevision, inspectGate } from './sonar.mjs';
+import { releases, reconcileReleases } from './registry.mjs';
 import { reviewCI, reviewPackages } from './crew.mjs';
 import { summary } from './summary.mjs';
 import { atomicWrite } from './storage.mjs';
 import { watch } from './watch.mjs';
 
 function explainReview(name, review, reasons) {
-  if (review.advice === 'INVALID') reasons.push(name + ' reviewer returned invalid advice');
+  if (review.advice === 'UNAVAILABLE') reasons.push(name + ' reviewer unavailable');
+  else if (review.advice === 'INVALID') reasons.push(name + ' reviewer returned invalid advice');
   else if (review.decision !== 'KEEP' && !reasons.length)
     reasons.push(name + ' reviewer flagged clear checks');
 }
 
 async function buildReview({ repo, revision, project, model, get, token }) {
   const { sha, ci } = await latest(repo, get, token);
-  const { status: gate, analysisId } = await sonarGate(project, sha, get);
+  const { status: gate, ...evidence } = await inspectGate(project, sha, get);
   const changed = sha !== revision;
   const review = await reviewCI(model, { conclusion: ci, gate, changed });
   const reasons = [];
@@ -26,18 +27,20 @@ async function buildReview({ repo, revision, project, model, get, token }) {
   if (ci !== 'success') reasons.push('CI ' + ci);
   if (gate !== 'PASS') reasons.push('Sonar ' + gate);
   explainReview('CI', review, reasons);
-  return { sha, ci, gate, analysisId, changed, review, reasons };
+  return { sha, ci, gate, ...evidence, changed, review, reasons };
 }
 
-async function packageReview({ dependencies, get, model }) {
+async function packageReview({ dependencies, get, model, lock }) {
   const packages = await releases(dependencies, get);
   const states = packages.map((p) => p.change);
   const updates = states.filter((c) => ['major', 'minor', 'patch'].includes(c)).length;
-  const review = await reviewPackages(model, states);
+  const raw = await reviewPackages(model, states);
+  const review = reconcileReleases(raw, packages, lock);
   const reasons = [];
   if (updates) reasons.push('new releases');
   if (states.includes('ahead')) reasons.push('pin ahead of registry');
   if (states.includes('unknown')) reasons.push('registry unavailable');
+  if (raw.decision === 'KEEP' && review.decision !== 'KEEP') reasons.push('lockfile mismatch');
   explainReview('release', review, reasons);
   return { packages, updates, review, reasons };
 }
@@ -55,34 +58,74 @@ async function pinReview({ root, state, model }) {
   };
 }
 
+async function confirmRevision(settings, build, reasons) {
+  if (build.changed || !build.sha) return;
+  try {
+    const finalSha = await mainHead(settings.repo, settings.get, settings.token);
+    if (finalSha !== settings.revision) {
+      build.changed = true;
+      build.finalSha = finalSha;
+      reasons.push('main moved during review');
+    }
+  } catch {
+    reasons.push('main recheck unavailable');
+  }
+}
+
+// Keep evidence from the other scopes when a source fails during a full sweep.
+async function collect(settings, check, failure) {
+  try {
+    return await check(settings);
+  } catch (error) {
+    if (settings.mode !== 'full') throw error;
+    return { reasons: [failure], interrupted: true };
+  }
+}
+
 export async function observe(settings) {
   const { mode, revision } = settings;
   if (!['ci', 'packages', 'full'].includes(mode) || !isRevision(revision))
     throw new TypeError('Invalid watch configuration');
-  const pin = mode === 'full' ? await pinReview(settings) : {};
+  const pin =
+    mode === 'full' ? await collect(settings, pinReview, 'Node inspection interrupted') : {};
   const {
+    interrupted: ciInterrupted,
     review: ciReview,
     reasons: ciReasons = [],
     ...build
-  } = mode === 'packages' ? { sha: revision } : await buildReview(settings);
+  } = mode === 'packages'
+    ? { sha: revision }
+    : await collect(settings, buildReview, 'build check interrupted');
   const {
+    interrupted: pkgInterrupted,
     review: pkgReview,
     reasons: pkgReasons = [],
     ...registry
-  } = mode === 'ci' ? {} : await packageReview(settings);
+  } = mode === 'ci' ? {} : await collect(settings, packageReview, 'release check interrupted');
   const reasons = [...ciReasons, ...pkgReasons, ...(pin.reasons ?? [])];
   const reviews = [ciReview, pkgReview].filter(Boolean);
+  const incomplete = Boolean(
+    pin.interrupted ||
+      ciInterrupted ||
+      pkgInterrupted ||
+      reviews.some((r) => r.advice === 'UNAVAILABLE'),
+  );
   const advice = reviews.map((r) => r.advice).join(' / ');
+  if (mode !== 'packages' || !reasons.length) await confirmRevision(settings, build, reasons);
   if (pin.fingerprint && inspect(settings.root).fingerprint !== pin.fingerprint)
     reasons.push('input changed');
   const decision = reasons.length ? 'REVIEW' : 'KEEP';
   return {
     ...build,
     ...registry,
+    incomplete,
+    releaseReconciled: pkgReview?.reconciled,
     pin: pin.pin,
     advice,
     decision,
-    reason: reasons.join(', ') || 'checks clear',
+    reason:
+      reasons.join(', ') ||
+      (pkgReview?.reconciled ? 'four pins match registry and lockfile' : 'checks clear'),
   };
 }
 
@@ -106,11 +149,13 @@ export async function monitor(settings) {
     clock,
     sleep,
     async sweep() {
+      pending = undefined;
       pending = await observe(settings);
+      return !pending.incomplete;
     },
     log(event, details) {
       if (event === 'sweep-end') {
-        const data = details.ok ? pending : { decision: 'REVIEW', reason: 'check interrupted' };
+        const data = pending ?? { decision: 'REVIEW', reason: 'check interrupted' };
         const row = { time: new Date().toISOString(), mode, ...details, ...data };
         rows.push(row);
         log('observation', row);

@@ -1,5 +1,7 @@
 // Optional local model check, separate from the network-free unit tests.
 import { readFileSync } from 'node:fs';
+import { reconcileReleases } from '../src/registry.mjs';
+import lock from '../package-lock.json' with { type: 'json' };
 import { reviewPackages } from '../src/crew.mjs';
 import { tirionProvider } from '../src/provider.mjs';
 
@@ -11,15 +13,17 @@ const observation = readFileSync(journal, 'utf8')
   .find((row) => row.event === 'observation' && row.mode === 'packages' && row.ok);
 const pins = observation.packages.map((p) => p.change);
 
-export async function recheckReleases(model) {
+export async function recheckReleases(model, evidence = lock) {
   const rows = [];
   for (const [source, states, expected] of [
     ['recorded', pins, 'KEEP'],
     ['simulated patch', pins.with(0, 'patch'), 'REVIEW'],
     ['simulated missing data', pins.with(0, 'unknown'), 'REVIEW'],
   ]) {
-    const { advice, decision } = await reviewPackages(model, states);
-    rows.push({ source, states, expected, advice, decision });
+    const packages = observation.packages.map((p, i) => ({ ...p, change: states[i] }));
+    const raw = await reviewPackages(model, states);
+    const result = reconcileReleases(raw, packages, evidence);
+    rows.push({ source, states, expected, modelDecision: raw.decision, ...result });
   }
   return rows;
 }
@@ -27,6 +31,7 @@ export async function recheckReleases(model) {
 if (import.meta.main) {
   for (const row of await recheckReleases(tirionProvider())) {
     console.log(JSON.stringify(row));
-    if (row.decision !== row.expected) process.exitCode = 1;
+    if (row.decision !== row.expected || !['KEEP', 'REVIEW'].includes(row.advice))
+      process.exitCode = 1;
   }
 }

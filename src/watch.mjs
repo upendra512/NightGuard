@@ -24,13 +24,12 @@ export async function watch({
     await log('sweep-start', { index, elapsedMs: started });
     let ok = false;
     try {
-      await sweep(index);
-      successes++;
-      ok = true;
+      ok = (await sweep(index)) !== false;
     } catch {
       // Provider and API errors may contain credentials or private paths.
-      await log('sweep-error', { index, reason: 'Check incomplete' });
     }
+    if (ok) successes++;
+    else await log('sweep-error', { index, elapsedMs: elapsed(), reason: 'Check incomplete' });
     await log('sweep-end', { index, ok, elapsedMs: elapsed() });
     if (started >= durationMs) break;
     due = Math.min(started + intervalMs, durationMs);
