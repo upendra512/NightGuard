@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { run } from '../src/run.mjs';
+import { inspect } from '../src/inspector.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
 function fixture(t) {
@@ -137,6 +138,17 @@ test('a completed decision cannot be reused for a changed manifest', async (t) =
   await run({ root, dir, ...answers('UPGRADE', '22.18.0') });
   writeFileSync(join(root, 'package.json'), JSON.stringify({ engines: { node: '>=24.0.0' } }));
   await assert.rejects(run({ root, dir, ...answers() }), /Source changed/);
+});
+
+test('an incomplete cached decision is never trusted', async (t) => {
+  const { root, dir } = fixture(t);
+  mkdirSync(dir);
+  writeFileSync(
+    join(dir, 'result.json'),
+    JSON.stringify({ fingerprint: inspect(root).fingerprint, verdict: 'PROPOSE' }),
+  );
+  await assert.rejects(run({ root, dir, ...answers() }), /Invalid cached result/);
+  assert.equal(existsSync(join(dir, 'repair.patch')), false);
 });
 
 test('a crash after the final checkpoint can rebuild the report without model calls', async (t) => {

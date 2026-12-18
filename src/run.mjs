@@ -5,6 +5,7 @@ import { buildCrew } from './workflow.mjs';
 import { checkpointSaver, atomicWrite } from './storage.mjs';
 import { decide } from './decide.mjs';
 import { markdown } from './report.mjs';
+import { authorize, isPin } from './policy.mjs';
 
 function readJSON(path) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined;
@@ -41,6 +42,30 @@ function ensureCurrent(facts, fingerprint) {
   if (facts.fingerprint !== fingerprint) throw new Error('Source changed. Start a new run.');
 }
 
+function validateResult(result, input) {
+  const sameInput = ['file', 'current', 'minimum', 'fingerprint'].every(
+    (field) => result?.[field] === input[field],
+  );
+  const basic =
+    sameInput &&
+    ['PROPOSE', 'SKIP', 'BLOCK', 'REVIEW'].includes(result.verdict) &&
+    typeof result.verified === 'boolean' &&
+    typeof result.resumed === 'boolean' &&
+    result.sonar === 'Not checked' &&
+    Number.isFinite(Date.parse(result.time));
+  const validProposal = isPin(result?.proposed);
+  const verified =
+    result?.verified === true &&
+    ['PROPOSE', 'SKIP'].includes(result.verdict) &&
+    validProposal &&
+    authorize({ ...input, proposed: result.proposed }) === result.verdict;
+  const unverified =
+    result?.verified === false &&
+    ((result.verdict === 'REVIEW' && validProposal) ||
+      (result.verdict === 'BLOCK' && result.proposed === 'invalid'));
+  if (!basic || (!verified && !unverified)) throw new Error('Invalid cached result');
+}
+
 export async function run({ root, dir, model }) {
   const input = inspect(root);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -50,6 +75,7 @@ export async function run({ root, dir, model }) {
   const previous = readJSON(receipt);
   if (previous) {
     ensureCurrent(input, previous.fingerprint);
+    validateResult(previous, input);
     return previous;
   }
   const checkpoint = readJSON(join(dir, 'checkpoint.json'));
