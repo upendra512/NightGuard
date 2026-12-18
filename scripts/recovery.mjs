@@ -1,4 +1,5 @@
-import { spawn, execFileSync } from 'node:child_process';
+import { git } from '../src/git.mjs';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { resolve, join } from 'node:path';
 import { readFileSync, existsSync, mkdtempSync } from 'node:fs';
@@ -51,7 +52,7 @@ assert.equal((await once(second, 'exit'))[0], 0);
 assert.equal(finished.resumed, true);
 assert.equal(finished.calls, 1);
 if (finished.status === 'PROPOSE') {
-  execFileSync('git', ['apply', '--check', join(dir, 'repair.patch')], { cwd: root });
+  git(['apply', '--check', join(dir, 'repair.patch')], root);
   console.log('git apply --check passed');
 }
 assert.equal(readFileSync(join(root, '.nvmrc'), 'utf8'), '20.12.2\n');

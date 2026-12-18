@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { git } from './git.mjs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { mkdirSync } from 'node:fs';
@@ -15,11 +15,10 @@ async function main() {
   ) {
     throw new Error('Expected ci, packages or full and positive minutes');
   }
-  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
   const repo = process.env.GITHUB_REPOSITORY || 'upendra512/NightGuard';
-  const revision = git('rev-parse', 'HEAD');
+  const revision = git(['rev-parse', 'HEAD']);
   if (
-    git('status', '--porcelain', '--untracked-files=no') ||
+    git(['status', '--porcelain', '--untracked-files=no']) ||
     (process.env.GITHUB_SHA && process.env.GITHUB_SHA !== revision)
   )
     throw new Error('Expected a clean checkout');

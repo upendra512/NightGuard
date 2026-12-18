@@ -46,6 +46,7 @@ export async function inspectGate(project, revision, get = fetch) {
     const evidence = { analyzed: revision, analysisId };
     if (status === 'OK') return { status: 'PASS', ...evidence };
     if (status === 'ERROR') return { status: 'FAIL', ...evidence };
+    if (status === 'NONE') detail = 'quality gate not computed';
     return { status: 'UNKNOWN', detail, ...evidence };
   } catch {
     return { status: 'UNKNOWN', detail };

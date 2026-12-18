@@ -10,10 +10,12 @@ function githubReader(repo, get, token) {
   if (token !== undefined && (typeof token !== 'string' || !/^[!-~]{1,512}$/.test(token))) {
     throw new TypeError('Expected a bounded GitHub token');
   }
-  return async (path) => {
+  return async (path, params) => {
     const headers = { Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache' };
     if (token) headers.Authorization = 'Bearer ' + token;
-    const response = await get('https://api.github.com/repos/' + repo + path, {
+    const url = new URL('https://api.github.com/repos/' + repo + path);
+    if (params) url.search = new URLSearchParams(params);
+    const response = await get(url, {
       headers,
       redirect: 'error',
       signal: AbortSignal.timeout(12000),
@@ -35,16 +37,23 @@ export async function latest(repo, get = fetch, token) {
   const read = githubReader(repo, get, token);
   const fallback = { sha, ci: 'unknown' };
   try {
-    const data = await read(
-      '/actions/workflows/tests.yml/runs?branch=main&event=push&head_sha=' + sha + '&per_page=1',
-    );
+    const data = await read('/actions/workflows/tests.yml/runs', {
+      branch: 'main',
+      event: 'push',
+      head_sha: sha,
+      per_page: '1',
+    });
     const run = data.workflow_runs?.[0];
     if (run?.head_sha !== sha || run.head_branch !== 'main' || run.event !== 'push')
       return fallback;
     if (run.status !== 'completed') return { sha, ci: 'pending' };
     if (run.conclusion === 'success' || run.conclusion === 'cancelled')
       return { sha, ci: run.conclusion };
-    if (['failure', 'timed_out', 'action_required', 'startup_failure', 'stale'].includes(run.conclusion))
+    if (
+      ['failure', 'timed_out', 'action_required', 'startup_failure', 'stale'].includes(
+        run.conclusion,
+      )
+    )
       return { sha, ci: 'failure' };
   } catch {
     // Keep the observed revision for SonarQube even if Actions is unavailable.

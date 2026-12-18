@@ -71,3 +71,21 @@ test('render the entire journal from the CLI without editing it', () => {
   assert.match(output, /## Observations/);
   assert.deepEqual(readFileSync(journal), original);
 });
+
+test('stdin renders a new journal and untrusted path arguments cannot read files', () => {
+  const input = readFileSync('runs/2026-12-18/events.jsonl');
+  const report = execFileSync(process.execPath, ['scripts/brief.mjs', '-'], { input, encoding: 'utf8' });
+  assert.match(report, /52 checks · 52 flagged/);
+  for (const path of ['../events.jsonl', 'package.json', '/tmp/events.jsonl']) {
+    assert.throws(() => execFileSync(process.execPath, ['scripts/brief.mjs', path], { stdio: 'pipe' }), {status: 1});
+  }
+});
+
+test('the configured Git binary checks the archived proposal without editing the example', async () => {
+  const { git } = await import('../src/git.mjs');
+  const { resolve } = await import('node:path');
+  const file = 'examples/legacy/.nvmrc';
+  const before = readFileSync(file);
+  git(['apply', '--check', resolve('runs/recovery/repair.patch')], 'examples/legacy');
+  assert.deepEqual(readFileSync(file), before);
+});
