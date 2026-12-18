@@ -18,9 +18,9 @@ async function query(get, route, params) {
 }
 
 function analysisProblem(data, revision) {
-  if (data === null) return { status: 'MISSING', detail: 'project or main branch not found' };
+  if (data === null) return { status: 'MISSING', detail: 'project or branch not found' };
   if (!Array.isArray(data.analyses)) return { status: 'UNKNOWN', detail: 'invalid analysis list' };
-  if (!data.analyses.length) return { status: 'MISSING', detail: 'no main analysis yet' };
+  if (!data.analyses.length) return { status: 'MISSING', detail: 'no branch analysis yet' };
   const { revision: analyzed, key } = data.analyses[0] ?? {};
   if (!isRevision(analyzed)) return { status: 'UNKNOWN', detail: 'missing analysis SHA' };
   if (analyzed !== revision) return { status: 'STALE', analyzed };
@@ -30,13 +30,13 @@ function analysisProblem(data, revision) {
 }
 
 // Keep the observed revision and the gate tied together even during a new push.
-export async function inspectGate(project, revision, get = fetch) {
+export async function inspectGate(project, revision, get = fetch, branch = 'main') {
   if (!validProject(project) || !isRevision(revision)) {
     throw new TypeError('Invalid SonarQube project or revision');
   }
   let detail = 'analysis lookup unavailable';
   try {
-    const data = await query(get, 'project_analyses/search', { project, branch: 'main', ps: '1' });
+    const data = await query(get, 'project_analyses/search', { project, branch, ps: '1' });
     const problem = analysisProblem(data, revision);
     if (problem) return problem;
     const analysisId = data.analyses[0].key;

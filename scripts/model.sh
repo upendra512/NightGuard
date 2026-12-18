@@ -2,6 +2,7 @@
 # Ubuntu x86-64 runner only. Model, credentials and CLI stay outside the checkout.
 set -euo pipefail
 umask 077
+original_home=$HOME
 token=${NIGHTGUARD_GITHUB_TOKEN:-}
 unset NIGHTGUARD_GITHUB_TOKEN
 base=$(mktemp -d "${RUNNER_TEMP:?}/model.XXXXXXXX")
@@ -51,13 +52,36 @@ export no_proxy="$NO_PROXY"
 ./llama-b13432/llama-server --model coder.gguf --alias qwen2.5-coder --host 127.0.0.1 --port 9931 \
   --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja --grammar 'root ::= "KEEP" | "UPGRADE" | "REVIEW"' --no-webui --no-warmup >server.log 2>&1 &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true' EXIT
+servers=("$pid")
+trap 'kill "${servers[@]}" 2>/dev/null || true' EXIT
+case "${1:-}" in
+  drill|repair)
+    target=examples/legacy
+    if [[ "$1" == repair ]]; then target=${2:?Expected a project root}; fi
+    grammar=$(cd "$repo" && node scripts/writer-grammar.mjs "$target")
+    export NIGHTGUARD_WRITER_HOME="$base/writer"
+    mkdir -p "$NIGHTGUARD_WRITER_HOME/config"
+    sed 's/:9931/:9933/' "$TIRION_HOME/config/user-settings.toml" >"$NIGHTGUARD_WRITER_HOME/config/user-settings.toml"
+    ./llama-b13432/llama-server --model coder.gguf --alias qwen2.5-coder --host 127.0.0.1 --port 9933 \
+      --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja \
+      --grammar "$grammar" --no-webui --no-warmup >writer.log 2>&1 &
+    servers+=("$!")
+    ;;
+esac
 for i in {1..90}; do
-  kill -0 "$pid"
+  kill -0 "${servers[@]}"
+  if (( ${#servers[@]} > 1 )) && ! curl -fsS --max-time 2 http://127.0.0.1:9933/health >/dev/null 2>&1; then
+    sleep 1
+    continue
+  fi
   if curl -fsS --max-time 2 http://127.0.0.1:9931/health >/dev/null 2>&1; then
     echo "Loopback model ready"
     cd "$repo"
-    NIGHTGUARD_GITHUB_TOKEN="$token" node src/shift.mjs "$@"
+    case "${1:-}" in
+      drill) node scripts/writer-drill.mjs ;;
+      repair) shift; HOME="$original_home" NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/repair.mjs "$@" ;;
+      *) NIGHTGUARD_GITHUB_TOKEN="$token" node src/shift.mjs "$@" ;;
+    esac
     exit 0
   fi
   sleep 1

@@ -13,7 +13,9 @@
     "gate": "node scripts/gate.mjs",
     "test": "node --test test/*.test.mjs",
     "shift": "node src/shift.mjs",
-    "start": "node src/main.mjs"
+    "start": "node src/main.mjs",
+    "repair": "node scripts/repair.mjs",
+    "drill": "node scripts/writer-drill.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
