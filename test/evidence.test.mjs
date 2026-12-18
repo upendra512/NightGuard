@@ -84,3 +84,9 @@ test('merge out of order, nested and touching windows without mutating them', ()
   for (const invalid of [[], [{ start: 1, end: 1 }], [{ start: NaN, end: 3 }]])
     assert.throws(() => coverage(invalid));
 });
+
+test('the complete historical archive matches its manifest and measured timing', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const output = execFileSync(process.execPath, ['scripts/audit.mjs'], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(output).filesVerified, 8);
+});
