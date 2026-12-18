@@ -2,7 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, cpSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -112,6 +122,14 @@ test('a compliant pin produces a report without a patch', async (t) => {
   assert.equal(result.verified, true);
   assert.equal(existsSync(join(dir, 'repair.patch')), false);
   assert.match(read(join(dir, 'morning.md')), /Not checked/);
+});
+
+test('an existing run directory is restricted before writing private state', async (t) => {
+  const { root, dir } = fixture(t);
+  mkdirSync(dir, { mode: 0o755 });
+  chmodSync(dir, 0o755);
+  await run({ root, dir, ...answers('UPGRADE', '22.18.0') });
+  assert.equal(statSync(dir).mode & 0o777, 0o700);
 });
 
 test('a completed decision cannot be reused for a changed manifest', async (t) => {

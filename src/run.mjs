@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inspect } from './inspector.mjs';
 import { buildCrew } from './workflow.mjs';
@@ -44,6 +44,7 @@ function ensureCurrent(facts, fingerprint) {
 export async function run({ root, dir, model }) {
   const input = inspect(root);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
+  chmodSync(dir, 0o700);
   const log = reporter(dir);
   const receipt = join(dir, 'result.json');
   const previous = readJSON(receipt);
