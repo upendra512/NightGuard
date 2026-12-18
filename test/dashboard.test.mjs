@@ -132,3 +132,21 @@ test('offline dashboard bundles the exact original journal and emits no remote a
   assert.doesNotMatch(html, /<script src|<link |<iframe |\/\*DATA\*\//i);
   assert.ok(html.includes('Content-Security-Policy'));
 });
+
+test('only the exact generated script and stylesheet are allowed offline', () => {
+  const html = execFileSync(process.execPath, ['scripts/dashboard.mjs'], { encoding: 'utf8' });
+  const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const script = html.split('<script>')[1].split('</script>')[0];
+  const style = html.split('<style>')[1].split('</style>')[0];
+  const sourceHash = (text) => createHash('sha256').update(text).digest('base64');
+  assert.equal(
+    policy,
+    "default-src 'none'; script-src 'sha256-" +
+      sourceHash(script) +
+      "'; style-src 'sha256-" +
+      sourceHash(style) +
+      "'; base-uri 'none'; form-action 'none'",
+  );
+  assert.ok(!policy.includes(sourceHash(script + ' ')));
+  assert.ok(script.includes('const data='));
+});

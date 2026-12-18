@@ -35,10 +35,26 @@ const data = {
   drill: events('docs/studio/writer.jsonl'),
   repeat: events('docs/studio/repeat.jsonl'),
 };
-const script =
-  read('dashboard/data.mjs').replace(/^export /gm, '') + '\n' + read('dashboard/view.js');
-const page = read('dashboard/template.html')
-  .replace('/*STYLE*/', () => read('dashboard/style.css'))
-  .replace('/*SCRIPT*/', () => script)
-  .replace('/*DATA*/', () => JSON.stringify(data).replaceAll('<', '\\u003c'));
+// Hash exactly the bytes the browser parses, including the bundled journal.
+// The input template on its own denies every script and stylesheet.
+function source(path) {
+  return read(path).replaceAll(/\r\n?/g, '\n');
+}
+function allow(content) {
+  return "'sha256-" + createHash('sha256').update(content).digest('base64') + "'";
+}
+const script = [
+  "'use strict';",
+  'const data=' + JSON.stringify(data).replaceAll('<', '\\u003c') + ';',
+  source('dashboard/data.mjs').replace(/^export /gm, ''),
+  source('dashboard/view.js'),
+].join('\n');
+const style = source('dashboard/style.css');
+const page = source('dashboard/template.html')
+  .replace(
+    "default-src 'none';",
+    "default-src 'none'; script-src " + allow(script) + '; style-src ' + allow(style) + ';',
+  )
+  .replace('/*STYLE*/', () => style)
+  .replace('/*SCRIPT*/', () => script);
 process.stdout.write(page);
