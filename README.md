@@ -69,6 +69,6 @@ Run one process at a time per target. Use a trusted local home directory. Keep c
 
 Tirion with a local Qwen2.5-Coder model drafted the Omega workflow, policy, reports, timer, reviewers and data source adapters. Codex assisted with design, integration, corrections, testing and documentation. See [acceptance criteria](docs/acceptance.md) for the checks and outstanding event evidence.
 
-The SonarQube Cloud gate and unattended six-hour run are pending. The fixture and tests do not count as an overnight run.
+See the [December 18 overnight log](runs/2026-12-18/README.md). Three overlapping jobs recorded **6 h 22 min of continuous coverage**. All 52 observations completed. Each was held for review because the SonarQube gate was missing or the model flagged current packages. The run establishes monitoring duration only.
 
 [MIT license](LICENSE)
