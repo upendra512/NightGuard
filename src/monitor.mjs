@@ -10,6 +10,12 @@ import { summary } from './summary.mjs';
 import { atomicWrite } from './storage.mjs';
 import { watch } from './watch.mjs';
 
+function explainReview(name, review, reasons) {
+  if (review.advice === 'INVALID') reasons.push(name + ' reviewer returned invalid advice');
+  else if (review.decision !== 'KEEP' && !reasons.length)
+    reasons.push(name + ' reviewer flagged clear checks');
+}
+
 async function buildReview({ repo, revision, project, model, get, token }) {
   const { sha, ci } = await latest(repo, get, token);
   const { status: gate, analysisId } = await sonarGate(project, sha, get);
@@ -19,6 +25,7 @@ async function buildReview({ repo, revision, project, model, get, token }) {
   if (changed) reasons.push('main moved');
   if (ci !== 'success') reasons.push('CI ' + ci);
   if (gate !== 'PASS') reasons.push('Sonar ' + gate);
+  explainReview('CI', review, reasons);
   return { sha, ci, gate, analysisId, changed, review, reasons };
 }
 
@@ -31,6 +38,7 @@ async function packageReview({ dependencies, get, model }) {
   if (updates) reasons.push('new releases');
   if (states.includes('ahead')) reasons.push('pin ahead of registry');
   if (states.includes('unknown')) reasons.push('registry unavailable');
+  explainReview('release', review, reasons);
   return { packages, updates, review, reasons };
 }
 
@@ -67,8 +75,6 @@ export async function observe(settings) {
   const advice = reviews.map((r) => r.advice).join(' / ');
   if (pin.fingerprint && inspect(settings.root).fingerprint !== pin.fingerprint)
     reasons.push('input changed');
-  if (reviews.some((r) => r.decision !== 'KEEP') && !reasons.length)
-    reasons.push('reviewer flagged');
   const decision = reasons.length ? 'REVIEW' : 'KEEP';
   return {
     ...build,

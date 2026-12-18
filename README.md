@@ -42,7 +42,11 @@ The two numbers are the duration and interval in minutes. There is an immediate 
 
 - The CI reviewer checks the main push to `tests.yml` for the exact observed commit. SonarQube results must match the same revision and analysis ID. Missing, stale and failed gates all require review. The public project key defaults to `upendra512_NightGuard` and can be set with `NIGHTGUARD_SONAR`.
 - The package reviewer compares the four direct pins to stable npm releases. It distinguishes major, minor and patch updates, and flags a pin ahead of the registry. The fixed list of names prevents sending private dependency names to npm.
-- The reviewers see only categories. A source failure, changed revision, rejected answer or outstanding repair keeps the combined result at REVIEW. Read the **Reason** column first. KEEP describes this observation only.
+- The reviewers see only bounded categories and counts. A source failure, changed revision, rejected answer or outstanding repair keeps the combined result at REVIEW. Read the **Reason** column first. KEEP describes this observation only.
+
+A single observation can have multiple reasons. If the gate is missing and the release reviewer flags four current packages, the report preserves both findings. Invalid model answers are labeled separately.
+
+To check the release reviewer with your local model, run `node scripts/recheck-releases.mjs`. It reads the first package observation from the [December 18 journal](runs/2026-12-18/events.jsonl), then simulates one patch release and one missing registry result. It prints the model advice and final decision separately. An unexpected decision sets exit code 1. This diagnostic makes no registry requests and leaves the journal unchanged. In a local replay, Qwen2.5-Coder 1.5B flagged the four current pins again. The alert is visible even when a CI issue also occurs.
 
 The output directory contains `morning.md` and a timestamped `events.jsonl`. Keep the separate local pin checkpoints private. A new invocation starts a fresh clock. Modes `ci` and `packages` let you run either reviewer separately.
 

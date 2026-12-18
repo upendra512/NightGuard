@@ -193,3 +193,28 @@ test('an exact engine minimum has no repair choice and bypasses both pin prompts
   assert.equal(result.decision, 'KEEP');
   assert.equal(s.prompts.length, 2);
 });
+
+test('a missing gate does not hide a release reviewer flag on current pins', async (t) => {
+  const s = settings(t);
+  const get = (url, options) =>
+    new URL(url).pathname.endsWith('/search')
+      ? Response.json({ analyses: [] })
+      : s.get(url, options);
+  s.model.generate = async () => ({ content: 'REVIEW' });
+  const row = await observe({ ...s, get });
+  assert.equal(row.decision, 'REVIEW');
+  assert.equal(row.updates, 0);
+  assert.equal(row.reason, 'Sonar MISSING, release reviewer flagged clear checks');
+});
+
+test('invalid release advice and a CI disagreement remain distinguishable', async (t) => {
+  const s = settings(t);
+  const replies = ['REVIEW', 'INVALID'];
+  s.model.generate = async () => ({ content: replies.shift() });
+  const row = await observe(s);
+  assert.equal(row.decision, 'REVIEW');
+  assert.equal(
+    row.reason,
+    'CI reviewer flagged clear checks, release reviewer returned invalid advice',
+  );
+});

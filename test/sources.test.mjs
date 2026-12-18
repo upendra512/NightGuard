@@ -183,3 +183,51 @@ test('Omega model advice cannot override missing evidence or an update', async (
   assert.equal((await reviewPackages(keep, ['current', 'major'])).decision, 'REVIEW');
   assert.equal((await reviewPackages(keep, ['current'])).decision, 'KEEP');
 });
+
+test('the release reviewer sees the actual counts and only observed exceptions', async () => {
+  const prompts = [];
+  const model = {
+    ...agent('KEEP'),
+    async generate({ messages }) {
+      prompts.push(messages.at(-1).content);
+      return { content: 'KEEP' };
+    },
+  };
+  const current = Array(4).fill('current');
+  assert.equal((await reviewPackages(model, current)).decision, 'KEEP');
+  assert.match(prompts[0], /4 of 4/);
+  assert.match(prompts[0], /Exceptions: none\./);
+  for (const state of ['major', 'minor', 'patch', 'ahead', 'unknown']) {
+    const result = await reviewPackages(model, ['current', state, 'current', 'current']);
+    assert.deepEqual(result, { advice: 'KEEP', decision: 'REVIEW' });
+    assert.match(prompts.at(-1), /3 of 4/);
+    assert.ok(prompts.at(-1).includes(`Exceptions: ${state}.`));
+  }
+  const mixed = await reviewPackages(model, ['ahead', 'current', 'unknown', 'patch']);
+  assert.equal(mixed.decision, 'REVIEW');
+  assert.match(prompts.at(-1), /1 of 4/);
+  assert.match(prompts.at(-1), /ahead, unknown, patch/);
+});
+
+test('a current release still needs valid KEEP advice', async () => {
+  for (const content of ['REVIEW', 'UPGRADE', 'KEEP or REVIEW', normalize('')]) {
+    const result = await reviewPackages(agent(content), Array(4).fill('current'));
+    assert.equal(result.decision, 'REVIEW');
+  }
+});
+
+test('malformed and sparse release evidence cannot become an all-current verdict', async () => {
+  for (const states of [null, 'current', [], new Array(4), ['current', , 'current'], ['invalid']])
+    await assert.rejects(reviewPackages(agent('KEEP'), states), TypeError);
+});
+
+test('the replay distinguishes a false alert from two simulated exceptions', async () => {
+  const { recheckReleases } = await import('../scripts/recheck-releases.mjs');
+  const rows = await recheckReleases(agent('REVIEW'));
+  assert.deepEqual(rows[0].states, Array(4).fill('current'));
+  assert.deepEqual(rows.map((row) => row.states[0]), ['current', 'patch', 'unknown']);
+  assert.deepEqual(rows.map((row) => row.expected), ['KEEP', 'REVIEW', 'REVIEW']);
+  assert.deepEqual(rows.filter((row) => row.expected !== row.decision).map((row) => row.source), [
+    'recorded',
+  ]);
+});

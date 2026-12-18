@@ -36,19 +36,22 @@ export async function reviewCI(model, { conclusion, gate, changed }) {
 
 export async function reviewPackages(model, changes) {
   if (
+    !Array.isArray(changes) ||
     !changes.length ||
-    !changes.every((c) => ['major', 'minor', 'patch', 'current', 'ahead', 'unknown'].includes(c))
+    !Array.from(changes).every((c) =>
+      ['major', 'minor', 'patch', 'current', 'ahead', 'unknown'].includes(c),
+    )
   ) {
     throw new TypeError('Invalid release evidence');
   }
+  const exceptions = changes.filter((state) => state !== 'current');
+  const current = changes.length - exceptions.length;
   const prompt =
-    'Classify package states. Respond with one word and no explanation. Example: major, current → REVIEW. Example: current, current → KEEP. Use REVIEW if any state is not current. If all are current use KEEP. Package states: ' +
-    changes.join(', ') +
-    '. Your one-word classification:';
-  return review(
-    model,
-    'Release reviewer',
-    prompt,
-    changes.every((c) => c === 'current'),
-  );
+    'Check whether every dependency is at the latest stable version. ' +
+    `Current packages: ${current} of ${changes.length}. ` +
+    `Exceptions: ${exceptions.join(', ') || 'none'}. ` +
+    'If any version is different or unknown, answer REVIEW. ' +
+    'If every version matches, answer KEEP. ' +
+    'Respond with one word. Is it safe to KEEP all these versions?';
+  return review(model, 'Release reviewer', prompt, changes.every((c) => c === 'current'));
 }
