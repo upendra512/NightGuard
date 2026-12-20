@@ -10,6 +10,10 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 **[The second shift](runs/2026-12-19-50315216246/README.md) covered 6 h 22 min without gaps.** All 52 observations finished as KEEP. The journal retains 45 initial build warnings, each reconciled against CI and Sonar evidence for the same commit. All 41 package scans returned KEEP directly. [Read the report](runs/2026-12-19-50315216246/morning.md) or [compare the two shifts](runs/2026-12-19-50315216246/README.md#what-changed-between-shifts).
 
+## Explore the verified repair workflow
+
+[Open the walkthrough and live traces](docs/studio/README.md). After installing dependencies, run `npm run --silent dashboard > /tmp/NightGuard_Morning.html` and open the file locally. Compare both complete shifts, inspect individual model decisions, and replay a worker crash, the saved Omega checkpoint and Tirion’s one-line repair. The separate candidate check holds the draft until CI and SonarQube agree on the candidate SHA.
+
 ## Verify it without a model
 
 From the repository root, use Node.js 22.18.0 or later and Git in a [standard install location](src/git.mjs). After installation the tests and archive checks run offline.

@@ -79,3 +79,7 @@ npm run gate
 ```
 
 With [local Tirion configured](../README.md#run-with-a-local-model), run `node scripts/recheck-releases.mjs` and, on Linux, `node scripts/recovery.mjs`. Local model responses can vary. The [hash manifest](evidence.sha256) covers all eight original files under `runs/`. Compare them with the [handoff revision](https://github.com/upendra512/NightGuard/tree/dd990c820cfc38a97720fd60ee426040658dece0/runs) for independent verification.
+
+## Verified repair workflow
+
+The [offline dashboard and verification guide](studio/README.md) compare both complete archived shifts. The earlier partial sample is retained separately with its original handover advice. The [four writer traces](studio/README.md#four-actual-local-attempts) include both failures. The local fixture results and controlled candidate tests do not establish a live candidate SonarQube pass.

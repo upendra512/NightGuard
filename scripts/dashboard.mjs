@@ -1,0 +1,60 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { parseJournal } from '../dashboard/data.mjs';
+
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const events = (path) =>
+  read(path)
+    .trim()
+    .split('\n')
+    .map((row) => JSON.parse(row));
+function journal(path, title, scope, run) {
+  const raw = read(path);
+  parseJournal(raw);
+  const hash = createHash('sha256').update(raw).digest('hex');
+  const review = events('docs/studio/handover.jsonl').find((row) => row.journal === hash);
+  return { title, scope, run, raw, hash, review };
+}
+const data = {
+  shifts: [
+    journal(
+      'runs/2026-12-18/events.jsonl',
+      'First shift',
+      'Complete · 6h 22m 32s · no gaps',
+      50145520929,
+    ),
+    journal(
+      'runs/2026-12-19-50315216246/events.jsonl',
+      'Second shift',
+      'Complete · 6h 22m 14s · no gaps',
+      50315216246,
+    ),
+  ],
+  failed: events('docs/studio/failed.jsonl'),
+  blocked: events('docs/studio/blocked.jsonl'),
+  drill: events('docs/studio/writer.jsonl'),
+  repeat: events('docs/studio/repeat.jsonl'),
+};
+// Hash exactly the bytes the browser parses, including the bundled journal.
+// The input template on its own denies every script and stylesheet.
+function source(path) {
+  return read(path).replaceAll(/\r\n?/g, '\n');
+}
+function allow(content) {
+  return "'sha256-" + createHash('sha256').update(content).digest('base64') + "'";
+}
+const script = [
+  "'use strict';",
+  'const data=' + JSON.stringify(data).replaceAll('<', '\\u003c') + ';',
+  source('dashboard/data.mjs').replace(/^export /gm, ''),
+  source('dashboard/view.js'),
+].join('\n');
+const style = source('dashboard/style.css');
+const page = source('dashboard/template.html')
+  .replace(
+    "default-src 'none';",
+    "default-src 'none'; script-src " + allow(script) + '; style-src ' + allow(style) + ';',
+  )
+  .replace('/*STYLE*/', () => style)
+  .replace('/*SCRIPT*/', () => script);
+process.stdout.write(page);

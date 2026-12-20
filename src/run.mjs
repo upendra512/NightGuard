@@ -22,7 +22,7 @@ function reporter(dir) {
 }
 
 // Render an inert diff from validated facts. No agent has a shell or a Git credential.
-function renderPatch({ file, current, proposed }) {
+export function renderPatch({ file, current, proposed }) {
   return [`--- a/${file}`, `+++ b/${file}`, '@@ -1 +1 @@', '-' + current, '+' + proposed, ''].join(
     '\n',
   );

@@ -67,3 +67,27 @@ export async function reviewPackages(model, changes) {
     changes.every((c) => c === 'current'),
   );
 }
+
+// This opinion is separate from the journal. It cannot clear any finding.
+export function reviewHandover(model, { observations, reviews, incomplete, confirmed }) {
+  const counts = [observations, reviews, incomplete, confirmed];
+  if (
+    !counts.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= observations) ||
+    !observations ||
+    incomplete > reviews
+  )
+    throw new TypeError('Invalid handover counts');
+  const prompt =
+    'Review the shift. Return REVIEW for any unresolved or incomplete observation, otherwise KEEP. ' +
+    'Resolved flags are already included in the totals. Answer one word. ' +
+    'Observations: ' +
+    observations +
+    '. Unresolved: ' +
+    reviews +
+    '. Incomplete: ' +
+    incomplete +
+    '. Resolved CI flags: ' +
+    confirmed +
+    '.';
+  return review(model, 'Morning report reviewer', prompt, reviews === 0);
+}
