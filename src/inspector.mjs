@@ -1,14 +1,23 @@
-import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
-import { join } from 'node:path';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { isPin } from './policy.mjs';
 
-function smallFile(path, limit) {
-  if (!lstatSync(path).isFile()) throw new Error('Expected a regular input file');
+// The operator chooses a checkout, never an arbitrary filename. Resolve the
+// directory once; restrict reads to the three known root files.
+function smallFile(root, name, limit) {
+  if (!['.nvmrc', '.node-version', 'package.json'].includes(name))
+    throw new Error('Unexpected input filename');
+  const path = join(root, name);
+  if (dirname(path) !== root) throw new Error('Input escaped checkout');
+  const before = lstatSync(path);
+  if (!before.isFile() || realpathSync(path) !== path)
+    throw new Error('Expected a regular input file');
   const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const info = fstatSync(fd);
-    if (!info.isFile() || info.size > limit) throw new Error('Unsafe or oversized input file');
+    if (!info.isFile() || info.size > limit || info.dev !== before.dev || info.ino !== before.ino)
+      throw new Error('Unsafe, replaced or oversized input file');
     const bytes = Buffer.alloc(limit + 1);
     let size = 0;
     while (size < bytes.length) {
@@ -39,16 +48,19 @@ function parseMinimum(text) {
 }
 
 export function inspect(root) {
+  if (typeof root !== 'string' || !root.trim()) throw new Error('Expected a checkout directory');
+  root = realpathSync(root);
+  if (!lstatSync(root).isDirectory()) throw new Error('Expected a checkout directory');
   const files = ['.nvmrc', '.node-version'].filter((name) =>
     lstatSync(join(root, name), { throwIfNoEntry: false }),
   );
   if (files.length !== 1) throw new Error('Expected exactly one Node version file');
   const [file] = files;
-  const pin = smallFile(join(root, file), 32);
+  const pin = smallFile(root, file, 32);
   const current = pin.slice(0, -1);
   if (!pin.endsWith('\n') || !isPin(current))
     throw new Error('Expected a single release pin with a final LF');
-  const manifest = smallFile(join(root, 'package.json'), 65536);
+  const manifest = smallFile(root, 'package.json', 65536);
   const minimum = parseMinimum(manifest);
   const fingerprint = createHash('sha256')
     .update(JSON.stringify([file, pin, manifest]))

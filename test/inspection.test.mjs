@@ -59,3 +59,13 @@ test('untrusted manifest content stays out of errors', (t) => {
     );
   }
 });
+
+test('reject a manifest symlink outside the selected checkout and non-directory roots', (t) => {
+  const dir = example(t);
+  const external = example(t);
+  rmSync(join(dir, 'package.json'));
+  symlinkSync(join(external, 'package.json'), join(dir, 'package.json'));
+  assert.throws(() => inspect(dir), /regular input file/);
+  assert.throws(() => inspect(join(external, 'package.json')), /checkout directory/);
+  assert.throws(() => inspect(''), /checkout directory/);
+});
