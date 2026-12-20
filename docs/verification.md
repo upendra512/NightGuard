@@ -10,7 +10,7 @@ Run `npm run evidence` to verify both shifts offline. Use `npm run gate` separat
 
 ## Omega 1.8.1 upgrade · December 20
 
-[Compatibility and coverage](upgrade-2026-12-20.md) · [Pre-upgrade smoke](../runs/smoke-2026-12-20-50604695311/README.md) · [Post-upgrade smoke](../runs/smoke-2026-12-20-50605684409/README.md). Neither short smoke contributes overnight duration.
+[Compatibility and coverage](upgrade-2026-12-20.md) · [Pre-upgrade smoke](../runs/smoke-2026-12-20-50604695311/README.md) · [Post-upgrade smoke](../runs/smoke-2026-12-20-50605684409/README.md). Neither short smoke contributes overnight duration. See also [CI-based SonarQube coverage](sonar-coverage-2026-12-20.md).
 
 ## First shift
 

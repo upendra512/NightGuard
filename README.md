@@ -24,7 +24,7 @@ real release alerts. Historical replay uses its own exact lockfile. The [post-up
 
 On Node 24, run `npm run test:coverage` to execute the suite and generate
 `coverage/lcov.info`, including unexecuted source files. CI also runs
-the normal suite on Node 22.18.0. Coverage minimums are 85% lines, 90%
+the normal suite on Node 22.18.0. The [CI-based coverage integration](docs/sonar-coverage-2026-12-20.md) imports that same report into SonarQube. Coverage minimums are 85% lines, 90%
 branches and 90% functions. The browser-like integration tests use a DOM
 implementation and execute the actual dashboard script.
 
@@ -39,7 +39,7 @@ npm run evidence
 node scripts/brief.mjs runs/2026-12-18/events.jsonl
 ```
 
-For the **current** public repository run `npm run gate`. This read-only network check prints the main SHA, CI result, Sonar analysis ID, analyzed revision and a second read of main. Exit 0 requires all checks to agree. Exit 2 means the evidence is insufficient or a check failed. Exit 1 means the command could not complete. The GitHub app analyzes pushes automatically. The command reads public data without a Sonar token.
+For the **current** public repository run `npm run gate`. This read-only network check prints the main SHA, CI result, Sonar analysis ID, analyzed revision and a second read of main. Exit 0 requires all checks to agree. Exit 2 means the evidence is insufficient or a check failed. Exit 1 means the command could not complete. GitHub Actions now imports LCOV using short-lived, repository-bound SonarQube OIDC credentials; the official Sonar app publishes the analysis result. The command reads public data without a Sonar token.
 
 ## What the tests exercise
 
