@@ -24,6 +24,19 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm test
+      - name: Compatibility tests (Node 22)
+        if: matrix.node == '22.18.0'
+        run: npm test
+      - name: Compatibility tests and native LCOV (Node 24)
+        if: matrix.node == '24.x'
+        run: npm run test:coverage
+      - name: Publish coverage
+        if: matrix.node == '24.x'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 14
       - name: Verify the original evidence and continuous shift duration
         run: npm run evidence

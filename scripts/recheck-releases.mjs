@@ -1,7 +1,7 @@
 // Optional local model check, separate from the network-free unit tests.
 import { readFileSync } from 'node:fs';
 import { reconcileReleases } from '../src/registry.mjs';
-import lock from '../package-lock.json' with { type: 'json' };
+import lock from '../docs/fixtures/shift1-package-lock.json' with { type: 'json' };
 import { reviewPackages } from '../src/crew.mjs';
 import { tirionProvider } from '../src/provider.mjs';
 

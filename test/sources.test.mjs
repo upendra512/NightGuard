@@ -274,6 +274,10 @@ test('recorded model dissent is visible, and only the lock-confirmed snapshot cl
   );
   assert.equal(rows[0].advice, 'REVIEW');
   assert.equal(rows[0].reconciled, true);
+  const { default: currentLock } = await import('../package-lock.json', { with: { type: 'json' } });
+  const mismatched = await recheckReleases(agent('REVIEW'), currentLock);
+  assert.equal(mismatched[0].decision, 'REVIEW');
+  assert.equal(mismatched[0].reconciled, undefined);
   for (const reply of ['UPGRADE', 'INVALID', 'unexpected']) {
     const bad = await recheckReleases(agent(reply));
     assert.ok(bad.every((row) => row.decision === 'REVIEW'));

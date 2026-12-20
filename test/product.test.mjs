@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { runInContext } from 'node:vm';
+import { JSDOM } from 'jsdom';
+
+const shift = 'runs/2026-12-19-50315216246/';
+const read = (path) => readFileSync(path, 'utf8');
+const original = read(shift + 'events.jsonl');
+
+test('the collector reproduces the second shift byte for byte', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'nightguard-collect-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const rows = original.trim().split('\n').map((line) => JSON.parse(line));
+  for (const mode of ['ci', 'packages', 'full']) {
+    const folder = join(dir, 'observations-' + mode);
+    mkdirSync(folder);
+    writeFileSync(join(folder, 'events.jsonl'), rows.filter((row) => row.mode === mode).map((row) => JSON.stringify(row)).join('\n') + '\n');
+  }
+  const out = join(dir, 'rebuilt');
+  execFileSync(process.execPath, ['scripts/collect.mjs', dir, out], {
+    env: { ...process.env, GITHUB_SHA: 'ebc220627003992d89dbb86e719845c3f341e5fd' },
+  });
+  for (const file of ['events.jsonl', 'timing.json', 'morning.md']) {
+    assert.equal(read(join(out, file)), read(shift + file), file);
+  }
+});
+
+test('historical release reconciliation uses the original lockfile bytes', () => {
+  const raw = read('docs/fixtures/shift1-package-lock.json');
+  assert.equal(createHash('sha256').update(raw).digest('hex'), '881d027f254d7543b38cec2ae5a94a691b9af3ecf652907160d5ec36a1dc4502');
+  const current = JSON.parse(read('package-lock.json'));
+  const old = JSON.parse(raw);
+  for (const name of ['@future-agi/omega-core', '@future-agi/omega-memory', '@future-agi/omega-sdk']) {
+    assert.equal(old.packages[''].dependencies[name], '1.5.0');
+    assert.equal(current.packages[''].dependencies[name], '1.8.1');
+    assert.equal(current.packages['node_modules/' + name].version, '1.8.1');
+  }
+  assert.equal(current.packages['node_modules/@future-agi/omega-studio-protocol'].version, '1.8.1');
+});
+
+function dashboard(t) {
+  const html = execFileSync(process.execPath, ['scripts/dashboard.mjs'], { encoding: 'utf8' });
+  const dom = new JSDOM(html, { runScripts: 'outside-only' });
+  t.after(() => dom.window.close());
+  const context = dom.getInternalVMContext();
+  const script = dom.window.document.querySelector('script').textContent;
+  const source = read('dashboard/view.js').replaceAll(/\r\n?/g, '\n');
+  assert.ok(script.endsWith(source));
+  runInContext(script.slice(0, -source.length), context);
+  const downloads = [];
+  const blobs = [];
+  dom.window.Blob = Blob;
+  dom.window.URL.createObjectURL = (blob) => {
+    blobs.push(blob);
+    return 'blob:test';
+  };
+  dom.window.URL.revokeObjectURL = () => {};
+  dom.window.HTMLAnchorElement.prototype.click = function () {
+    downloads.push(this.download);
+  };
+  dom.window.setTimeout = (fn) => fn();
+  runInContext(source, context, { filename: resolve('dashboard/view.js') });
+  const $ = (id) => dom.window.document.getElementById(id);
+  return { $, dom, downloads, blobs };
+}
+
+test('dashboard interacts with the complete archived journals and preserves raw exports', async (t) => {
+  const { $, dom, downloads, blobs } = dashboard(t);
+  assert.equal($('summary').querySelectorAll('article').length, 2);
+  assert.match($('summary').textContent, /45 build flags cleared/);
+  $('summary').querySelectorAll('article button')[1].click();
+  assert.equal($('summary').hidden, true);
+  assert.equal($('journal').hidden, false);
+  assert.equal($('events').children.length, 52);
+  $('action').value = 'resolved';
+  $('action').onchange();
+  assert.equal($('events').children.length, 45);
+  assert.match($('details').textContent, /Recorded corroboration/);
+  $('watch').value = 'full';
+  $('watch').onchange();
+  assert.equal($('events').children.length, 34);
+  $('events').children[1].click();
+  const raw = JSON.parse($('details').querySelector('pre').textContent);
+  assert.equal(raw.decision, 'KEEP');
+  assert.equal(raw.mode, 'full');
+  $('action').value = 'REVIEW';
+  $('action').onchange();
+  assert.match($('strip').textContent, /No matching/);
+  $('download').click();
+  assert.equal(downloads[0], 'NightGuard-ebc2206270.jsonl');
+  assert.equal(await blobs[0].text(), original);
+  $('report').click();
+  assert.equal(downloads[1], 'NightGuard-ebc2206270.txt');
+  assert.match(await blobs[1].text(), /"observations":52/);
+  $('recover').click();
+  assert.equal($('replay').hidden, false);
+  assert.match($('replay').textContent, /Attempt 1/);
+  assert.match($('replay').textContent, /Attempt 4/);
+  $('compare').click();
+  assert.equal($('summary').hidden, false);
+  assert.equal(dom.window.document.querySelectorAll('script').length, 1);
+});
+
+test('dashboard import is unverified, replaces prior imports and refuses malformed or oversized data', async (t) => {
+  const { $, dom } = dashboard(t);
+  const input = $('file');
+  const upload = async (file) => {
+    Object.defineProperty(input, 'files', { configurable: true, value: file ? [file] : [] });
+    await input.onchange({ target: input });
+  };
+  await upload(null);
+  await upload({ size: 5_000_000, text: async () => original });
+  assert.equal($('error').hidden, false);
+  await upload({ size: 5, text: async () => 'invalid' });
+  assert.equal($('error').hidden, false);
+  const row = JSON.parse(original.split('\n').find((line) => line.includes('"event":"observation"')));
+  row.reason = '<img src=x onerror=alert(1)>';
+  row.ok = false;
+  const unsafe = JSON.stringify(row) + '\n';
+  await upload({ size: unsafe.length, text: async () => unsafe });
+  assert.equal($('error').hidden, true);
+  assert.equal($('shift').options.length, 3);
+  assert.match($('meta').textContent, /Unverified local observations/);
+  assert.match($('details').textContent, /<img src=x onerror=alert\(1\)>/);
+  assert.equal(dom.window.document.querySelector('img[src="x"]'), null);
+  $('action').value = 'gap';
+  $('action').onchange();
+  assert.equal($('events').children.length, 1);
+  await upload({ size: original.length, text: async () => original });
+  assert.equal($('shift').options.length, 3);
+  assert.equal($('events').children.length, 52);
+});

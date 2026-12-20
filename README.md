@@ -14,6 +14,20 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 [Open the walkthrough and live traces](docs/studio/README.md). After installing dependencies, run `npm run --silent dashboard > /tmp/NightGuard_Morning.html` and open the file locally. Compare both complete shifts, inspect individual model decisions, and replay a worker crash, the saved Omega checkpoint and Tirion’s one-line repair. The separate candidate check holds the draft until CI and SonarQube agree on the candidate SHA.
 
+## Compatibility and coverage
+
+The three Omega runtime packages are pinned together at **1.8.1**. The
+[upgrade notes](docs/upgrade-2026-12-20.md) separate this current product
+from the historical 1.5.0 observations. The latest
+[pre-upgrade smoke check](runs/smoke-2026-12-20-50604695311/README.md) kept
+real release alerts. Historical replay uses its own exact lockfile.
+
+On Node 24, run `npm run test:coverage` to execute the suite and generate
+`coverage/lcov.info`, including unexecuted source files. CI also runs
+the normal suite on Node 22.18.0. Coverage minimums are 85% lines, 90%
+branches and 90% functions. The browser-like integration tests use a DOM
+implementation and execute the actual dashboard script.
+
 ## Verify it without a model
 
 From the repository root, use Node.js 22.18.0 or later and Git in a [standard install location](src/git.mjs). After installation the tests and archive checks run offline.
