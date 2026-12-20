@@ -8,6 +8,10 @@
 
 Run `npm run evidence` to verify both shifts offline. Use `npm run gate` separately for the current main commit.
 
+## Omega 1.8.1 upgrade · December 20
+
+[Compatibility and coverage](upgrade-2026-12-20.md) · [Pre-upgrade smoke](../runs/smoke-2026-12-20-50604695311/README.md) · [Post-upgrade smoke](../runs/smoke-2026-12-20-50605684409/README.md). Neither short smoke contributes overnight duration.
+
 ## First shift
 
 **18 December 2026 · 07:57 IST** | 6 h 22 min 32 s covered | 52 checks completed | 0 changes applied

@@ -20,7 +20,7 @@ The three Omega runtime packages are pinned together at **1.8.1**. The
 [upgrade notes](docs/upgrade-2026-12-20.md) separate this current product
 from the historical 1.5.0 observations. The latest
 [pre-upgrade smoke check](runs/smoke-2026-12-20-50604695311/README.md) kept
-real release alerts. Historical replay uses its own exact lockfile.
+real release alerts. Historical replay uses its own exact lockfile. The [post-upgrade smoke check](runs/smoke-2026-12-20-50605684409/README.md) succeeded with two verified KEEP decisions and all four pins current.
 
 On Node 24, run `npm run test:coverage` to execute the suite and generate
 `coverage/lcov.info`, including unexecuted source files. CI also runs
