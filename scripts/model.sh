@@ -58,7 +58,7 @@ case "${1:-}" in
   drill|repair)
     target=examples/legacy
     if [[ "$1" == repair ]]; then target=${2:?Expected a project root}; fi
-    grammar=$(cd "$repo" && node scripts/writer-grammar.mjs "$target")
+    grammar=$(cd "$repo" && cd -- "$target" && node "$repo/scripts/writer-grammar.mjs")
     export NIGHTGUARD_WRITER_HOME="$base/writer"
     mkdir -p "$NIGHTGUARD_WRITER_HOME/config"
     sed 's/:9931/:9933/' "$TIRION_HOME/config/user-settings.toml" >"$NIGHTGUARD_WRITER_HOME/config/user-settings.toml"

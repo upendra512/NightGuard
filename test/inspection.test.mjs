@@ -3,6 +3,8 @@ import { strict as assert } from 'node:assert';
 import { mkdtempSync, writeFileSync, rmSync, symlinkSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { inspect } from '../src/inspector.mjs';
 
 function example(t) {
@@ -68,4 +70,17 @@ test('reject a manifest symlink outside the selected checkout and non-directory 
   assert.throws(() => inspect(dir), /regular input file/);
   assert.throws(() => inspect(join(external, 'package.json')), /checkout directory/);
   assert.throws(() => inspect(''), /checkout directory/);
+});
+
+test('writer grammar reads only the operator-selected working directory and refuses path arguments', (t) => {
+  const dir = example(t);
+  const script = fileURLToPath(new URL('../scripts/writer-grammar.mjs', import.meta.url));
+  assert.equal(
+    execFileSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' }).trim(),
+    'root ::= "22.9.0" | "22.18.0"',
+  );
+  assert.throws(
+    () => execFileSync(process.execPath, [script, dir], { cwd: dir, stdio: 'pipe' }),
+    /no file arguments accepted/,
+  );
 });
