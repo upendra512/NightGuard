@@ -24,9 +24,9 @@ const data = {
       50145520929,
     ),
     journal(
-      'docs/studio/parallel.jsonl',
+      'runs/2026-12-19-50315216246/events.jsonl',
       'Second shift',
-      'Partial · builds and releases only',
+      'Complete · 6h 22m 14s · no gaps',
       50315216246,
     ),
   ],

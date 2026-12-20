@@ -42,7 +42,7 @@ function card(parent, s, index) {
   const stats = summarize(s.rows);
   const head = element(a, 'div', undefined, 'row');
   element(head, 'h2', s.title);
-  element(head, 'span', index ? 'PARTIAL' : 'COMPLETE', index ? 'bad' : 'good');
+  element(head, 'span', 'COMPLETE', 'good');
   element(a, 'p', s.scope + ' · ' + s.rows[0].revision.slice(0, 7), 'small');
   const metrics = element(a, 'div', undefined, 'metrics');
   for (const [n, title, cls] of [
@@ -60,13 +60,13 @@ function card(parent, s, index) {
     a,
     'p',
     index
-      ? '11 build flags cleared with matching Sonar evidence. All 7 release checks returned KEEP. Combined job excluded.'
+      ? '45 build flags cleared with matching CI and Sonar evidence. All 41 release scans returned KEEP. The 34 combined observations count toward both.'
       : '45 checks lacked a Sonar result. 41 flagged current packages. Those groups overlap in 34 combined observations.',
   );
   element(
     a,
     'div',
-    'Morning reviewer  /  ' + (s.review?.advice ?? 'unavailable') + '  ·  advisory only',
+    'Morning reviewer  /  ' + (s.review?.advice ?? 'not run on this complete journal') + '  ·  advisory only',
     'small',
   );
   const end = element(a, 'div', undefined, 'row cardEnd');
@@ -89,7 +89,7 @@ shifts.forEach((s, i) => {
 note(
   $('summary'),
   'Compare like for like.',
-  'The first 11 builds and 7 releases all needed review on shift one. The same two jobs recorded 18 KEEP decisions on shift two. Open a journal to see the raw advice.',
+  'Both shifts have 52 successful observations. The first retained all 52 REVIEW decisions, while the second recorded 52 KEEP decisions. They watched different revisions; these results do not measure detection of real dependency updates. Open a journal to inspect every raw recommendation.',
 );
 const current = () => shifts[Number($('shift').value)];
 function openShift(index) {

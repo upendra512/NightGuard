@@ -5,6 +5,7 @@ import { parseJournal, summarize } from '../dashboard/data.mjs';
 import { reviewHandover } from '../src/crew.mjs';
 
 const original = parseJournal(readFileSync('runs/2026-12-18/events.jsonl', 'utf8'));
+const complete = parseJournal(readFileSync('runs/2026-12-19-50315216246/events.jsonl', 'utf8'));
 const early = parseJournal(readFileSync('docs/studio/parallel.jsonl', 'utf8'));
 
 test('keep every original warning even when the observation succeeded', () => {
@@ -37,6 +38,18 @@ test('partial journal has only the two completed jobs and preserves dissent', ()
     early.filter((x) => x.mode === 'packages' && x.advice === 'KEEP' && x.updates === 0).length,
     7,
   );
+});
+test('complete second journal retains all 52 decisions and the original partial sample', () => {
+  assert.deepEqual(summarize(complete), {
+    observations: 52,
+    kept: 52,
+    reviews: 0,
+    incomplete: 0,
+    confirmed: 45,
+  });
+  assert.deepEqual(complete.filter((row) => row.mode !== 'full'), early);
+  assert.equal(complete.filter((row) => row.mode === 'full').length, 34);
+  assert.equal(complete.filter((row) => row.mode !== 'ci' && row.advice.endsWith('KEEP')).length, 41);
 });
 test('unavailable observations take precedence over a clear label', () => {
   assert.deepEqual(
@@ -129,6 +142,9 @@ test('retain two held attempts and verify both successful live recoveries', () =
 test('offline dashboard bundles the exact original journal and emits no remote assets', () => {
   const html = execFileSync(process.execPath, ['scripts/dashboard.mjs'], { encoding: 'utf8' });
   assert.ok(html.includes(JSON.stringify(readFileSync('runs/2026-12-18/events.jsonl', 'utf8'))));
+  assert.ok(html.includes(JSON.stringify(readFileSync('runs/2026-12-19-50315216246/events.jsonl', 'utf8'))));
+  assert.ok(html.includes('Complete · 6h 22m 14s · no gaps'));
+  assert.ok(!html.includes('Combined job excluded'));
   assert.doesNotMatch(html, /<script src|<link |<iframe |\/\*DATA\*\//i);
   assert.ok(html.includes('Content-Security-Policy'));
 });

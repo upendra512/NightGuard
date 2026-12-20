@@ -6,13 +6,13 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 [Morning report and verification](docs/verification.md) · [Overnight journal](runs/2026-12-18/README.md) · [Pull-the-plug test](runs/recovery/README.md) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=upendra512_NightGuard) · [CI](https://github.com/upendra512/NightGuard/actions/workflows/tests.yml)
 
-## Explore the verified repair branch
-
-[Open the walkthrough and live traces](docs/studio/README.md). After installing dependencies, run `npm run --silent dashboard > /tmp/NightGuard_Morning.html` and open the file locally. Compare the original shift with the **two completed parallel jobs only** from run #2. Inspect every model decision and replay a worker crash, the saved Omega checkpoint and Tirion’s one-line repair. The separate candidate check holds the draft until CI and SonarQube agree on the candidate SHA.
-
-## Original shift
-
 **The first shift raised 52 alerts in 6 h 22 min.** Two problems accounted for all of them. SonarQube had no result for the watched commit and the release agent flagged four current packages. The [next live check](https://github.com/upendra512/NightGuard/actions/runs/50268467138) recorded two KEEP decisions on a newer commit with independent evidence. The original alerts remain in the journal.
+
+**[The second shift](runs/2026-12-19-50315216246/README.md) covered 6 h 22 min without gaps.** All 52 observations finished as KEEP. The journal retains 45 initial build warnings, each reconciled against CI and Sonar evidence for the same commit. All 41 package scans returned KEEP directly. [Read the report](runs/2026-12-19-50315216246/morning.md) or [compare the two shifts](runs/2026-12-19-50315216246/README.md#what-changed-between-shifts).
+
+## Explore the verified repair workflow
+
+[Open the walkthrough and live traces](docs/studio/README.md). After installing dependencies, run `npm run --silent dashboard > /tmp/NightGuard_Morning.html` and open the file locally. Compare both complete shifts, inspect individual model decisions, and replay a worker crash, the saved Omega checkpoint and Tirion’s one-line repair. The separate candidate check holds the draft until CI and SonarQube agree on the candidate SHA.
 
 ## Verify it without a model
 
