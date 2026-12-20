@@ -17,12 +17,16 @@
     "repair": "node scripts/repair.mjs",
     "drill": "node scripts/writer-drill.mjs",
     "dashboard": "node scripts/dashboard.mjs",
-    "handover": "node scripts/handover.mjs"
+    "handover": "node scripts/handover.mjs",
+    "test:coverage": "mkdir -p coverage && node --experimental-test-coverage --test-coverage-include-all --test-coverage-lines=85 --test-coverage-branches=90 --test-coverage-functions=90 --test-coverage-include=src/**/*.mjs --test-coverage-include=scripts/**/*.mjs --test-coverage-include=dashboard/**/*.mjs --test-coverage-include=dashboard/**/*.js --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info --test test/*.test.mjs"
   },
   "dependencies": {
-    "@future-agi/omega-core": "1.5.0",
-    "@future-agi/omega-memory": "1.5.0",
-    "@future-agi/omega-sdk": "1.5.0",
+    "@future-agi/omega-core": "1.8.1",
+    "@future-agi/omega-memory": "1.8.1",
+    "@future-agi/omega-sdk": "1.8.1",
     "semver": "7.8.6"
+  },
+  "devDependencies": {
+    "jsdom": "27.4.0"
   }
 }
