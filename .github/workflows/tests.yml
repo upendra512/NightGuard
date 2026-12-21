@@ -24,6 +24,9 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify repository runtime pin against its engine requirement
+        run: |
+          node --input-type=module -e 'import {inspect} from "./src/inspector.mjs"; import {comparePins} from "./src/policy.mjs"; const p=inspect("."); if(comparePins(p.current,p.minimum)<0){console.error("Runtime pin does not meet engine minimum");process.exitCode=1}'
       - name: Compatibility tests (Node 22)
         if: matrix.node == '22.18.0'
         run: npm test

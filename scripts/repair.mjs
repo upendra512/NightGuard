@@ -18,9 +18,9 @@ function cleanBase(root) {
 }
 
 async function main(args) {
-  if (![1, 4].includes(args.length))
-    throw new Error('Usage: npm run repair -- <root> [owner/repo branch candidate-sha]');
-  const [path, repo, branch, expected] = args;
+  if (![1, 4, 5].includes(args.length))
+    throw new Error('Usage: npm run repair -- <root> [owner/repo branch candidate-sha [pull-request]]');
+  const [path, repo, branch, expected, pull] = args;
   const root = realpathSync(path);
   const base = repo ? cleanBase(root) : undefined;
   const { fingerprint } = inspect(root);
@@ -57,6 +57,7 @@ async function main(args) {
     model,
     project: process.env.NIGHTGUARD_SONAR || repo.replace('/', '_'),
     token: process.env.NIGHTGUARD_GITHUB_TOKEN,
+    pullRequest: pull === undefined ? undefined : Number(pull),
   });
   if (cleanBase(root) !== base || inspect(root).fingerprint !== fingerprint)
     throw new Error('Base changed');
@@ -76,7 +77,7 @@ async function main(args) {
       '',
       '- [Candidate](' + url + '/commit/' + expected + ') based on ' + base,
       '- [Passing CI](' + url + '/actions/runs/' + proof.ciRun + ')',
-      '- SonarQube passed on ' + proof.gate.analyzed + ' in analysis ' + proof.gate.analysisId,
+      '- SonarQube passed on ' + proof.gate.analyzed + ' in ' + (proof.gate.analysisId ? 'analysis ' + proof.gate.analysisId : 'pull request ' + pull + ' at ' + proof.gate.analysisDate),
       '- Patch SHA-256 ' + proof.patchHash,
       '',
       'Confirm that the branch still points to this commit before human approval.',
