@@ -135,3 +135,13 @@ test('dashboard import is unverified, replaces prior imports and refuses malform
   assert.equal($('shift').options.length, 3);
   assert.equal($('events').children.length, 52);
 });
+
+test('latest smoke appears separately as genuine actionable release alerts', (t) => {
+  const {$}=dashboard(t);
+  const tray=$('summary').querySelector('.attention');
+  assert.match(tray.textContent,/Short validation · not an overnight shift/);
+  assert.match(tray.textContent,/2 × new releases/);
+  assert.match(tray.textContent,/omega-core · 1.8.1 → 1.8.3/);
+  assert.equal(tray.querySelectorAll('a').length,3);
+  assert.equal($('summary').querySelectorAll('article').length,2);
+});
