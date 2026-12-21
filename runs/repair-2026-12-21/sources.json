@@ -1,0 +1,29 @@
+{
+  "purpose": "Controlled live repair at intentionally broken root pin; not overnight monitoring",
+  "broken": "63f2c4d152bd0a272f916cca4ddc17840b90ffda",
+  "candidate": "474b44bd35ee8536e09ff2b6065e2db2edf7671f",
+  "draftRun": 50862387886,
+  "draftJob": 156987375699,
+  "brokenCi": 50862387891,
+  "brokenJobs": [
+    {
+      "job": 156987373752,
+      "lines": [
+        "2026-12-21T17:51:11.5586266Z Runtime pin does not meet engine minimum",
+        "2026-12-21T17:51:11.5620105Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "job": 156987374508,
+      "lines": [
+        "2026-12-21T17:51:25.4212915Z Runtime pin does not meet engine minimum",
+        "2026-12-21T17:51:25.4284311Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ],
+  "candidateCi": 50863112653,
+  "candidatePRRun": 50863126806,
+  "candidateVerificationRun": 50863112750,
+  "pullRequest": 4,
+  "publication": "Operator applied only the exact locally verified proposal to isolated candidate; no agent write permissions. No merge."
+}

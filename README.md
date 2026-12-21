@@ -10,7 +10,7 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 **[The second shift](runs/2026-12-19-50315216246/README.md) covered 6 h 22 min without gaps.** All 52 observations finished as KEEP. The journal retains 45 initial build warnings, each reconciled against CI and Sonar evidence for the same commit. All 41 package scans returned KEEP directly. [Read the report](runs/2026-12-19-50315216246/morning.md) or [compare the two shifts](runs/2026-12-19-50315216246/README.md#what-changed-between-shifts).
 
-[Judge quickstart and evidence map](docs/judge-quickstart.md) · [Controlled fault benchmark](runs/benchmark-2026-12-21/README.md)
+[Judge quickstart and evidence map](docs/judge-quickstart.md) · [Controlled fault benchmark](runs/benchmark-2026-12-21/README.md) · [Live isolated repair evidence](runs/repair-2026-12-21/README.md)
 
 ## Explore the verified repair workflow
 

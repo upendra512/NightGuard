@@ -48,6 +48,7 @@ flowchart LR
 - [Checkpoint evidence](../runs/recovery/README.md), [local writer drill](studio/README.md).
 - [SonarQube integration and real smoke](sonar-coverage-2026-12-20.md).
 - [Controlled fault benchmark](../runs/benchmark-2026-12-21/README.md).
+- [Live isolated repair evidence](../runs/repair-2026-12-21/README.md).
 - [Quality dashboard](https://sonarcloud.io/project/overview?id=upendra512_NightGuard).
 
 ## Limitations and troubleshooting
