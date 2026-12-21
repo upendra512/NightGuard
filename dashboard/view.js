@@ -91,6 +91,36 @@ note(
   'Compare like for like.',
   'Both shifts have 52 successful observations. The first retained all 52 REVIEW decisions, while the second recorded 52 KEEP decisions. They watched different revisions; these results do not measure detection of real dependency updates. Open a journal to inspect every raw recommendation.',
 );
+// Keep the short validation separate from the two complete overnight shifts.
+const follow = data.followup;
+const followRows = parseJournal(follow.raw);
+const alerts = attention(followRows);
+const tray = element($('summary'), 'div', undefined, 'note attention');
+element(tray, 'h2', 'Maintainer inbox · latest archived validation');
+element(tray, 'p', follow.scope + ' · ' + followRows.length + ' observations');
+for (const item of alerts) {
+  element(tray, 'b', item.count + ' × ' + item.reason);
+  element(tray, 'p', 'Observed ' + item.revision.slice(0, 7) + ' · ' + item.first + ' to ' + item.last, 'small');
+}
+if (!alerts.length) element(tray, 'p', 'No unresolved observations in this archived check.');
+const update = followRows.at(-1);
+if (Array.isArray(update.packages)) {
+  for (const pkg of update.packages.filter((p) => p.change !== 'current')) {
+    element(tray, 'div', pkg.name + ' · ' + pkg.current + ' → ' + pkg.latest, 'small');
+  }
+}
+const refs = element(tray, 'div', undefined, 'row');
+for (const [label,url] of [
+  ['Original smoke run ↗', 'https://github.com/upendra512/NightGuard/actions/runs/' + follow.run],
+  ['Quality gate ↗', 'https://sonarcloud.io/project/overview?id=upendra512_NightGuard'],
+  ['Archived report ↗', 'https://github.com/upendra512/NightGuard/tree/main/runs/smoke-2026-12-20-50630121438'],
+]) {
+  const link = element(refs, 'a', label);
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noreferrer';
+}
+element(tray, 'p', 'Release review is not an execution failure. No automatic upgrade or merge was performed.', 'small');
 const current = () => shifts[Number($('shift').value)];
 function openShift(index) {
   $('shift').value = String(index);

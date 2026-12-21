@@ -166,3 +166,15 @@ test('only the exact generated script and stylesheet are allowed offline', () =>
   assert.ok(!policy.includes(sourceHash(script + ' ')));
   assert.ok(script.includes('const data='));
 });
+
+import { attention } from '../dashboard/data.mjs';
+test('attention grouping keeps raw rows and prioritizes incomplete observations',()=>{
+  const rows=[{...original[0],reason:'one',ok:true},{...original[1],reason:'one',ok:true},
+    {...original[2],reason:'two',ok:false},{...complete[0],decision:'KEEP'}];
+  const snapshot=JSON.stringify(rows);
+  const grouped=attention(rows);
+  assert.equal(grouped[0].reason,'two');
+  assert.equal(grouped[0].incomplete,1);
+  assert.equal(grouped[1].count,2);
+  assert.equal(JSON.stringify(rows),snapshot);
+});

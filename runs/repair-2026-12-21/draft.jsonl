@@ -1,0 +1,9 @@
+{"loggedAt":"2026-12-21T17:51:22.8088190Z","data":{"time":"2026-12-21T17:51:22.781Z","event":"start","file":".nvmrc","fingerprint":"1f2b3ea4f143f308c217fc7e6063d86f6a861c45e8850d96ab6ee73b5a65730b"}}
+{"loggedAt":"2026-12-21T17:51:22.8221235Z","data":{"time":"2026-12-21T17:51:22.821Z","event":"checkpoint","step":0,"phase":"after_superstep","next":["diagnose"],"completed":["input"]}}
+{"loggedAt":"2026-12-21T17:52:18.0003651Z","data":{"time":"2026-12-21T17:52:17.999Z","event":"checkpoint","step":1,"phase":"after_superstep","next":["repair"],"completed":["input","diagnose"]}}
+{"loggedAt":"2026-12-21T17:53:11.5659669Z","data":{"time":"2026-12-21T17:53:11.565Z","event":"checkpoint","step":2,"phase":"after_superstep","next":["final"],"completed":["input","diagnose","repair"]}}
+{"loggedAt":"2026-12-21T17:53:11.5673068Z","data":{"time":"2026-12-21T17:53:11.566Z","event":"checkpoint","step":3,"phase":"after_superstep","next":[],"completed":["input","diagnose","repair","final"]}}
+{"loggedAt":"2026-12-21T17:53:11.5685639Z","data":{"time":"2026-12-21T17:53:11.568Z","event":"checkpoint","step":3,"phase":"finished","next":[],"completed":["input","diagnose","repair","final"]}}
+{"loggedAt":"2026-12-21T17:53:11.5717998Z","data":{"time":"2026-12-21T17:53:11.571Z","event":"verify","file":".nvmrc","current":"20.12.2","proposed":"22.18.0"}}
+{"loggedAt":"2026-12-21T17:53:11.5867107Z","data":{"time":"2026-12-21T17:53:11.586Z","event":"draft","patchHash":"89146afd94a700544c38a2f6d53a780fcdf9033db7754a84075697df86d5be7b","status":"awaiting candidate checks"}}
+{"loggedAt":"2026-12-21T17:53:11.5869478Z","data":{"file":".nvmrc","current":"20.12.2","minimum":"22.18.0","fingerprint":"1f2b3ea4f143f308c217fc7e6063d86f6a861c45e8850d96ab6ee73b5a65730b","verdict":"PROPOSE","proposed":"22.18.0","verified":true,"revisions":0,"patchHash":"89146afd94a700544c38a2f6d53a780fcdf9033db7754a84075697df86d5be7b"}}

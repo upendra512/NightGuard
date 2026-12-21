@@ -368,3 +368,5 @@ footer {
     padding: 12px;
   }
 }
+
+.attention{margin-top:18px}.attention h2{margin:0 0 8px}.attention .row{flex-wrap:wrap;justify-content:flex-start;gap:16px;margin-top:12px}

@@ -1,5 +1,5 @@
 import { githubReader, sonarCheck } from './github.mjs';
-import { inspectGate, isRevision, validProject } from './sonar.mjs';
+import { inspectGate, inspectPullGate, isRevision, validProject } from './sonar.mjs';
 import { authorize } from './policy.mjs';
 import { reviewCI } from './crew.mjs';
 import { digest } from './repair.mjs';
@@ -91,9 +91,12 @@ export async function checkCandidate({
   model,
   get = fetch,
   token,
+  pullRequest,
 }) {
   if (!validBranch(branch) || !isRevision(expected) || !isRevision(base) || !validProject(project))
     throw new TypeError('Invalid candidate request');
+  if (pullRequest !== undefined && (!Number.isSafeInteger(pullRequest) || pullRequest < 1))
+    throw new TypeError('Invalid pull request number');
   const read = githubReader(repo, get, token);
   const hold = { ready: false, expected, base, branch };
   try {
@@ -101,19 +104,30 @@ export async function checkCandidate({
     if (before !== expected) return { ...hold, reason: 'head mismatch' };
     if (!(await inspectChange(read, expected, base, proposal)))
       return { ...hold, reason: 'patch mismatch' };
+    const samePull = async () => {
+      const pr = await read('/pulls/' + pullRequest);
+      return pr?.number === pullRequest && pr.state === 'open' && pr.head?.sha === expected &&
+        pr.head.ref === branch && pr.head.repo?.full_name === repo &&
+        pr.base?.ref === 'main' && pr.base.repo?.full_name === repo;
+    };
+    if (pullRequest !== undefined && !(await samePull())) return { ...hold, reason: 'pull request mismatch' };
     const ci = await candidateRun(read, branch, expected);
-    const gate = await inspectGate(project, expected, get, branch);
+    const gate = pullRequest === undefined
+      ? await inspectGate(project, expected, get, branch)
+      : await inspectPullGate(project, expected, branch, pullRequest, repo, get);
     const conclusion =
       ci?.status === 'completed' && ci.conclusion === 'success' ? 'success' : 'unknown';
     const { advice } = await reviewCI(model, { conclusion, gate: gate.status, changed: false });
     const app =
-      advice === 'REVIEW' &&
+      (advice === 'REVIEW' || pullRequest !== undefined) &&
       conclusion === 'success' &&
       gate.status === 'PASS' &&
-      (await sonarCheck({ repo, project, sha: expected, get, token, branch }));
+      (await sonarCheck({ repo, project, sha: expected, get, token, branch, pullRequest }));
+    const pullStable = pullRequest === undefined || await samePull();
     const after = await branchHead(read, branch);
-    const ready =
-      (advice === 'KEEP' || app) && assessCandidate({ expected, before, after, ci, gate });
+    const ready = pullStable && (advice === 'KEEP' || (advice === 'REVIEW' && app)) &&
+      (pullRequest === undefined ? assessCandidate({ expected, before, after, ci, gate }) :
+        app && assessPullCandidate({ expected, before, after, ci, gate }));
     return {
       ...hold,
       ready,
@@ -123,6 +137,7 @@ export async function checkCandidate({
       gate,
       advice,
       app,
+      ...(pullRequest === undefined ? {} : { pullRequest }),
       reason: ready ? 'ready for human review' : 'check branch, CI, Sonar and reviewer',
     };
   } catch {
@@ -141,4 +156,13 @@ export function assessCandidate({ expected, before, after, ci, gate }) {
     typeof gate.analysisId === 'string' &&
     /^[a-zA-Z0-9_-]{1,180}$/.test(gate.analysisId)
   );
+}
+
+
+export function assessPullCandidate({ expected, before, after, ci, gate }) {
+  return isRevision(expected) && before === expected && after === expected &&
+    ci?.head_sha === expected && ci.status === 'completed' && ci.conclusion === 'success' &&
+    gate?.status === 'PASS' && gate.analyzed === expected &&
+    typeof gate.pullRequestId === 'string' && /^[a-zA-Z0-9_-]{1,180}$/.test(gate.pullRequestId) &&
+    typeof gate.analysisDate === 'string' && Number.isFinite(Date.parse(gate.analysisDate));
 }

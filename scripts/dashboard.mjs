@@ -30,6 +30,12 @@ const data = {
       50315216246,
     ),
   ],
+  followup: journal(
+    'runs/smoke-2026-12-20-50630121438/events.jsonl',
+    'Post-OIDC smoke',
+    'Short validation · not an overnight shift',
+    50630121438,
+  ),
   failed: events('docs/studio/failed.jsonl'),
   blocked: events('docs/studio/blocked.jsonl'),
   drill: events('docs/studio/writer.jsonl'),

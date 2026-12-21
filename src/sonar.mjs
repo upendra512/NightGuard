@@ -57,3 +57,37 @@ export async function sonarGate(project, revision, get) {
   const { status, analysisId } = await inspectGate(project, revision, get);
   return analysisId && ['PASS', 'FAIL'].includes(status) ? { status, analysisId } : { status };
 }
+
+// Community-plan projects support pull-request analysis but not arbitrary
+// branch analysis. Bind the PR result to its public commit and immutable PR
+// identity, then reread it after the separate gate query.
+export async function inspectPullGate(project, revision, branch, number, repo, get = fetch) {
+  if (!validProject(project) || !isRevision(revision) || !Number.isSafeInteger(number) || number < 1)
+    throw new TypeError('Invalid pull request analysis');
+  const key = String(number);
+  const lookup = async () => {
+    const data = await query(get, 'project_pull_requests/list', { project });
+    const matches = data?.pullRequests?.filter((row) => row.key === key);
+    return matches?.length === 1 ? matches[0] : undefined;
+  };
+  const identity = (row) =>
+    row?.branch === branch && row.base === 'main' && row.commit?.sha === revision &&
+    row.url === 'https://github.com/' + repo + '/pull/' + key &&
+    typeof row.pullRequestId === 'string' && /^[a-zA-Z0-9_-]{1,180}$/.test(row.pullRequestId) &&
+    typeof row.analysisDate === 'string' && Number.isFinite(Date.parse(row.analysisDate));
+  try {
+    const before = await lookup();
+    if (!identity(before)) return { status: 'STALE' };
+    const result = await query(get, 'qualitygates/project_status', { projectKey: project, pullRequest: key });
+    const after = await lookup();
+    if (!identity(after) || before.pullRequestId !== after.pullRequestId ||
+        before.analysisDate !== after.analysisDate || before.status?.qualityGateStatus !== after.status?.qualityGateStatus)
+      return { status: 'STALE' };
+    const evidence = { analyzed: revision, pullRequestId: before.pullRequestId, analysisDate: before.analysisDate };
+    const status = result?.projectStatus?.status;
+    if (status !== before.status?.qualityGateStatus) return { status: 'UNKNOWN', ...evidence };
+    return { ...evidence, status: status === 'OK' ? 'PASS' : status === 'ERROR' ? 'FAIL' : 'UNKNOWN' };
+  } catch {
+    return { status: 'UNKNOWN' };
+  }
+}

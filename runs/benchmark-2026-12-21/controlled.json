@@ -1,0 +1,119 @@
+{
+  "mode": "controlled responses, real Omega workflow and policy",
+  "cases": [
+    {
+      "name": "healthy build",
+      "expected": "KEEP",
+      "actual": "KEEP",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 47
+    },
+    {
+      "name": "failed build",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 2
+    },
+    {
+      "name": "stale Sonar",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 2
+    },
+    {
+      "name": "moving revision",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 2
+    },
+    {
+      "name": "provider outage",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 7
+    },
+    {
+      "name": "current versions",
+      "expected": "KEEP",
+      "actual": "KEEP",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 2
+    },
+    {
+      "name": "real patch",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 1
+    },
+    {
+      "name": "unknown registry",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 2
+    },
+    {
+      "name": "malformed advice",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "passed": true,
+      "calls": 1,
+      "elapsedMs": 2
+    },
+    {
+      "name": "broken runtime",
+      "expected": "PROPOSE",
+      "actual": "PROPOSE",
+      "passed": true,
+      "calls": 2,
+      "elapsedMs": 40
+    },
+    {
+      "name": "compatible runtime",
+      "expected": "SKIP",
+      "actual": "SKIP",
+      "passed": true,
+      "calls": 2,
+      "elapsedMs": 6
+    },
+    {
+      "name": "unsafe output",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "passed": true,
+      "calls": 2,
+      "elapsedMs": 6
+    },
+    {
+      "name": "conflicting diagnosis",
+      "expected": "REVIEW",
+      "actual": "REVIEW",
+      "passed": true,
+      "calls": 2,
+      "elapsedMs": 6
+    },
+    {
+      "name": "corrected unsafe version",
+      "expected": "PROPOSE",
+      "actual": "PROPOSE",
+      "passed": true,
+      "calls": 3,
+      "elapsedMs": 19
+    }
+  ],
+  "passed": 14,
+  "total": 14
+}

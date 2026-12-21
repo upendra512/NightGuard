@@ -50,3 +50,20 @@ export function summarize(rows) {
   const reviews = observations - kept;
   return { observations, kept, reviews, incomplete, confirmed };
 }
+
+
+// Group unresolved observations, never rewrite or deduplicate the raw journal.
+export function attention(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    if (disposition(row) === 'KEEP') continue;
+    const reason = row.reason || 'Unknown reason';
+    const key = JSON.stringify([row.revision, reason]);
+    const record = groups.get(key) ?? { reason, revision: row.revision, count: 0, first: row.time, last: row.time, incomplete: 0 };
+    record.count++;
+    record.last = row.time;
+    if (!row.ok || row.incomplete) record.incomplete++;
+    groups.set(key, record);
+  }
+  return [...groups.values()].sort((a,b) => b.incomplete - a.incomplete || b.count - a.count);
+}

@@ -63,7 +63,7 @@ export async function latest(repo, get = fetch, token) {
 
 // Corroborate a conservative CI flag with the official app's completed check.
 // A green check alone can never substitute for a revision-bound analysis.
-export async function sonarCheck({ repo, project, sha, get = fetch, token, branch = 'main' }) {
+export async function sonarCheck({ repo, project, sha, get = fetch, token, branch = 'main', pullRequest }) {
   if (!isRevision(sha)) return false;
   try {
     const read = githubReader(repo, get, token);
@@ -84,7 +84,8 @@ export async function sonarCheck({ repo, project, sha, get = fetch, token, branc
       check.conclusion === 'success' &&
       url.origin === 'https://sonarcloud.io' &&
       url.searchParams.get('id') === project &&
-      url.searchParams.get('branch') === branch
+      (pullRequest === undefined ? url.searchParams.get('branch') === branch :
+        url.searchParams.get('pullRequest') === String(pullRequest))
     );
   } catch {
     return false;
