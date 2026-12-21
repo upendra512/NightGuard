@@ -9,3 +9,14 @@ This is a controlled fault injection, not a new overnight shift or a real upstre
 - [Draft PR #4](https://github.com/upendra512/NightGuard/pull/4), never merge. [Candidate CI](https://github.com/upendra512/NightGuard/actions/runs/50863112653), [PR analysis](https://github.com/upendra512/NightGuard/actions/runs/50863126806), [candidate evidence job](https://github.com/upendra512/NightGuard/actions/runs/50863112750). Final readiness requires successful checks and the live reviewer; do not infer it from the draft alone.
 
 The JSON records retain all emitted draft events and proposal. The CI excerpts are limited to the actual failure and exit code; original logs are linked. The archived records were reviewed for secrets.
+
+## Final verified receipt
+
+The second actual Tirion/Omega run reproduced the same patch hash. At
+18:00:54.959 UTC (23:30:54.959 IST), the receipt returned **ready=true**,
+with CI success on the exact candidate SHA and PASS for Sonar pull request 4
+(identity f0f5b812-6fdd-4189-80e0-b73bc4d98e14, analysis 17:56:08 UTC).
+Omega initially advised REVIEW; it was independently corroborated by the
+official [SonarCloud check](https://github.com/upendra512/NightGuard/runs/156991158535)
+and stable branch/PR head. candidate.jsonl keeps the original raw advice,
+checkpoint events, and final review body. No merge or agent write was performed.
