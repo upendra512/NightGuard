@@ -1,0 +1,18 @@
+{
+  "revision": "46f8dbf56e7f61b560f5df2dbb16ac38487294d0",
+  "pr": 5,
+  "prHead": "d6f70cb82c88c15ce42d6a6a549cfa09a9fe7d6d",
+  "prCi": 50864393057,
+  "prSonarCheck": 156995547831,
+  "mainCi": 50869092162,
+  "mainSonarCheck": 157012103980,
+  "smoke": 50869531626,
+  "smokeJob": 157012454127,
+  "artifact": {
+    "id": 17468220768,
+    "digest": "sha256:5d0b76b2f522dad1785e4871ed64115764d96fbe66d38ba9c4cd52d1ce23cd4a",
+    "expires_at": "2027-01-04T18:30:49Z"
+  },
+  "protectedBlobs": 37,
+  "verifiedFiles": 125
+}
