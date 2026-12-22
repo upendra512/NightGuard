@@ -28,6 +28,11 @@ function rehearseFormat(facts, patch) {
   } finally { rmSync(dir,{recursive:true,force:true}); }
 }
 
+function unchanged(root, expected) {
+  try { return inspectFormat(root).fingerprint === expected; }
+  catch { return false; } // Missing, replaced or unreadable inputs are not stable.
+}
+
 export async function proposePinFormat({root,model}) {
   const facts = inspectFormat(root);
   const result = {type:'pin-format',file:facts.file,current:facts.current,minimum:facts.minimum,fingerprint:facts.fingerprint};
@@ -36,17 +41,23 @@ export async function proposePinFormat({root,model}) {
     return {...result,verdict:'REVIEW',reason:'runtime below minimum; do not hide semantic fault'};
   let advice;
   try {
-    const opinion=await runAgent({name:'Runtime pin format reviewer',instructions:'Review exact format only. Never change the version.',model:model.id,tools:[]},
-      'The exact installed version satisfies the minimum. Its file has '+(facts.pin.endsWith('\r\n')?'CRLF':'no final LF')+'. KEEP means retain the exact version and normalize only the file ending to a single LF. REVIEW means hold if a version change would be needed. No version change is needed. Output only KEEP or REVIEW.',
+    // Ask a concrete equivalence question instead of an ambiguous instruction
+    // to "review" formatting. Only validated numeric strings enter the prompt.
+    const opinion=await runAgent({name:'Runtime version equivalence',instructions:'Classify numeric version equivalence. Output exactly KEEP or REVIEW.',model:model.id,tools:[]},
+      'Choose KEEP if OLD equals NEW and NEW is at least MIN; REVIEW otherwise. ' +
+      'Example: OLD=22.18.0 NEW=24.0.0 MIN=22.18.0 -> REVIEW. ' +
+      'Example: OLD=24.0.0 NEW=24.0.0 MIN=22.18.0 -> KEEP. ' +
+      'OLD='+facts.current+' NEW='+facts.current+' MIN='+facts.minimum+' ->',
       {providers:[model]});
     advice=['UPGRADE','KEEP','REVIEW'].includes(opinion.content)?opinion.content:'INVALID';
   } catch { advice='UNAVAILABLE'; }
-  if (inspectFormat(root).fingerprint!==facts.fingerprint)
+  if (!unchanged(root, facts.fingerprint))
     return {...result,advice,verdict:'REVIEW',reason:'source changed'};
   if (advice!=='KEEP') return {...result,advice,verdict:'REVIEW',reason:'agent did not approve normalization'};
   const patch=patchFor(facts);
-  rehearseFormat(facts,patch);
-  if (inspectFormat(root).fingerprint!==facts.fingerprint)
+  try { rehearseFormat(facts,patch); }
+  catch { return {...result,advice,verdict:'REVIEW',reason:'patch rehearsal failed'}; }
+  if (!unchanged(root, facts.fingerprint))
     return {...result,advice,verdict:'REVIEW',reason:'source changed'};
   return {...result,advice,verdict:'PROPOSE',verified:true,patch,patchHash:digest(patch),reason:'awaiting candidate checks; no version change'};
 }

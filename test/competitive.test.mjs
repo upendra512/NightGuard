@@ -21,8 +21,9 @@ function api({outage=false,wrongHead=false}={}) {
 }
 test('one controlled pilot exercises real Omega format and read-only portfolio with elapsed timing',async()=>{
  const receipts=[];const r=await runPilot({model:fake(['KEEP','REVIEW','KEEP']),get:api(),emit:x=>receipts.push(x)});
- assert.equal(r.passed,true);assert.equal(receipts.length,2);assert.equal(r.format.verdict,'PROPOSE');
+ assert.equal(r.passed,true);assert.equal(receipts.length,3);assert.equal(r.format.verdict,'PROPOSE');
  assert.equal(r.portfolio.kept,1);assert.ok(r.elapsedMs>=0);
+ assert.deepEqual(r.guards,{belowMinimum:true,ambiguousBlocked:true,unchanged:true});
  assert.equal(r.portfolio.rows[1].gate,'MISSING');
 });
 test('pilot reports controlled provider failure and wrong CI SHA without false readiness',async()=>{
