@@ -122,13 +122,14 @@ export async function repairReal({ source, dir, model, emit = () => {} }) {
     const after = receipt(dir, 'after-'+attempt, exercise(candidate));
     emit({stage:'after', attempt, rows:after, candidateHash:digest(candidate)});
     if (!after.every(r=>r.pass)) continue;
-    const review = await once(dir, 'review-'+attempt, () => opinion(model, 'Independent regression reviewer',
-      'Classify LOCAL TEST EVIDENCE ONLY, not merge readiness. '
-      + 'KEEP means preserve this verified draft for human review; REVIEW means local tests failed or patch escapes scope. '
-      + 'Examples: 7/8 passing -> REVIEW. 8/8 passing, bounded one-line patch -> KEEP. '
-      + 'Actual evidence: 8/8 passing, four invalid inputs now exit 1, four valid outputs unchanged, '
-      + 'bounded one-line patch, no dependency changes. External CI and Sonar remain unverified regardless. '
-      + 'Local evidence classification (one word):'));
+    const review = await once(dir, 'review-'+attempt, () => opinion(model, 'Independent source and regression reviewer',
+      'Check the candidate, not the writer. Original arguments are WINDOW and FIELD+1. '
+      + 'A correct guard rejects WINDOW<=0 OR FIELD<0; WINDOW=1 FIELD=0 must be valid. '
+      + 'Actual candidate: ' + guard + '. '
+      + 'Expected exit codes for zero/negative window, zero/negative field, then four valid controls: 1,1,1,1,0,0,0,0. '
+      + 'Observed: ' + after.map(r=>r.status).join(',') + '. '
+      + 'Byte-exact sample checks passed: ' + after.filter(r=>r.pass).length + '/8. '
+      + 'Choose KEEP if this exact guard and test results match; REVIEW otherwise. The draft is not a merge. One word.'));
     emit({stage:'review', attempt, review});
     if (review !== 'KEEP') return {verdict:'HOLD',reason:'independent reviewer did not approve',target:TARGET};
     const memory = await remember(dir, 'Moving average repair: four regression checks fail before; eight checks pass after. '

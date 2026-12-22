@@ -77,3 +77,10 @@ for (const failedStage of ['diagnosis','writer','after','review','memory']) {
     assert.equal(prompts.length,3);
   });
 }
+test('review sees exact guard, observed exit codes and passing count',async t=>{
+  const {dir,model,prompts}=setup(t,['UPGRADE',correct,'REVIEW']);
+  assert.equal((await repairReal({source,dir,model})).verdict,'HOLD');
+  assert.ok(prompts[2].includes(correct));
+  assert.match(prompts[2],/Observed: 1,1,1,1,0,0,0,0/);
+  assert.match(prompts[2],/passed: 8\/8/);
+});
