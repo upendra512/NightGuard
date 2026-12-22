@@ -55,10 +55,16 @@ pid=$!
 servers=("$pid")
 trap 'kill "${servers[@]}" 2>/dev/null || true' EXIT
 case "${1:-}" in
-  drill|repair)
+  drill|repair|real-repair)
     target=examples/legacy
     if [[ "$1" == repair ]]; then target=${2:?Expected a project root}; fi
-    grammar=$(cd "$repo" && cd -- "$target" && node "$repo/scripts/writer-grammar.mjs")
+    if [[ "$1" == real-repair ]]; then
+      grammar='root ::= "if WINDOW " cmp " 0 " conj " FIELD " cmp " 0: sys.exit(\"window and field must be positive integers\")"
+cmp ::= "<" | "<=" | ">" | ">=" | "=="
+conj ::= "or" | "and"'
+    else
+      grammar=$(cd "$repo" && cd -- "$target" && node "$repo/scripts/writer-grammar.mjs")
+    fi
     export NIGHTGUARD_WRITER_HOME="$base/writer"
     mkdir -p "$NIGHTGUARD_WRITER_HOME/config"
     sed 's/:9931/:9933/' "$TIRION_HOME/config/user-settings.toml" >"$NIGHTGUARD_WRITER_HOME/config/user-settings.toml"
@@ -79,6 +85,7 @@ for i in {1..90}; do
     cd "$repo"
     case "${1:-}" in
       drill) node scripts/writer-drill.mjs ;;
+      real-repair) shift; node scripts/real-repair.mjs "$@" ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
       handover) shift; node scripts/handover.mjs "$@" ;;
       repair) shift; HOME="$original_home" NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/repair.mjs "$@" ;;

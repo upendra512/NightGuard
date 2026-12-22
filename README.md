@@ -119,3 +119,11 @@ Tirion with local Qwen2.5-Coder helped draft the Omega workflow, policy, reports
 Codex assisted with design, integration, corrections, reliability tests, SonarQube setup, documentation and demo production.
 
 [MIT license](LICENSE)
+
+### Real-repository source repair (bounded pilot)
+
+[Real repository repair workflow](docs/real-repository-repair.md) documents the
+new public-fork fail-before/pass-after pilot, constrained local Tirion writer,
+independent Omega reviewer, durable stage receipts and Omega memory recall.
+A draft is never a merge approval. The live pilot result is reported separately
+from deterministic tests.

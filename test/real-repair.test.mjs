@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { repairReal, applyGuard, exercise, TARGET } from '../src/real-repair.mjs';
+import { liveRepair } from '../scripts/real-repair.mjs';
+import { digest } from '../src/repair.mjs';
+const source=readFileSync(new URL('../examples/real-repair/moving-average.py',import.meta.url),'utf8');
+const correct='if WINDOW <= 0 or FIELD < 0: sys.exit("window and field must be positive integers")';
+const wrong='if WINDOW < 0 and FIELD < 0: sys.exit("window and field must be positive integers")';
+function setup(t, replies) {
+  const dir=mkdtempSync(join(tmpdir(),'real-repair-test-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const prompts=[];
+  const model={id:'repair-test',supports:['text'], async generate({messages}) {
+    prompts.push(messages.at(-1).content);
+    if (!replies.length) throw Error('unexpected model call');
+    return {content:replies.shift()};
+  }};
+  return {dir,model,prompts};
+}
+test('pinned genuine source: four regressions fail and four controls pass before repair',()=>{
+  assert.equal(digest(source),TARGET.sourceHash);
+  const before=exercise(source);
+  assert.equal(before.filter(x=>x.pass).length,4);
+  assert.ok(before.filter(x=>x.regression).every(x=>!x.pass&&x.status===0));
+  assert.ok(exercise(applyGuard(source,correct)).every(x=>x.pass));
+});
+test('reject arbitrary code and source mismatch',()=>{
+  assert.throws(()=>applyGuard(source,'import os'));
+  assert.throws(()=>applyGuard(source+'\n',correct));
+});
+test('generates bounded candidate, recalls Omega memory and resumes without new calls',async t=>{
+  const {dir,model,prompts}=setup(t,['UPGRADE',correct,'KEEP']);
+  const result=await repairReal({source,dir,model});
+  assert.equal(result.verdict,'DRAFT');
+  assert.equal(result.beforePassed,4); assert.equal(result.afterPassed,8);
+  assert.equal(digest(readFileSync(join(dir,'candidate.py'))),result.candidateHash);
+  assert.equal(JSON.parse(readFileSync(join(dir,'memory-recall.json'))).recalled,true);
+  assert.deepEqual(await repairReal({source,dir,model}),result);
+  assert.equal(prompts.length,3);
+});
+test('retain failed attempt and recover at second writer stage',async t=>{
+  const {dir,model}=setup(t,['UPGRADE',wrong,correct,'KEEP']);
+  const r=await repairReal({source,dir,model});
+  assert.equal(r.attempt,2);
+  assert.ok(JSON.parse(readFileSync(join(dir,'after-1.json'))).some(x=>!x.pass));
+});
+test('triage dissent and reviewer dissent block draft',async t=>{
+  for (const replies of [['REVIEW'],['UPGRADE',correct,'REVIEW']]) {
+    const {dir,model}=setup(t,replies);
+    assert.equal((await repairReal({source,dir,model})).verdict,'HOLD');
+  }
+});
+test('untrusted output and exhausted attempts hold',async t=>{
+  const {dir,model}=setup(t,['UPGRADE','print(1)',wrong]);
+  assert.equal((await repairReal({source,dir,model})).verdict,'HOLD');
+  await assert.rejects(repairReal({source:source+' ',dir,model}),/authorized base/);
+});
+test('live fetch uses pinned URL and fails closed on missing source',async t=>{
+  const {dir,model}=setup(t,['UPGRADE',correct,'KEEP']);
+  const result=await liveRepair({dir,model,emit:()=>{},get:async url=>{
+    assert.match(url,new RegExp(TARGET.base));return {ok:true,text:async()=>source};
+  }});
+  assert.equal(result.verdict,'DRAFT');
+  await assert.rejects(liveRepair({dir,model,get:async()=>({ok:false})}),/unavailable/);
+});

@@ -26,7 +26,7 @@ export function normalize(text) {
   return 'INVALID';
 }
 
-async function ask(prompt, writerHome) {
+async function ask(prompt, writerHome, output = normalize) {
   if (typeof prompt !== 'string' || !prompt || prompt.length > 1024)
     throw new Error('Unexpected input');
   const cwd = await mkdtemp(join(tmpdir(), 'nightguard-ask-'));
@@ -35,7 +35,7 @@ async function ask(prompt, writerHome) {
       configNames.filter((k) => process.env[k]).map((k) => [k, process.env[k]]),
     );
     // A separate optional local profile can constrain the writer to numeric releases.
-    if (writerHome && prompt.startsWith('Write the entire ')) {
+    if (writerHome && (prompt.startsWith('Write the entire ') || prompt.startsWith('Write one Python guard'))) {
       env.TIRION_HOME = writerHome;
       delete env.TIRION_SETTINGS_PATH;
     }
@@ -65,7 +65,7 @@ async function ask(prompt, writerHome) {
     );
     const data = JSON.parse(stdout);
     if (data.outcome?.status !== 'completed') throw new Error('Incomplete response');
-    return normalize(data.final_text);
+    return output(data.final_text);
   } catch {
     throw new Error('Check the Tirion CLI and your local model server.');
   } finally {
@@ -82,4 +82,15 @@ export function tirionProvider({ writerHome } = {}) {
       return { content: await ask(prompt, writerHome) };
     },
   };
+}
+
+// Guard writer is restricted to a tiny grammar and checked again before application.
+export function guardProvider({writerHome, pattern}) {
+  return {id:'tirion-guard', supports:['text'], async generate({messages}) {
+    const prompt = messages.findLast(m=>m.role==='user')?.content;
+    const output = typeof prompt === 'string' && prompt.startsWith('Write one Python guard')
+      ? text => typeof text === 'string' && pattern.test(text.trim()) ? text.trim() : 'INVALID'
+      : normalize;
+    return {content:await ask(prompt, writerHome, output)};
+  }};
 }

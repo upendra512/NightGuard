@@ -1,0 +1,139 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { runAgent } from '@future-agi/omega-sdk';
+import { FileMemoryStore, createMemoryRecord } from '@future-agi/omega-memory';
+import { digest } from './repair.mjs';
+import { atomicWrite } from './storage.mjs';
+
+// Narrow, explicitly authorized pilot. No arbitrary target, command, path or code execution.
+export const TARGET = Object.freeze({
+  repo: 'upendra512/bitcoinops.github.io',
+  base: '7608647caa25675c56859439098c1f1eb9095e37',
+  path: '_contrib/stats/moving-average.py',
+  sourceHash: 'fe848a8719b185a50575b986d94ebcd9dd7dcad8331b79beabfa972023018af5',
+});
+const anchor = 'FIELD=int(sys.argv[2]) - 1\n';
+const diagnostic = 'window and field must be positive integers';
+const data = '2 5\n3 9\n4 7\n';
+const cases = [
+  ['zero window', '0', '1', null], ['negative window', '-1', '1', null],
+  ['zero field', '2', '0', null], ['negative field', '2', '-1', null],
+  ['window one', '1', '1', '2 5 2.0\n3 9 3.0\n4 7 4.0\n'],
+  ['window two first field', '2', '1', '2 5\n3 9 2.5\n4 7 3.5\n'],
+  ['window two second field', '2', '2', '2 5\n3 9 7.0\n4 7 8.0\n'],
+  ['window larger than input', '4', '1', data],
+];
+export const guardPattern = /^if WINDOW (?:<|<=|>|>=|==) 0 (?:or|and) FIELD (?:<|<=|>|>=|==) 0: sys\.exit\("window and field must be positive integers"\)$/;
+export function applyGuard(source, guard) {
+  if (digest(source) !== TARGET.sourceHash || !guardPattern.test(guard)) throw Error('Unapproved source or guard');
+  return source.replace(anchor, anchor + guard + '\n');
+}
+
+export function exercise(source) {
+  // Only the pinned source or a grammar-constrained insertion into that source is executable.
+  const line = source.split('\n').find(l => guardPattern.test(l));
+  if (digest(source) !== TARGET.sourceHash &&
+      (!line || digest(source.replace(anchor + line + '\n', anchor)) !== TARGET.sourceHash))
+    throw Error('Unapproved test input');
+  const dir = mkdtempSync(join(tmpdir(), 'nightguard-real-'));
+  try {
+    const file = join(dir, 'moving-average.py');
+    writeFileSync(file, source, { mode: 0o600 });
+    return cases.map(([name, window, field, output]) => {
+      const p = spawnSync('python3', ['-I', '-B', file, window, field], {
+        cwd: dir, env: { PATH: process.env.PATH, LANG: 'C.UTF-8' },
+        input: data, encoding: 'utf8', timeout: 5000, maxBuffer: 32768,
+      });
+      const pass = output === null
+        ? p.status === 1 && p.stdout === '' && p.stderr === diagnostic + '\n'
+        : p.status === 0 && p.stdout === output && p.stderr === '';
+      return { name, regression: output === null, status: p.status, stdout: p.stdout ?? '',
+        stderr: p.stderr ?? '', pass };
+    });
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+function baselineFailed(rows) {
+  return rows.every(r => r.regression ? !r.pass && r.status === 0 : r.pass);
+}
+async function opinion(model, name, prompt, writer = false) {
+  try {
+    const raw = (await runAgent({name, instructions:'Follow the exact output contract. No tools.',
+      model:model.id, tools:[]}, prompt, {providers:[model]})).content;
+    return (writer ? typeof raw === 'string' && guardPattern.test(raw) : ['UPGRADE','KEEP','REVIEW'].includes(raw)) ? raw : 'INVALID';
+  } catch { return 'UNAVAILABLE'; }
+}
+
+function receipt(dir, event, value) {
+  const path = join(dir, event + '.json');
+  if (existsSync(path)) {
+    const old = JSON.parse(readFileSync(path, 'utf8'));
+    if (JSON.stringify(old) !== JSON.stringify(value)) throw Error('Receipt mismatch: ' + event);
+    return old;
+  }
+  atomicWrite(path, JSON.stringify(value, null, 2) + '\n');
+  return value;
+}
+async function once(dir, stage, run) {
+  const path = join(dir, stage + '.json');
+  if (existsSync(path)) return JSON.parse(readFileSync(path, 'utf8'));
+  return receipt(dir, stage, await run());
+}
+async function remember(dir, content) {
+  return once(dir, 'memory-recall', async () => {
+    const path = join(dir, 'memory.json');
+    const record = await new FileMemoryStore(path).put(createMemoryRecord({
+      scope:'user', ownerId:'nightguard-pilot', content, tags:['verified-repair'], importance:0.9,
+    }));
+    // A new instance must retrieve the exact bounded record from disk.
+    const persisted = await new FileMemoryStore(path).get(record.id, {identity:{ownerId:'nightguard-pilot'}});
+    return {id:record.id, recalled:persisted?.content === content, content};
+  });
+}
+
+export async function repairReal({ source, dir, model, emit = () => {} }) {
+  if (digest(source) !== TARGET.sourceHash) throw Error('Target bytes differ from authorized base');
+  mkdirSync(dir, { recursive:true, mode:0o700 });
+  receipt(dir, 'target', TARGET);
+  const before = receipt(dir,'before',exercise(source));
+  emit({stage:'before', rows:before});
+  if (!baselineFailed(before)) return {verdict:'HOLD', reason:'baseline not reproduced', target:TARGET};
+  const diagnosis = await once(dir, 'diagnosis', () => opinion(model, 'Independent defect triage',
+    'The script accepts WINDOW=0 and FIELD=0, resulting in invalid moving averages and negative indexing. '
+    + 'Both arguments are documented positive integers. Four invalid inputs returned exit 0; four valid controls pass. '
+    + 'Choose UPGRADE when a guard is required; KEEP if behavior is correct; REVIEW if uncertain. One word.'));
+  emit({stage:'diagnosis', diagnosis});
+  if (diagnosis !== 'UPGRADE') return {verdict:'HOLD',reason:'triage did not authorize repair',target:TARGET};
+  for(let attempt=1; attempt<=2; attempt++) {
+    const guard = await once(dir, 'writer-'+attempt, () => opinion(model, 'Bounded Python source writer',
+      'Write one Python guard. WINDOW is the requested window size; FIELD is the 1-based requested field MINUS one. '
+      + 'Reject WINDOW zero or negative OR FIELD negative; accept WINDOW=1 and FIELD=0. '
+      + 'Return only one Python if statement calling sys.exit("window and field must be positive integers"). '
+      + (attempt===2?'Previous proposal did not pass all cases; carefully check the two boundaries.':''), true));
+    emit({stage:'writer', attempt, guard});
+    if (typeof guard !== 'string' || !guardPattern.test(guard)) continue;
+    const candidate = applyGuard(source, guard);
+    const after = receipt(dir, 'after-'+attempt, exercise(candidate));
+    emit({stage:'after', attempt, rows:after, candidateHash:digest(candidate)});
+    if (!after.every(r=>r.pass)) continue;
+    const review = await once(dir, 'review-'+attempt, () => opinion(model, 'Independent regression reviewer',
+      'Review the measured evidence, not writer confidence. Four invalid inputs failed baseline and now exit 1 with diagnostic; '
+      + 'four valid output controls match byte for byte. Exact one-line guard, no dependency changes. '
+      + 'Choose KEEP for eight passing checks and a bounded patch, REVIEW otherwise. One word.'));
+    emit({stage:'review', attempt, review});
+    if (review !== 'KEEP') return {verdict:'HOLD',reason:'independent reviewer did not approve',target:TARGET};
+    const memory = await remember(dir, 'Moving average repair: four regression checks fail before; eight checks pass after. '
+      + 'Independent reviewer KEEP. Draft only; external CI and Sonar not established.');
+    emit({stage:'memory', memory});
+    if (!memory.recalled) return {verdict:'HOLD',reason:'durable memory recall failed',target:TARGET};
+    const result={verdict:'DRAFT', target:TARGET, attempt, guard, candidateHash:digest(candidate),
+      beforePassed:before.filter(r=>r.pass).length, afterPassed:after.filter(r=>r.pass).length, review,
+      memory:memory.id, conditions:['recheck target base before writing','draft only','external CI and Sonar not established']};
+    receipt(dir,'decision',result);
+    atomicWrite(join(dir,'candidate.py'),candidate);
+    return result;
+  }
+  return {verdict:'HOLD',reason:'bounded attempts exhausted',target:TARGET};
+}
