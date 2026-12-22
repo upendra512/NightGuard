@@ -37,10 +37,10 @@ test('historical release reconciliation uses the original lockfile bytes', () =>
   const old = JSON.parse(raw);
   for (const name of ['@future-agi/omega-core', '@future-agi/omega-memory', '@future-agi/omega-sdk']) {
     assert.equal(old.packages[''].dependencies[name], '1.5.0');
-    assert.equal(current.packages[''].dependencies[name], '1.8.1');
-    assert.equal(current.packages['node_modules/' + name].version, '1.8.1');
+    assert.equal(current.packages[''].dependencies[name], '1.9.0');
+    assert.equal(current.packages['node_modules/' + name].version, '1.9.0');
   }
-  assert.equal(current.packages['node_modules/@future-agi/omega-studio-protocol'].version, '1.8.1');
+  assert.equal(current.packages['node_modules/@future-agi/omega-studio-protocol'].version, '1.9.0');
 });
 
 function dashboard(t) {
@@ -141,7 +141,22 @@ test('latest smoke appears separately as genuine actionable release alerts', (t)
   const tray=$('summary').querySelector('.attention');
   assert.match(tray.textContent,/Short validation · not an overnight shift/);
   assert.match(tray.textContent,/2 × new releases/);
-  assert.match(tray.textContent,/omega-core · 1.8.1 → 1.8.3/);
+  assert.match(tray.textContent,/omega-core · 1.8.1 → 1.9.0/);
   assert.equal(tray.querySelectorAll('a').length,3);
   assert.equal($('summary').querySelectorAll('article').length,2);
+});
+
+test('incident investigation filters by reason and preserves raw observations', t=>{
+  const {$,dom}=dashboard(t);
+  $('incidents').click();
+  assert.equal($('investigation').hidden,false);
+  const input=$('investigation').querySelector('input');
+  input.value='new releases';
+  input.dispatchEvent(new dom.window.Event('input'));
+  assert.equal($('investigation').querySelectorAll('.incident-item').length,1);
+  assert.match($('investigation').textContent,/Final merged-main smoke/);
+  assert.match($('investigation').querySelector('article pre').textContent,/3022228d-c0d0-4f1f-9da5-22961e3ad324/);
+  assert.equal($('investigation').querySelectorAll('article details').length,2);
+  input.value='no matching incident';input.dispatchEvent(new dom.window.Event('input'));
+  assert.match($('investigation').textContent,/No matching archived findings/);
 });

@@ -67,3 +67,17 @@ export function attention(rows) {
   }
   return [...groups.values()].sort((a,b) => b.incomplete - a.incomplete || b.count - a.count);
 }
+
+// Preserve each observation and group by exact recorded revision and reason.
+export function incidentGroups(sources) {
+  const all = [];
+  for (const source of sources) {
+    const groups = attention(source.rows);
+    for (const group of groups) {
+      const rows = source.rows.filter(row => disposition(row) === 'REVIEW' &&
+        row.revision === group.revision && (row.reason || 'Unknown reason') === group.reason);
+      all.push({...group, source:source.title, rows});
+    }
+  }
+  return all;
+}

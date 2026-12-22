@@ -31,10 +31,10 @@ const data = {
     ),
   ],
   followup: journal(
-    'runs/smoke-2026-12-20-50630121438/events.jsonl',
-    'Post-OIDC smoke',
+    'runs/smoke-2026-12-21-50869531626/events.jsonl',
+    'Final merged-main smoke',
     'Short validation · not an overnight shift',
-    50630121438,
+    50869531626,
   ),
   failed: events('docs/studio/failed.jsonl'),
   blocked: events('docs/studio/blocked.jsonl'),

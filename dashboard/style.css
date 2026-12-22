@@ -370,3 +370,6 @@ footer {
 }
 
 .attention{margin-top:18px}.attention h2{margin:0 0 8px}.attention .row{flex-wrap:wrap;justify-content:flex-start;gap:16px;margin-top:12px}
+.incident-item{display:flex;flex-direction:column;gap:.35rem;text-align:left;width:100%;margin-bottom:.55rem;padding:.8rem}
+#investigation input[type=search]{max-width:100%;padding:.7rem;border:1px solid currentColor;border-radius:.4rem;font:inherit}
+#investigation details{margin:.65rem 0}

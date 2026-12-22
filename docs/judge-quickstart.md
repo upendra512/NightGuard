@@ -8,9 +8,7 @@ the target repository.
 
 ```sh
 npm ci --ignore-scripts
-npm test
-npm run evidence
-npm run benchmark
+npm run judge  # tests, evidence audit, controlled benchmark
 npm run --silent dashboard > /tmp/NightGuard_Morning.html
 npm run gate
 ```
@@ -18,6 +16,10 @@ npm run gate
 Open the generated HTML locally. The inbox distinguishes genuine recent
 dependency alerts from the completed unattended overnight shifts. The original
 journals remain downloadable through the dashboard.
+
+## Investigate incidents
+
+Open the Incidents tab, filter by reason or full SHA, and expand the original observed records. For an explicit public repository portfolio, use `npm run portfolio -- examples/portfolio.json` with the local model. Missing Sonar evidence must stay REVIEW. See [the guide](competitive-sprint.md) for configuration and the separate pin-format rehearsal.
 
 ## Actual local model and recovery
 
@@ -53,7 +55,7 @@ flowchart LR
 
 ## Limitations and troubleshooting
 
-The only repair supported is a single exact Node pin in a trusted checkout.
+Repairs are restricted to a single exact Node pin in a trusted checkout: either a version mismatch or a CRLF/missing-LF format problem. The latter is a local draft only and does not claim remote candidate readiness.
 No arbitrary package scripts or third-party fixes are executed by the writer.
 A missing or stale scan, inconsistent SHA, failed CI, invalid model response
 or unrelated patch blocks readiness. The free-plan PR path verifies the

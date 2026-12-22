@@ -9,7 +9,7 @@ function element(parent, tag, content, cls) {
 const names = { ci: 'Builds', packages: 'Releases', full: 'Combined' };
 const time = (row) => new Date(row.time).toISOString().slice(11, 19);
 const shifts = data.shifts;
-const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay' };
+const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation' };
 function show(page) {
   for (const [button, target] of Object.entries(sectionMap)) {
     $(button).classList.toggle('active', page === button);
@@ -113,7 +113,7 @@ const refs = element(tray, 'div', undefined, 'row');
 for (const [label,url] of [
   ['Original smoke run ↗', 'https://github.com/upendra512/NightGuard/actions/runs/' + follow.run],
   ['Quality gate ↗', 'https://sonarcloud.io/project/overview?id=upendra512_NightGuard'],
-  ['Archived report ↗', 'https://github.com/upendra512/NightGuard/tree/main/runs/smoke-2026-12-20-50630121438'],
+  ['Archived report ↗', 'https://github.com/upendra512/NightGuard/tree/main/runs/smoke-2026-12-21-50869531626'],
 ]) {
   const link = element(refs, 'a', label);
   link.href = url;
@@ -309,6 +309,52 @@ function drill() {
     'The outdated pin is deliberate. The overnight watcher did not edit the repository. The repair command writes a draft locally and never pushes or merges.',
   );
 }
+function investigate() {
+  const root = $('investigation');
+  element(root, 'h2', 'Incident investigation');
+  element(root, 'p', 'Recorded findings only. Review counts are observations, not distinct incidents. No local or external action is performed.');
+  const filters = element(root, 'div', undefined, 'row filters');
+  const search = element(filters, 'input');
+  search.type = 'search';
+  search.placeholder = 'Filter reason or revision';
+  search.setAttribute('aria-label', 'Filter incidents');
+  const severity = element(filters, 'select');
+  severity.setAttribute('aria-label','Incident completeness');
+  severity.add(new Option('All reviews',''));
+  severity.add(new Option('Incomplete observations','incomplete'));
+  const cols = element(root,'div',undefined,'split');
+  const list = element(cols,'div');
+  const pane = element(cols,'article');
+  function detail(group) {
+    pane.replaceChildren();
+    element(pane,'h2',group.reason);
+    element(pane,'p',group.source+' · '+group.revision,'small');
+    element(pane,'p',group.count+' observations · '+group.incomplete+' incomplete');
+    for (const row of group.rows) {
+      const item=element(pane,'details');
+      element(item,'summary',new Date(row.time).toISOString()+' · '+(row.advice || 'unavailable')+' → '+disposition(row));
+      element(item,'pre',JSON.stringify(row,null,2));
+    }
+  }
+  function update() {
+    list.replaceChildren();pane.replaceChildren();
+    const q=search.value.toLowerCase().trim();
+    const groups=incidentGroups([...shifts,{title:follow.title,rows:followRows}])
+      .filter(g=>(!severity.value || g.incomplete>0) && (!q || [g.reason,g.revision,g.source].some(v=>v.toLowerCase().includes(q))));
+    for (const group of groups) {
+      const b=element(list,'button',undefined,'incident-item');
+      element(b,'b',group.reason);
+      element(b,'span',group.source+' · '+group.count+' reviews','small');
+      b.onclick=()=>detail(group);
+    }
+    if (groups.length) detail(groups[0]);
+    else element(pane,'p','No matching archived findings.');
+  }
+  search.oninput=update;severity.onchange=update;
+  $('incidents').addEventListener('click',update);
+  update();
+}
+investigate();
 drill();
 refresh();
 show('compare');

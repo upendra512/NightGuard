@@ -1,0 +1,6 @@
+ℹ tests 214
+ℹ pass 214
+ℹ fail 0
+ℹ all files             |  88.31 |    93.85 |   97.23 | 
+npm run judge: 214/214 tests; original evidence audit passed; 14/14 controlled benchmark cases passed.
+npm run gate (2026-12-22T16:01:47.799Z): stable main 46f8dbf56e7f61b560f5df2dbb16ac38487294d0, CI success, Sonar PASS, analysis 3022228d-c0d0-4f1f-9da5-22961e3ad324, ready true.
