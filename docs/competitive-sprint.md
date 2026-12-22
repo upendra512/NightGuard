@@ -1,0 +1,41 @@
+# Competitive sprint · isolated branch
+
+The December 21 validated main remains the fallback. The experimental version
+pins Omega core, SDK, memory and protocol at 1.9.0 together, retaining the original
+1.5.0 lockfile fixture, the prior evidence and the 1.8.1 smoke.
+
+## New incident investigation
+
+Generate the offline dashboard with `npm run --silent dashboard > /tmp/nightguard.html`.
+The Incidents view groups archived REVIEW observations by source, full SHA and reason.
+Search by reason or commit and inspect every original JSON record. A short
+smoke is not counted as a new overnight shift.
+
+## Read-only portfolio
+
+`npm run portfolio -- examples/portfolio.json` with the standard local Tirion setup.
+Configure one to five explicit public repos, a simple branch, exact workflow
+filename and optional Sonar project. Missing, stale, ambiguous or failed evidence
+is REVIEW. A passing CI run alone never clears an incident; the Sonar gate and
+official app must match, and the branch is reread after inference. No tokens are
+used for portfolio requests. The included external Node.js example is for
+read-only validation; without a configured Sonar project it must stay REVIEW.
+No repository is modified. Portfolio is a one-shot investigation, not a scheduled
+multi-repo overnight daemon; exit 2 indicates one or more held findings.
+
+## Additional bounded repair
+
+`npm run pin-format -- /path/to/trusted/checkout` diagnoses an exact numeric
+runtime file with CRLF or missing final newline. The model recommends normalization
+only; deterministic code verifies the same version, rehearses the patch and its reverse in
+a temporary fixture and rereads the original fingerprint. A below-minimum pin,
+malformed source, changed input or unavailable/dissenting model cannot receive a patch.
+The result is a reviewable draft, not remote candidate readiness; no checkout edits
+or automated merges. Broader arbitrary code or dependency repairs remain out of scope.
+
+## Live verification
+
+The short branch-only competitive workflow runs the real checksum-pinned Tirion
+and Omega 1.9.0. It checks a controlled malformed runtime fixture and two public
+repositories, preserves all advice and checks the result. It is not a third
+overnight shift or a claim of statistical model performance.

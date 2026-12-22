@@ -1,0 +1,27 @@
+name: NightGuard competitive live validation
+on:
+  push:
+    branches: [nightguard-repair/competitive-sprint]
+    paths:
+      - scripts/competitive.mjs
+      - scripts/model.sh
+      - src/portfolio.mjs
+      - src/format-repair.mjs
+permissions:
+  contents: read
+jobs:
+  live:
+    if: github.repository == 'upendra512/NightGuard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Live constrained Tirion and Omega migration pilot
+        run: bash scripts/model.sh competitive
