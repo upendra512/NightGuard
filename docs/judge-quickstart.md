@@ -4,7 +4,7 @@ NightGuard can propose a constrained Node runtime pin repair and requires eviden
 before recommending human approval. It never rewrites or automatically merges
 the target repository.
 
-## Reproduce without models (Node 22.18+ and Git)
+## Reproduce without models (Node 22.18+, Git and Python 3)
 
 ```sh
 npm ci --ignore-scripts
@@ -55,7 +55,7 @@ flowchart LR
 
 ## Limitations and troubleshooting
 
-Repairs are restricted to a single exact Node pin in a trusted checkout: either a version mismatch or a CRLF/missing-LF format problem. The latter is a local draft only and does not claim remote candidate readiness.
+Node pin repairs are restricted to a single exact pin in a trusted checkout: either a version mismatch or a CRLF/missing-LF format problem. The latter is a local draft only and does not claim remote candidate readiness.
 No arbitrary package scripts or third-party fixes are executed by the writer.
 A missing or stale scan, inconsistent SHA, failed CI, invalid model response
 or unrelated patch blocks readiness. The free-plan PR path verifies the
@@ -63,3 +63,7 @@ published Sonar PR commit, stable PR identity/date, gate and official check;
 it does not mislabel that identity as a branch analysis ID. A draft PR is
 evidence for review, not an auto-merge. Keep checkpoints and credentials local.
 The controlled benchmark is not a probabilistic model accuracy study.
+
+## Real source repair
+
+[See the bounded public-fork pilot](real-repository-repair.md). The first real-model candidate passed all eight regression/control cases, but the separate reviewer said REVIEW; the workflow correctly held it. [Raw attempt and failed Sonar evidence](../runs/real-repair-2026-12-22/README.md). This is not a merge approval.

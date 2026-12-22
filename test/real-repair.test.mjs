@@ -66,3 +66,14 @@ test('live fetch uses pinned URL and fails closed on missing source',async t=>{
   assert.equal(result.verdict,'DRAFT');
   await assert.rejects(liveRepair({dir,model,get:async()=>({ok:false})}),/unavailable/);
 });
+for (const failedStage of ['diagnosis','writer','after','review','memory']) {
+  test('restart after persisted '+failedStage+' does not repeat completed inference',async t=>{
+    const {dir,model,prompts}=setup(t,['UPGRADE',correct,'KEEP']);
+    await assert.rejects(repairReal({source,dir,model,emit:row=>{
+      if(row.stage===failedStage)throw Error('controlled process interruption');
+    }}),/controlled process interruption/);
+    const result=await repairReal({source,dir,model});
+    assert.equal(result.verdict,'DRAFT');
+    assert.equal(prompts.length,3);
+  });
+}

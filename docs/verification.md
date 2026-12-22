@@ -87,3 +87,7 @@ With [local Tirion configured](../README.md#run-with-a-local-model), run `node s
 ## Verified repair workflow
 
 The [offline dashboard and verification guide](studio/README.md) compare both complete archived shifts. The earlier partial sample is retained separately with its original handover advice. The [four writer traces](studio/README.md#four-actual-local-attempts) include both failures. The local fixture results and controlled candidate tests do not establish a live candidate SonarQube pass.
+
+## Real public-fork repair
+
+The [first source-repair pilot](../runs/real-repair-2026-12-22/README.md) is archived with the raw reviewer dissent and initial security gate failure. The source was fetched from a public authorized fork and pinned by hash. Four bad-argument checks failed before the model-written candidate; 8/8 passed after. The run exited HOLD and did not publish a target PR.

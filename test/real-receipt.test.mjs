@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { repairReal, guardOptions } from '../src/real-repair.mjs';
+import { auditRealReceipt, auditCompactReceipt } from '../src/real-receipt.mjs';
+import { publicEvent } from '../scripts/real-repair.mjs';
+const source=readFileSync(new URL('../examples/real-repair/moving-average.py',import.meta.url),'utf8');
+const good='if WINDOW <= 0 or FIELD < 0: sys.exit("window and field must be positive integers")';
+const bad='if WINDOW < 0 and FIELD < 0: sys.exit("window and field must be positive integers")';
+test('replays candidate and all control outputs; altered decision and output are rejected',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'real-audit-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const rows=[],replies=['UPGRADE',bad,good,'KEEP'];
+  const model={id:'test-audit', supports:['text'], async generate(){return {content:replies.shift()}}};
+  const result=await repairReal({source,dir,model,emit:row=>rows.push(row)});
+  rows.push({stage:'decision',result});
+  const audit=auditRealReceipt(rows,source);
+  assert.equal(audit.attempts,2);
+  assert.equal(audit.disposition,'DRAFT');
+  const compact=rows.map(publicEvent);
+  assert.equal(auditCompactReceipt(compact,source,guardOptions).candidateHash,audit.candidateHash);
+  assert.ok(!JSON.stringify(compact).includes('sys.exit'));
+  for (const field of ['draft','attempt']) {
+    const changed=structuredClone(compact); changed.at(-1)[field]=false;
+    assert.throws(()=>auditCompactReceipt(changed,source,guardOptions));
+  }
+  assert.throws(()=>publicEvent({stage:'invalid'}));
+  for (const modify of [
+    copy=>{copy.at(-1).result.candidateHash='forged'},
+    copy=>{copy.find(r=>r.stage==='before').rows[0].pass=true},
+    copy=>{copy.find(r=>r.stage==='review').review='REVIEW'},
+    copy=>{copy.find(r=>r.stage==='memory').memory.recalled=false},
+    copy=>{copy.splice(copy.findIndex(r=>r.stage==='writer'),1)},
+  ]) {
+    const copy=structuredClone(rows);modify(copy);assert.throws(()=>auditRealReceipt(copy,source));
+  }
+});

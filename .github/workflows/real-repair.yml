@@ -20,12 +20,13 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Real source diagnosis, repair, test and review
-        run: bash scripts/model.sh real-repair "$RUNNER_TEMP/real-repair"
+        run: bash scripts/model.sh real-repair
       - name: Preserve all stage receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: real-repair
-          path: ${{ runner.temp }}/real-repair
+          path: .nightguard/real-repair
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 14

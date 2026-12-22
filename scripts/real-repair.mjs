@@ -1,7 +1,9 @@
-import { repairReal, guardPattern, TARGET } from '../src/real-repair.mjs';
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { repairReal, guardPattern, guardOptions, TARGET } from '../src/real-repair.mjs';
 import { guardProvider } from '../src/provider.mjs';
 
-export async function liveRepair({ get=fetch, dir, model, emit = console.log }) {
+export async function liveRepair({ get=fetch, dir, model, emit = () => {} }) {
   const url='https://raw.githubusercontent.com/'+TARGET.repo+'/'+TARGET.base+'/'+TARGET.path;
   const response=await get(url,{redirect:'error',signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error('Pinned public source unavailable');
@@ -9,9 +11,32 @@ export async function liveRepair({ get=fetch, dir, model, emit = console.log }) 
   return repairReal({source,dir,model,emit});
 }
 
+// Logs expose only closed enumerations and numeric/boolean test facts. Exact
+// receipts (including fixed sample outputs) remain in the private artifact.
+export function publicEvent(row) {
+  switch(row.stage) {
+    case 'before': return {stage:'before', passing:row.rows.map(r=>r.pass===true), exits:row.rows.map(r=>Number.isInteger(r.status)?r.status:-1)};
+    case 'diagnosis': return {stage:'diagnosis', code:['UPGRADE','KEEP','REVIEW','INVALID','UNAVAILABLE'].indexOf(row.diagnosis)};
+    case 'writer': return {stage:'writer', attempt:Number(row.attempt), guardCode:guardOptions.indexOf(row.guard)};
+    case 'after': return {stage:'after', attempt:Number(row.attempt), passing:row.rows.map(r=>r.pass===true), exits:row.rows.map(r=>Number.isInteger(r.status)?r.status:-1)};
+    case 'review': return {stage:'review', attempt:Number(row.attempt), code:['KEEP','REVIEW','INVALID','UNAVAILABLE','UPGRADE'].indexOf(row.review)};
+    case 'memory': return {stage:'memory', recalled:row.memory.recalled===true};
+    case 'decision': return {stage:'decision', draft:row.result.verdict==='DRAFT',
+      attempt:row.result.verdict==='DRAFT'?Number(row.result.attempt):0};
+    default: throw Error('Unexpected repair stage');
+  }
+}
 if (import.meta.main) {
+  // This is a fixed checkout-owned destination, never taken from CLI/model input.
+  const dir=fileURLToPath(new URL('../.nightguard/real-repair/',import.meta.url));
+  const events=fileURLToPath(new URL('../.nightguard/real-repair/events.jsonl',import.meta.url));
+  mkdirSync(dir,{recursive:true,mode:0o700});
   const model=guardProvider({writerHome:process.env.NIGHTGUARD_WRITER_HOME, pattern:guardPattern});
-  const result = await liveRepair({dir:process.argv[2],model,emit:row=>console.log(JSON.stringify(row))});
-  console.log(JSON.stringify({stage:'decision',result}));
+  const publish=row=>{
+    appendFileSync(events,JSON.stringify(row)+'\n',{mode:0o600,flush:true});
+    console.log(JSON.stringify(publicEvent(row)));
+  };
+  const result = await liveRepair({dir,model,emit:publish});
+  publish({stage:'decision',result});
   if(result.verdict!=='DRAFT') process.exitCode=2;
 }

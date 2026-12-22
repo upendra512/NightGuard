@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { tirionProvider } from '../src/provider.mjs';
+import { tirionProvider, guardProvider } from '../src/provider.mjs';
+import { guardPattern } from '../src/real-repair.mjs';
 
 test(
   'the CLI adapter isolates secrets, denies tools and rejects invalid output',
@@ -30,10 +31,12 @@ const args = process.argv.slice(2);
 const text = args.at(-1);
 require('node:fs').writeFileSync(${JSON.stringify(trace)}, JSON.stringify({
   args, cwd: process.cwd(), token: process.env.NIGHTGUARD_GITHUB_TOKEN,
-  offline: process.env.TIRION_OFFLINE
+  offline: process.env.TIRION_OFFLINE, home: process.env.TIRION_HOME
 }));
 if (text === 'fail') { console.error('sensitive'); process.exit(1); }
-console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'completed'},final_text:text}));
+const guard = 'if WINDOW <= 0 or FIELD < 0: sys.exit("window and field must be positive integers")';
+const result = text.startsWith('Write one Python guard') ? (text.endsWith('bad') ? 'token-like text' : guard) : text;
+console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'completed'},final_text:result}));
 `,
       { mode: 0o700 },
     );
@@ -59,5 +62,13 @@ console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'complet
       });
     }
     await assert.rejects(ask('x'.repeat(1025)), /Unexpected input/);
+    const writer = guardProvider({writerHome:root, pattern:guardPattern});
+    const write = content => writer.generate({messages:[{role:'user',content}]});
+    assert.equal((await write('KEEP')).content,'KEEP');
+    const result = await write('Write one Python guard');
+    assert.ok(guardPattern.test(result.content));
+    assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
+    assert.equal((await write('Write one Python guard bad')).content,'INVALID');
+    await assert.rejects(writer.generate({messages:[]}), /Unexpected input/);
   },
 );

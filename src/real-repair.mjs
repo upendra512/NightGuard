@@ -25,6 +25,9 @@ const cases = [
   ['window two second field', '2', '2', '2 5\n3 9 7.0\n4 7 8.0\n'],
   ['window larger than input', '4', '1', data],
 ];
+const comparisons=['<','<=','>','>=','=='];
+export const guardOptions=Object.freeze(comparisons.flatMap(a=>['or','and'].flatMap(c=>comparisons.map(b=>
+  'if WINDOW '+a+' 0 '+c+' FIELD '+b+' 0: sys.exit("window and field must be positive integers")'))));
 export const guardPattern = /^if WINDOW (?:<|<=|>|>=|==) 0 (?:or|and) FIELD (?:<|<=|>|>=|==) 0: sys\.exit\("window and field must be positive integers"\)$/;
 export function applyGuard(source, guard) {
   if (digest(source) !== TARGET.sourceHash || !guardPattern.test(guard)) throw Error('Unapproved source or guard');
@@ -42,8 +45,8 @@ export function exercise(source) {
     const file = join(dir, 'moving-average.py');
     writeFileSync(file, source, { mode: 0o600 });
     return cases.map(([name, window, field, output]) => {
-      const p = spawnSync('python3', ['-I', '-B', file, window, field], {
-        cwd: dir, env: { PATH: process.env.PATH, LANG: 'C.UTF-8' },
+      const p = spawnSync('/usr/bin/python3', ['-I', '-B', file, window, field], {
+        cwd: dir, env: { PATH: '/usr/bin:/bin', LANG: 'C.UTF-8' },
         input: data, encoding: 'utf8', timeout: 5000, maxBuffer: 32768,
       });
       const pass = output === null
@@ -62,7 +65,8 @@ async function opinion(model, name, prompt, writer = false) {
   try {
     const raw = (await runAgent({name, instructions:'Follow the exact output contract. No tools.',
       model:model.id, tools:[]}, prompt, {providers:[model]})).content;
-    return (writer ? typeof raw === 'string' && guardPattern.test(raw) : ['UPGRADE','KEEP','REVIEW'].includes(raw)) ? raw : 'INVALID';
+    const allowed=writer ? guardOptions : ['UPGRADE','KEEP','REVIEW'];
+    return allowed.find(value=>value===raw) ?? 'INVALID';
   } catch { return 'UNAVAILABLE'; }
 }
 
@@ -119,9 +123,12 @@ export async function repairReal({ source, dir, model, emit = () => {} }) {
     emit({stage:'after', attempt, rows:after, candidateHash:digest(candidate)});
     if (!after.every(r=>r.pass)) continue;
     const review = await once(dir, 'review-'+attempt, () => opinion(model, 'Independent regression reviewer',
-      'Review the measured evidence, not writer confidence. Four invalid inputs failed baseline and now exit 1 with diagnostic; '
-      + 'four valid output controls match byte for byte. Exact one-line guard, no dependency changes. '
-      + 'Choose KEEP for eight passing checks and a bounded patch, REVIEW otherwise. One word.'));
+      'Classify LOCAL TEST EVIDENCE ONLY, not merge readiness. '
+      + 'KEEP means preserve this verified draft for human review; REVIEW means local tests failed or patch escapes scope. '
+      + 'Examples: 7/8 passing -> REVIEW. 8/8 passing, bounded one-line patch -> KEEP. '
+      + 'Actual evidence: 8/8 passing, four invalid inputs now exit 1, four valid outputs unchanged, '
+      + 'bounded one-line patch, no dependency changes. External CI and Sonar remain unverified regardless. '
+      + 'Local evidence classification (one word):'));
     emit({stage:'review', attempt, review});
     if (review !== 'KEEP') return {verdict:'HOLD',reason:'independent reviewer did not approve',target:TARGET};
     const memory = await remember(dir, 'Moving average repair: four regression checks fail before; eight checks pass after. '
