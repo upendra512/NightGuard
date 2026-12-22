@@ -44,6 +44,9 @@ test('guarded proposal receipt requires the exact format-only patch, all guard o
  rows.splice(1,0,{loggedAt:rows[0].loggedAt,data:{event:'guard-receipt',elapsedMs:rows[0].data.elapsedMs,result:{belowMinimum:true,ambiguousBlocked:true,unchanged:true}}});
  const encode=()=>rows.map(JSON.stringify).join('\n');
  assert.equal(auditPilot(encode(),true).passed,true);
+ rows[1].data.result.fake=true;
+ assert.throws(()=>auditPilot(encode(),true));
+ delete rows[1].data.result.fake;
  rows[1].data.result.belowMinimum=false;
  assert.equal(auditPilot(encode(),true).passed,false);
  format.patch=patch.replace('+22.18.0\n','+24.0.0\n');

@@ -98,6 +98,7 @@ const additionalArchives = {
   'smoke-2026-12-21-50869531626': ['README.md','events.jsonl','morning.md','sources.json'],
   'competitive-2026-12-22': ['README.md','attempt1.jsonl','attempt2.jsonl','local-test-summary.txt','public-api.json','sonar-pr.json'],
   'competitive-followup-2026-12-22': ['README.md','attempt3.jsonl'],
+  'competitive-sonar-2026-12-22': ['README.md','gate-failure.json'],
 };
 const archiveFilesVerified = Object.entries(additionalArchives).reduce((count,[dir,files]) =>
   count + verifyManifest(read,'runs/'+dir,files),0);

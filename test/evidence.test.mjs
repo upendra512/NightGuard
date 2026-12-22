@@ -107,7 +107,7 @@ test('the second shift retains its independent timing and reconciled advice', as
 test('the evidence command verifies supplemental archives and retains both failed pilots', async () => {
   const {execFileSync}=await import('node:child_process');
   const {archiveFilesVerified,competitivePilots}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
-  assert.equal(archiveFilesVerified,26);
+  assert.equal(archiveFilesVerified,28);
   assert.deepEqual(competitivePilots.map(a=>a.passed),[false,false,true]);
   assert.deepEqual(competitivePilots[2].guards,{belowMinimum:true,ambiguousBlocked:true,unchanged:true});
 });

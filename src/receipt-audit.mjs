@@ -46,7 +46,8 @@ export function auditPilot(text, guardsExpected = false) {
   } else assert.equal(format.patch, undefined, 'held format must not include a patch');
   const guard = guardsExpected ? rows[1].data.result : undefined;
   if (guardsExpected) {
-    assert.deepEqual(Object.keys(guard).sort(), ['ambiguousBlocked','belowMinimum','unchanged']);
+    assert.equal(Object.keys(guard).length, 3);
+    assert.ok(['ambiguousBlocked','belowMinimum','unchanged'].every(key => Object.hasOwn(guard,key)));
     assert.ok(Object.values(guard).every(v => typeof v === 'boolean'));
   }
   const portfolio = rows.at(-1).data.result;

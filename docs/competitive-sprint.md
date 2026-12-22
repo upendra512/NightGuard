@@ -66,3 +66,5 @@ This is a consistency audit; the linked primary GitHub logs remain the source
 for hosted results.
 
 The [third live pilot](../runs/competitive-followup-2026-12-22/README.md) passed with the revised numeric comparison, all three safety guards, reversible apply/reverse and both real portfolio rows. The actual draft still requires remote candidate checks. The first two failures remain byte-identical.
+
+The [final audit Sonar failure](../runs/competitive-sonar-2026-12-22/README.md) is retained. The exact-key verifier now avoids ambiguous sorting; no quality condition was changed.
