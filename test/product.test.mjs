@@ -37,10 +37,10 @@ test('historical release reconciliation uses the original lockfile bytes', () =>
   const old = JSON.parse(raw);
   for (const name of ['@future-agi/omega-core', '@future-agi/omega-memory', '@future-agi/omega-sdk']) {
     assert.equal(old.packages[''].dependencies[name], '1.5.0');
-    assert.equal(current.packages[''].dependencies[name], '1.8.1');
-    assert.equal(current.packages['node_modules/' + name].version, '1.8.1');
+    assert.equal(current.packages[''].dependencies[name], '1.9.0');
+    assert.equal(current.packages['node_modules/' + name].version, '1.9.0');
   }
-  assert.equal(current.packages['node_modules/@future-agi/omega-studio-protocol'].version, '1.8.1');
+  assert.equal(current.packages['node_modules/@future-agi/omega-studio-protocol'].version, '1.9.0');
 });
 
 function dashboard(t) {
