@@ -46,6 +46,23 @@ overnight shift or a claim of statistical model performance.
 The [December 22 receipts](../runs/competitive-2026-12-22/README.md) retain
 both real pilots, including their nonzero exit status. The retry successfully
 observed both public repositories live, but the model continued to return REVIEW
-on the format fixture. This correctly prevents automatic drafting. The
-format-only repair remains experimentally implemented and controlled-tested,
-not proven to propose successfully with the live model.
+on the format fixture. This correctly prevents automatic drafting. At this stage the
+format-only repair remained controlled-tested, not yet proven to propose
+successfully with the live model.
+
+## Adversarial follow-up
+
+The follow-up reviewer compares concrete OLD, NEW and MIN numeric versions,
+rather than vague instructions about formatting. The same strict KEEP
+requirement applies; no prior REVIEW is overridden. Removal or replacement of
+the source during inference and a failed Git rehearsal return a documented hold.
+The live pilot also exercises below-minimum and ambiguous dual-pin guards.
+
+`npm run evidence` verifies fixed manifests for the historical repair, smoke,
+benchmark and competitive archives, and independently checks pilot receipt
+order, counts, patch semantics and exact evidence attached to a KEEP. A
+successful portfolio row cannot turn a failed format pilot into a passing run.
+This is a consistency audit; the linked primary GitHub logs remain the source
+for hosted results.
+
+The [third live pilot](../runs/competitive-followup-2026-12-22/README.md) passed with the revised numeric comparison, all three safety guards, reversible apply/reverse and both real portfolio rows. The actual draft still requires remote candidate checks. The first two failures remain byte-identical.

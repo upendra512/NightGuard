@@ -18,7 +18,7 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 ## Investigate incidents across repositories
 
-[Competitive sprint guide](docs/competitive-sprint.md) introduces the offline incident explorer, an explicit read-only public repository portfolio, and a second bounded repair for exact runtime pin files with invalid line endings. [Live competitive pilot receipts and limitations](runs/competitive-2026-12-22/README.md). The [latest archived smoke](runs/smoke-2026-12-21-50869531626/README.md) keeps the actual 1.9.0 release alerts; it does not add overnight duration.
+[Competitive sprint guide](docs/competitive-sprint.md) introduces the offline incident explorer, an explicit read-only public repository portfolio, and a second bounded repair for exact runtime pin files with invalid line endings. [Initial failed live pilots](runs/competitive-2026-12-22/README.md) · [Successful adversarial follow-up](runs/competitive-followup-2026-12-22/README.md). The [latest archived smoke](runs/smoke-2026-12-21-50869531626/README.md) keeps the actual 1.9.0 release alerts; it does not add overnight duration.
 
 ## Compatibility and coverage
 

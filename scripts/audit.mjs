@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
 import { audit } from '../src/evidence.mjs';
+import { auditPilot, verifyManifest } from '../src/receipt-audit.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root));
@@ -88,6 +89,23 @@ const secondShift = {
   allCurrentScans: releases.length,
   ...windowStats,
 };
+const additionalArchives = {
+  'benchmark-2026-12-21': ['README.md','controlled.json'],
+  'repair-2026-12-21': ['README.md','draft.jsonl','sources.json','candidate.jsonl'],
+  'smoke-2026-12-20-50604695311': ['README.md','events.jsonl'],
+  'smoke-2026-12-20-50605684409': ['events.jsonl','morning.md','README.md'],
+  'smoke-2026-12-20-50630121438': ['README.md','events.jsonl','morning.md'],
+  'smoke-2026-12-21-50869531626': ['README.md','events.jsonl','morning.md','sources.json'],
+  'competitive-2026-12-22': ['README.md','attempt1.jsonl','attempt2.jsonl','local-test-summary.txt','public-api.json','sonar-pr.json'],
+  'competitive-followup-2026-12-22': ['README.md','attempt3.jsonl'],
+};
+const archiveFilesVerified = Object.entries(additionalArchives).reduce((count,[dir,files]) =>
+  count + verifyManifest(read,'runs/'+dir,files),0);
+const attempts = ['attempt1.jsonl','attempt2.jsonl'].map(file =>
+  auditPilot(read('runs/competitive-2026-12-22/'+file).toString()));
+attempts.push(auditPilot(read('runs/competitive-followup-2026-12-22/attempt3.jsonl').toString(),true));
+assert.deepEqual(attempts.map(a=>a.passed),[false,false,true]);
+
 console.log(
   JSON.stringify(
     {
@@ -98,6 +116,8 @@ console.log(
       allCurrentScans: scans.length,
       ...timing,
       secondShift,
+      archiveFilesVerified,
+      competitivePilots: attempts,
     },
     null,
     2,
