@@ -4,6 +4,10 @@ The December 21 validated main remains the fallback. The experimental version
 pins Omega core, SDK, memory and protocol at 1.9.0 together, retaining the original
 1.5.0 lockfile fixture, the prior evidence and the 1.8.1 smoke.
 
+## One-command judge validation
+
+After `npm ci --ignore-scripts`, run `npm run judge` to execute the tests, evidence audit and controlled benchmark together. Generate the dashboard separately; `npm run gate` verifies public main without modifying it.
+
 ## New incident investigation
 
 Generate the offline dashboard with `npm run --silent dashboard > /tmp/nightguard.html`.
@@ -38,3 +42,10 @@ The short branch-only competitive workflow runs the real checksum-pinned Tirion
 and Omega 1.9.0. It checks a controlled malformed runtime fixture and two public
 repositories, preserves all advice and checks the result. It is not a third
 overnight shift or a claim of statistical model performance.
+
+The [December 22 receipts](../runs/competitive-2026-12-22/README.md) retain
+both real pilots, including their nonzero exit status. The retry successfully
+observed both public repositories live, but the model continued to return REVIEW
+on the format fixture. This correctly prevents automatic drafting. The
+format-only repair remains experimentally implemented and controlled-tested,
+not proven to propose successfully with the live model.

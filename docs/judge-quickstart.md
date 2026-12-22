@@ -8,9 +8,7 @@ the target repository.
 
 ```sh
 npm ci --ignore-scripts
-npm test
-npm run evidence
-npm run benchmark
+npm run judge  # tests, evidence audit, controlled benchmark
 npm run --silent dashboard > /tmp/NightGuard_Morning.html
 npm run gate
 ```

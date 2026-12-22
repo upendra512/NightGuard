@@ -21,7 +21,8 @@
     "test:coverage": "mkdir -p coverage && node --experimental-test-coverage --test-coverage-include-all --test-coverage-lines=85 --test-coverage-branches=90 --test-coverage-functions=90 --test-coverage-include=src/**/*.mjs --test-coverage-include=scripts/**/*.mjs --test-coverage-include=dashboard/**/*.mjs --test-coverage-include=dashboard/**/*.js --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info --test test/*.test.mjs",
     "benchmark": "node scripts/benchmark.mjs",
     "portfolio": "node scripts/portfolio.mjs",
-    "pin-format": "node scripts/pin-format.mjs"
+    "pin-format": "node scripts/pin-format.mjs",
+    "judge": "npm test && npm run evidence && npm run benchmark"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",
