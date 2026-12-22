@@ -9,7 +9,7 @@ jobs:
   repair:
     if: github.repository == 'upendra512/NightGuard'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -20,7 +20,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Real source diagnosis, repair, test and review
-        run: bash scripts/model.sh real-repair
+        run: bash scripts/model.sh real-repair-strong
       - name: Preserve all stage receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -97,7 +97,7 @@ async function remember(dir, content) {
   });
 }
 
-export async function repairReal({ source, dir, model, emit = () => {} }) {
+export async function repairReal({ source, dir, model, reviewer = model, emit = () => {} }) {
   if (digest(source) !== TARGET.sourceHash) throw Error('Target bytes differ from authorized base');
   mkdirSync(dir, { recursive:true, mode:0o700 });
   receipt(dir, 'target', TARGET);
@@ -122,7 +122,7 @@ export async function repairReal({ source, dir, model, emit = () => {} }) {
     const after = receipt(dir, 'after-'+attempt, exercise(candidate));
     emit({stage:'after', attempt, rows:after, candidateHash:digest(candidate)});
     if (!after.every(r=>r.pass)) continue;
-    const review = await once(dir, 'review-'+attempt, () => opinion(model, 'Independent source and regression reviewer',
+    const review = await once(dir, 'review-'+attempt, () => opinion(reviewer, 'Independent source and regression reviewer',
       'Check the candidate, not the writer. Original arguments are WINDOW and FIELD+1. '
       + 'A correct guard rejects WINDOW<=0 OR FIELD<0; WINDOW=1 FIELD=0 must be valid. '
       + 'Actual candidate: ' + guard + '. '

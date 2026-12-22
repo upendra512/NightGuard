@@ -84,3 +84,14 @@ test('review sees exact guard, observed exit codes and passing count',async t=>{
   assert.match(prompts[2],/Observed: 1,1,1,1,0,0,0,0/);
   assert.match(prompts[2],/passed: 8\/8/);
 });
+test('separate reviewer provider handles only the review stage and dissent still holds',async t=>{
+  const {dir,model,prompts}=setup(t,['UPGRADE',correct]);
+  const reviewPrompts=[];
+  const reviewer={id:'separate-reviewer',supports:['text'],async generate({messages}){
+    reviewPrompts.push(messages.at(-1).content);return {content:'REVIEW'};
+  }};
+  assert.equal((await repairReal({source,dir,model,reviewer})).verdict,'HOLD');
+  assert.equal(prompts.length,2);
+  assert.equal(reviewPrompts.length,1);
+  assert.ok(reviewPrompts[0].includes(correct));
+});

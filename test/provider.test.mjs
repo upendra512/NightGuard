@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { tirionProvider, guardProvider } from '../src/provider.mjs';
+import { tirionProvider, guardProvider, reviewerProvider } from '../src/provider.mjs';
 import { guardPattern } from '../src/real-repair.mjs';
 
 test(
@@ -70,5 +70,8 @@ console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'complet
     assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
     assert.equal((await write('Write one Python guard bad')).content,'INVALID');
     await assert.rejects(writer.generate({messages:[]}), /Unexpected input/);
+    const reviewer=reviewerProvider({profileHome:root});
+    assert.equal((await reviewer.generate({messages:[{role:'user',content:'KEEP'}]})).content,'KEEP');
+    assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
   },
 );

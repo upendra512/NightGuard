@@ -37,3 +37,36 @@ The deterministic test model verifies mechanics (including retry and restart),
 not live model capability. The separate GitHub Actions live pilot uses pinned
 Tirion, local Qwen, real Omega SDK and Omega memory. Its logs and receipts will
 establish the actual live result. Python 3 is required for these tests.
+
+## Authenticated draft transport
+
+`prepareForkDraft` independently replays the compact live journal against the
+exact pinned source, accepts only a DRAFT decision with reviewer KEEP and
+memory recall, binds the regression test by SHA-256, and constructs exactly
+two file changes for the authorized fork. `publishForkDraft` is a transport
+contract: an owner-authorized adapter must read the base, create a new branch
+and tree, commit and advance it non-forcibly, verify parent/tree/file hashes,
+recheck the base, and open a draft. The transport has no merge, settings or
+token-grant operation. Tests cover a moved base, wrong parent, non-draft PR,
+tampered regression fixture and HOLD. GitHub Actions is read-only; it cannot
+write another repository with NightGuard's repository token. When available,
+an existing authorized GitHub connector can execute the replay-verified plan.
+
+## Preserved live evidence
+
+- [First held live attempt](../runs/real-repair-2026-12-22/README.md)
+- [Second held live attempt](../runs/real-repair-2026-12-22-followup/README.md)
+- [PR #7 quality and compatibility checks](https://github.com/upendra512/NightGuard/pull/7/checks)
+
+The new dashboard Repair queue shows all three held attempts rather than disguising
+them as successful autonomous repairs.
+
+
+### Separate review model
+
+Three 1.5B-reviewer attempts rejected the otherwise passing candidate. Do not
+change the approval condition. The stronger pilot uses the official
+[Qwen2.5-Coder-7B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF)
+Apache-2.0 model, separate Tirion configuration and loopback server, pinned
+model-part hashes. Triage/writing still use the original 1.5B model. No paid
+API or credentials are used. [Third HOLD and passing quality gate](../runs/real-repair-2026-12-22-third/README.md).

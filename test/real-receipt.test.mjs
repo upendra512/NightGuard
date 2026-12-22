@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { repairReal, guardOptions } from '../src/real-repair.mjs';
+import { repairReal, guardOptions, applyGuard, exercise } from '../src/real-repair.mjs';
 import { auditRealReceipt, auditCompactReceipt } from '../src/real-receipt.mjs';
 import { publicEvent } from '../scripts/real-repair.mjs';
+import { digest } from '../src/repair.mjs';
 const source=readFileSync(new URL('../examples/real-repair/moving-average.py',import.meta.url),'utf8');
 const good='if WINDOW <= 0 or FIELD < 0: sys.exit("window and field must be positive integers")';
 const bad='if WINDOW < 0 and FIELD < 0: sys.exit("window and field must be positive integers")';
@@ -36,4 +37,22 @@ test('replays candidate and all control outputs; altered decision and output are
   ]) {
     const copy=structuredClone(rows);modify(copy);assert.throws(()=>auditRealReceipt(copy,source));
   }
+});
+test('reproduce both genuine live HOLDs without accepting either candidate as a draft',()=>{
+  const folder=new URL('../runs/',import.meta.url);
+  const read=name=>readFileSync(new URL(name,folder),'utf8').trim().split('\n').map(JSON.parse);
+  const first=read('real-repair-2026-12-22/attempt1.jsonl');
+  const second=read('real-repair-2026-12-22-followup/attempt2.jsonl');
+  assert.equal(first.find(r=>r.stage==='writer').guard,good);
+  const actual=first.find(r=>r.stage==='after');
+  const candidate=applyGuard(source,good);
+  assert.equal(digest(candidate),actual.candidateHash);
+  assert.deepEqual(actual.rows,exercise(candidate));
+  const replay=exercise(candidate);
+  assert.deepEqual(second.find(r=>r.stage==='after').passing,replay.map(r=>r.pass));
+  assert.equal(guardOptions[second.find(r=>r.stage==='writer').guardCode],good);
+  assert.equal(first.find(r=>r.stage==='review').review,'REVIEW');
+  assert.equal(second.find(r=>r.stage==='review').code,1);
+  assert.throws(()=>auditRealReceipt(first,source));
+  assert.throws(()=>auditCompactReceipt(second,source,guardOptions));
 });

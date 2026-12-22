@@ -1,14 +1,14 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { repairReal, guardPattern, guardOptions, TARGET } from '../src/real-repair.mjs';
-import { guardProvider } from '../src/provider.mjs';
+import { guardProvider, reviewerProvider } from '../src/provider.mjs';
 
-export async function liveRepair({ get=fetch, dir, model, emit = () => {} }) {
+export async function liveRepair({ get=fetch, dir, model, reviewer, emit = () => {} }) {
   const url='https://raw.githubusercontent.com/'+TARGET.repo+'/'+TARGET.base+'/'+TARGET.path;
   const response=await get(url,{redirect:'error',signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error('Pinned public source unavailable');
   const source=await response.text();
-  return repairReal({source,dir,model,emit});
+  return repairReal({source,dir,model,reviewer,emit});
 }
 
 // Logs expose only closed enumerations and numeric/boolean test facts. Exact
@@ -32,11 +32,13 @@ if (import.meta.main) {
   const events=fileURLToPath(new URL('../.nightguard/real-repair/events.jsonl',import.meta.url));
   mkdirSync(dir,{recursive:true,mode:0o700});
   const model=guardProvider({writerHome:process.env.NIGHTGUARD_WRITER_HOME, pattern:guardPattern});
+  const reviewer=process.env.NIGHTGUARD_REVIEWER_HOME
+    ? reviewerProvider({profileHome:process.env.NIGHTGUARD_REVIEWER_HOME}) : model;
   const publish=row=>{
     appendFileSync(events,JSON.stringify(row)+'\n',{mode:0o600,flush:true});
     console.log(JSON.stringify(publicEvent(row)));
   };
-  const result = await liveRepair({dir,model,emit:publish});
+  const result = await liveRepair({dir,model,reviewer,emit:publish});
   publish({stage:'decision',result});
   if(result.verdict!=='DRAFT') process.exitCode=2;
 }
