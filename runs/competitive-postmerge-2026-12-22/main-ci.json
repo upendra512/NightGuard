@@ -1,0 +1,12 @@
+{
+  "revision": "91c74ce547f0150d6059090c7bbe7b8c78c81cd5",
+  "run": 51107623574,
+  "jobs": [
+    {"id":157819138900,"node":"22.18.0","tests":223,"passed":223,"conclusion":"success"},
+    {"id":157819139842,"node":"24.x","tests":223,"passed":223,"conclusion":"success","nativeLineCoverage":88.74,"nativeBranchCoverage":93.95,"nativeFunctionCoverage":97.38},
+    {"id":157819833568,"name":"sonarqube","conclusion":"success","scannerRevision":"91c74ce547f0150d6059090c7bbe7b8c78c81cd5","gatePassedUtc":"2026-12-22T16:20:57.445Z"}
+  ],
+  "sonarMeasures":{"coverage":90.1,"line_coverage":88.7,"branch_coverage":93.9,"bugs":0,"vulnerabilities":0,"code_smells":0,"security_hotspots":0,"duplicated_lines_density":0.0},
+  "archiveFilesVerified":28,
+  "benchmark":{"passed":14,"total":14,"mode":"controlled"}
+}

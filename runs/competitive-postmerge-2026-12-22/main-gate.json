@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-22T16:21:43.585Z",
+  "repo": "upendra512/NightGuard",
+  "branch": "main",
+  "sha": "91c74ce547f0150d6059090c7bbe7b8c78c81cd5",
+  "ci": "success",
+  "project": "upendra512_NightGuard",
+  "dashboard": "https://sonarcloud.io/project/overview?id=upendra512_NightGuard",
+  "gate": {
+    "status": "PASS",
+    "analyzed": "91c74ce547f0150d6059090c7bbe7b8c78c81cd5",
+    "analysisId": "960a81ba-3ab4-47e4-8569-3c9e8deae341"
+  },
+  "finalSha": "91c74ce547f0150d6059090c7bbe7b8c78c81cd5",
+  "stable": true,
+  "ready": true
+}
