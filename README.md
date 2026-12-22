@@ -16,11 +16,14 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 [Open the walkthrough and live traces](docs/studio/README.md). After installing dependencies, run `npm run --silent dashboard > /tmp/NightGuard_Morning.html` and open the file locally. Compare both complete shifts, inspect individual model decisions, and replay a worker crash, the saved Omega checkpoint and Tirion’s one-line repair. The separate candidate check holds the draft until CI and SonarQube agree on the candidate SHA, including same-repository pull-request analysis on the free plan.
 
+## Investigate incidents across repositories
+
+[Competitive sprint guide](docs/competitive-sprint.md) introduces the offline incident explorer, an explicit read-only public repository portfolio, and a second bounded repair for exact runtime pin files with invalid line endings. The [latest archived smoke](runs/smoke-2026-12-21-50869531626/README.md) keeps the actual 1.9.0 release alerts; it does not add overnight duration.
+
 ## Compatibility and coverage
 
-The three Omega runtime packages are pinned together at **1.8.1**. The
-[upgrade notes](docs/upgrade-2026-12-20.md) separate this current product
-from the historical 1.5.0 observations. The latest
+The three Omega runtime packages are pinned together at **1.9.0**. The
+[upgrade notes](docs/upgrade-2026-12-20.md) document the prior 1.8.1 migration; the [competitive sprint guide](docs/competitive-sprint.md) covers the new 1.9.0 migration. Both are separate from the historical 1.5.0 observations. The latest
 [pre-upgrade smoke check](runs/smoke-2026-12-20-50604695311/README.md) kept
 real release alerts. Historical replay uses its own exact lockfile. The [post-upgrade smoke check](runs/smoke-2026-12-20-50605684409/README.md) succeeded with two verified KEEP decisions and all four pins current.
 

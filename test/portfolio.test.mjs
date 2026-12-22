@@ -54,3 +54,29 @@ test('unknown model output never clears',async()=>{
   const result=await investigatePortfolio({targets:[target],model:model('invalid'),get:api()});
   assert.equal(result.kept,0);assert.ok(result.rows[0].reasons.includes('reviewer INVALID'));
 });
+
+test('NightGuard-scoped token never goes to external repository or Sonar', async()=>{
+ const observed=[];
+ const get=async(input,opts)=>{
+  const u=new URL(input);observed.push([u.hostname,u.pathname,opts.headers?.Authorization]);
+  if(u.pathname.endsWith('/commits/main'))return Response.json({sha});
+  if(u.pathname.endsWith('/runs'))return Response.json({workflow_runs:[{id:2,head_sha:sha,head_branch:'main',event:'push',status:'completed',conclusion:'success'}]});
+  if(u.pathname.endsWith('/project_analyses/search'))return Response.json({analyses:[{revision:sha,key:'analysis'}]});
+  if(u.pathname.endsWith('/qualitygates/project_status'))return Response.json({projectStatus:{status:'ERROR'}});
+  throw Error('unexpected path');
+ };
+ await investigatePortfolio({targets:[{...target,repo:'upendra512/NightGuard'},target],model:model(),get,token:'test-only-token'});
+ assert.ok(observed.some(([host,path,auth])=>host==='api.github.com'&&path.includes('/upendra512/')&&auth==='Bearer test-only-token'));
+ assert.ok(observed.filter(([host,path])=>host!=='api.github.com'||!path.includes('/upendra512/')).every(([, ,auth])=>!auth));
+});
+test('head recheck outage retains exact observed CI and analysis but holds approval',async()=>{
+ const original=api();let reads=0;
+ const get=async(input,opts)=>{
+  if(new URL(input).pathname.endsWith('/commits/main') && ++reads===2)throw Error('unavailable');
+  return original(input,opts);
+ };
+ const r=await investigatePortfolio({targets:[target],model:model(),get});
+ assert.equal(r.rows[0].sha,sha);assert.equal(r.rows[0].ciRun,2);
+ assert.equal(r.rows[0].gate,'PASS');assert.equal(r.rows[0].decision,'REVIEW');
+ assert.deepEqual(r.rows[0].reasons,['head recheck unavailable']);
+});

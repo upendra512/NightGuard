@@ -1,0 +1,5 @@
+# Competitive pilot · December 22
+
+The [first real Tirion/Omega 1.9.0 pilot](https://github.com/upendra512/NightGuard/actions/runs/51102298229) on 75cea168 failed with exit 2. The constrained model returned REVIEW instead of approving the formatting-only draft. Both unauthenticated repository reads were interrupted, so no external or primary readiness was claimed. The two extracted timestamped JSON receipts are preserved verbatim in attempt1.jsonl.
+
+The corresponding [PR test run](https://github.com/upendra512/NightGuard/actions/runs/51102355515) passed both Node jobs but failed SonarQube new-code coverage (79.3% against 80%); no open new issues were reported. Tests were added for the pilot, CLI argument handling, scoped token boundaries, and preservation of observed evidence if the final head recheck fails. The new prompt uses KEEP to mean preserve the identical numeric version and normalize line endings only. The previous REVIEW remains visible. No quality threshold or alert policy was weakened.

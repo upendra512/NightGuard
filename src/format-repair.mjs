@@ -37,13 +37,13 @@ export async function proposePinFormat({root,model}) {
   let advice;
   try {
     const opinion=await runAgent({name:'Runtime pin format reviewer',instructions:'Review exact format only. Never change the version.',model:model.id,tools:[]},
-      'The exact installed version satisfies the minimum. Its file has '+(facts.pin.endsWith('\r\n')?'CRLF':'no final LF')+'. UPGRADE means normalize to a single LF with the same version. REVIEW means hold. Output only UPGRADE or REVIEW.',
+      'The exact installed version satisfies the minimum. Its file has '+(facts.pin.endsWith('\r\n')?'CRLF':'no final LF')+'. KEEP means retain the exact version and normalize only the file ending to a single LF. REVIEW means hold if a version change would be needed. No version change is needed. Output only KEEP or REVIEW.',
       {providers:[model]});
     advice=['UPGRADE','KEEP','REVIEW'].includes(opinion.content)?opinion.content:'INVALID';
   } catch { advice='UNAVAILABLE'; }
   if (inspectFormat(root).fingerprint!==facts.fingerprint)
     return {...result,advice,verdict:'REVIEW',reason:'source changed'};
-  if (advice!=='UPGRADE') return {...result,advice,verdict:'REVIEW',reason:'agent did not approve normalization'};
+  if (advice!=='KEEP') return {...result,advice,verdict:'REVIEW',reason:'agent did not approve normalization'};
   const patch=patchFor(facts);
   rehearseFormat(facts,patch);
   if (inspectFormat(root).fingerprint!==facts.fingerprint)

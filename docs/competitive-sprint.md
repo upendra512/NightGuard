@@ -17,8 +17,7 @@ smoke is not counted as a new overnight shift.
 Configure one to five explicit public repos, a simple branch, exact workflow
 filename and optional Sonar project. Missing, stale, ambiguous or failed evidence
 is REVIEW. A passing CI run alone never clears an incident; the Sonar gate and
-official app must match, and the branch is reread after inference. No tokens are
-used for portfolio requests. The included external Node.js example is for
+official app must match, and the branch is reread after inference. An optional repository-scoped token is used only for NightGuard requests to GitHub; external reads remain unauthenticated. No token is passed to inference. The included external Node.js example is for
 read-only validation; without a configured Sonar project it must stay REVIEW.
 No repository is modified. Portfolio is a one-shot investigation, not a scheduled
 multi-repo overnight daemon; exit 2 indicates one or more held findings.

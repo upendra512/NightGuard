@@ -7,7 +7,7 @@ if (import.meta.main) {
     const [path, ...extra] = process.argv.slice(2);
     if (!path || extra.length || statSync(path).size > 16384) throw new Error('Invalid configuration');
     const targets = JSON.parse(readFileSync(path, 'utf8'));
-    const result = await investigatePortfolio({ targets, model: tirionProvider() });
+    const result = await investigatePortfolio({ targets, model: tirionProvider(), token: process.env.NIGHTGUARD_GITHUB_TOKEN });
     console.log(JSON.stringify(result, null, 2));
     if (result.kept !== result.reviewed) process.exitCode = 2;
   } catch {

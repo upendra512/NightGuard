@@ -45,9 +45,11 @@ async function ciEvidence(read, target, sha) {
   }
 }
 
-async function inspectTarget(target, model, get) {
+async function inspectTarget(target, model, get, token) {
   const { repo, branch, workflow, project } = target;
-  const read = githubReader(repo, get); // No credential or checkout content is transmitted.
+  // A repository-scoped token is used only for the explicitly pinned NightGuard project.
+  const scopedToken = repo.toLowerCase() === 'upendra512/nightguard' ? token : undefined;
+  const read = githubReader(repo, get, scopedToken);
   const row = { repo, branch, workflow, project, time: new Date().toISOString() };
   try {
     const sha = await readHead(read, branch);
@@ -56,13 +58,15 @@ async function inspectTarget(target, model, get) {
       { status: 'MISSING', detail: 'Sonar project not configured' };
     const opinion = await reviewCI(model, { conclusion: ci.ci, gate: analysis.status, changed: false });
     const app = ci.ci === 'success' && analysis.status === 'PASS' &&
-      await sonarCheck({ repo, project, sha, get, branch });
-    const stable = await readHead(read, branch) === sha;
+      await sonarCheck({ repo, project, sha, get, branch, token: scopedToken });
+    let stable = false;
+    let recheckUnavailable = false;
+    try { stable = await readHead(read, branch) === sha; } catch { recheckUnavailable = true; }
     const reasons = [];
     if (ci.ci !== 'success') reasons.push('CI ' + ci.ci);
     if (analysis.status !== 'PASS') reasons.push('Sonar ' + analysis.status);
     else if (!app) reasons.push('official Sonar check unavailable');
-    if (!stable) reasons.push('revision moved');
+    if (!stable) reasons.push(recheckUnavailable ? 'head recheck unavailable' : 'revision moved');
     if (!['KEEP', 'REVIEW'].includes(opinion.advice)) reasons.push('reviewer ' + opinion.advice);
     return { ...row, sha, ...ci, gate: analysis.status, analysis, app, stable,
       advice: opinion.advice, decision: reasons.length ? 'REVIEW' : 'KEEP', reasons };
@@ -73,10 +77,10 @@ async function inspectTarget(target, model, get) {
 
 // Serial model calls prevent a large repository from starving the local model.
 // Each target is independent; failure in one never hides the other results.
-export async function investigatePortfolio({ targets, model, get = fetch }) {
+export async function investigatePortfolio({ targets, model, get = fetch, token }) {
   const configured = validatePortfolio(targets);
   const rows = [];
-  for (const target of configured) rows.push(await inspectTarget(target, model, get));
+  for (const target of configured) rows.push(await inspectTarget(target, model, get, token));
   return { schema: 'nightguard-portfolio-v1', scope: 'read-only public repositories',
     rows, reviewed: rows.length, kept: rows.filter((r) => r.decision === 'KEEP').length };
 }

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {proposePinFormat} from '../src/format-repair.mjs';
 import {digest} from '../src/repair.mjs';
-const model=(reply='UPGRADE',mutate=()=>{})=>({id:'format-model',supports:['text'],async generate(){mutate();return {content:reply}}});
+const model=(reply='KEEP',mutate=()=>{})=>({id:'format-model',supports:['text'],async generate(){mutate();return {content:reply}}});
 function fixture(t,pin,file='.nvmrc'){
  const root=mkdtempSync(join(tmpdir(),'ng-format-test-'));
  t.after(()=>rmSync(root,{recursive:true,force:true}));
@@ -28,13 +28,13 @@ test('rejects unbounded pin '+JSON.stringify(pin),async t=>{
 });
 test('dissent and invalid advice do not emit a patch',async t=>{
  const root=fixture(t,'22.18.0');
- for(const reply of ['REVIEW','KEEP','bad'])assert.equal((await proposePinFormat({root,model:model(reply)})).patch,undefined);
+ for(const reply of ['REVIEW','UPGRADE','bad'])assert.equal((await proposePinFormat({root,model:model(reply)})).patch,undefined);
 });
 test('provider failure and changed source do not emit a patch',async t=>{
  const root=fixture(t,'22.18.0');
- const rejected=await proposePinFormat({root,model:model('UPGRADE',()=>{throw Error('unavailable')})});
+ const rejected=await proposePinFormat({root,model:model('KEEP',()=>{throw Error('unavailable')})});
  assert.equal(rejected.advice,'UNAVAILABLE');assert.equal(rejected.patch,undefined);
- const moved=await proposePinFormat({root,model:model('UPGRADE',()=>writeFileSync(join(root,'.nvmrc'),'22.19.0'))});
+ const moved=await proposePinFormat({root,model:model('KEEP',()=>writeFileSync(join(root,'.nvmrc'),'22.19.0'))});
  assert.equal(moved.reason,'source changed');assert.equal(moved.patch,undefined);
 });
 test('symlink is rejected by existing inspector boundary',async t=>{
