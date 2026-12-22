@@ -47,7 +47,7 @@ function parseMinimum(text) {
   return range.slice(2);
 }
 
-export function inspect(root) {
+function pinInputs(root) {
   if (typeof root !== 'string' || !root.trim()) throw new Error('Expected a checkout directory');
   root = realpathSync(root);
   if (!lstatSync(root).isDirectory()) throw new Error('Expected a checkout directory');
@@ -57,13 +57,27 @@ export function inspect(root) {
   if (files.length !== 1) throw new Error('Expected exactly one Node version file');
   const [file] = files;
   const pin = smallFile(root, file, 32);
-  const current = pin.slice(0, -1);
-  if (!pin.endsWith('\n') || !isPin(current))
-    throw new Error('Expected a single release pin with a final LF');
   const manifest = smallFile(root, 'package.json', 65536);
   const minimum = parseMinimum(manifest);
   const fingerprint = createHash('sha256')
     .update(JSON.stringify([file, pin, manifest]))
     .digest('hex');
+  return { file, pin, minimum, fingerprint };
+}
+
+export function inspect(root) {
+  const { file, pin, minimum, fingerprint } = pinInputs(root);
+  const current = pin.slice(0, -1);
+  if (!pin.endsWith('\n') || !isPin(current))
+    throw new Error('Expected a single release pin with a final LF');
   return { file, current, minimum, fingerprint };
+}
+
+// A separate repair type for exact-version files with only an EOF/CRLF fault.
+// Never reinterpret aliases, prefixes, comments, whitespace or a version change.
+export function inspectFormat(root) {
+  const { file, pin, minimum, fingerprint } = pinInputs(root);
+  const current = pin.replace(/\r?\n$/, '');
+  if (!isPin(current)) throw new Error('Expected exactly one numeric pin');
+  return { file, pin, current, minimum, fingerprint, canonical: pin === current + '\n' };
 }
