@@ -40,6 +40,12 @@ const data = {
   blocked: events('docs/studio/blocked.jsonl'),
   drill: events('docs/studio/writer.jsonl'),
   repeat: events('docs/studio/repeat.jsonl'),
+  realRepairs: [{
+    title:'First live source repair',
+    run:51114295403,
+    format:'full',
+    raw:read('runs/real-repair-2026-12-22/attempt1.jsonl'),
+  }],
 };
 // Hash exactly the bytes the browser parses, including the bundled journal.
 // The input template on its own denies every script and stylesheet.

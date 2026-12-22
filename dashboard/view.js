@@ -9,7 +9,7 @@ function element(parent, tag, content, cls) {
 const names = { ci: 'Builds', packages: 'Releases', full: 'Combined' };
 const time = (row) => new Date(row.time).toISOString().slice(11, 19);
 const shifts = data.shifts;
-const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation' };
+const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation', repairqueue:'repairreview' };
 function show(page) {
   for (const [button, target] of Object.entries(sectionMap)) {
     $(button).classList.toggle('active', page === button);
@@ -358,3 +358,30 @@ investigate();
 drill();
 refresh();
 show('compare');
+
+// Evidence-backed decision center: show held attempts as well as draft candidates.
+const repairQueue=$('repairreview');
+element(repairQueue,'h2','Source repair decision center');
+element(repairQueue,'p','Authorized public fork · four failing regression checks and four valid output controls.');
+for(const attempt of data.realRepairs) {
+  const rows=attempt.raw.trim().split('\n').map(line=>JSON.parse(line));
+  const before=rows.find(row=>row.stage==='before');
+  const after=rows.filter(row=>row.stage==='after').at(-1);
+  const review=rows.find(row=>row.stage==='review');
+  const decision=rows.find(row=>row.stage==='decision');
+  const card=element(repairQueue,'article');
+  const draft=attempt.format==='full'?decision.result.verdict==='DRAFT':decision.draft;
+  const count=row=>row ? (attempt.format==='full'?row.rows.map(r=>r.pass):row.passing).filter(Boolean).length : 0;
+  element(card,'h3',attempt.title+' · '+(draft?'DRAFT':'HOLD'));
+  element(card,'p','Before: '+count(before)+'/8 · After: '+count(after)+'/8');
+  const verdict=attempt.format==='full'?review?.review:review?.code===0?'KEEP':'REVIEW';
+  element(card,'b','Independent reviewer: '+(verdict??'unavailable'));
+  element(card,'p',draft?'Verified local candidate only; human review and external gates are required.':
+    'Do not publish or merge this attempt. Preserve reviewer dissent.');
+  const run=element(card,'a','Original Actions run');
+  run.href='https://github.com/upendra512/NightGuard/actions/runs/'+attempt.run;
+  run.target='_blank';run.rel='noreferrer';
+  const details=element(card,'details');
+  element(details,'summary','Inspect raw stage evidence');
+  element(details,'pre',attempt.raw);
+}

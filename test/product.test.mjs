@@ -160,3 +160,13 @@ test('incident investigation filters by reason and preserves raw observations', 
   input.value='no matching incident';input.dispatchEvent(new dom.window.Event('input'));
   assert.match($('investigation').textContent,/No matching archived findings/);
 });
+
+test('source repair decision center retains actual held attempt and raw reviewer dissent',t=>{
+  const {$}=dashboard(t);
+  $('repairqueue').click();
+  assert.equal($('repairreview').hidden,false);
+  assert.match($('repairreview').textContent,/First live source repair · HOLD/);
+  assert.match($('repairreview').textContent,/Before: 4\/8 · After: 8\/8/);
+  assert.match($('repairreview').textContent,/Independent reviewer: REVIEW/);
+  assert.equal($('repairreview').querySelector('pre').textContent,read('runs/real-repair-2026-12-22/attempt1.jsonl'));
+});

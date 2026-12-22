@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { audit } from '../src/evidence.mjs';
 import { coverage } from '../src/coverage.mjs';
 
@@ -107,7 +108,13 @@ test('the second shift retains its independent timing and reconciled advice', as
 test('the evidence command verifies supplemental archives and retains both failed pilots', async () => {
   const {execFileSync}=await import('node:child_process');
   const {archiveFilesVerified,competitivePilots}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
-  assert.equal(archiveFilesVerified,28);
+  // Historical 28 plus 3 original-source repair HOLD receipts.
+  assert.equal(archiveFilesVerified,31);
+  const held=readFileSync('runs/real-repair-2026-12-22/attempt1.jsonl','utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(held.find(r=>r.stage==='before').rows.filter(r=>r.pass).length,4);
+  assert.equal(held.find(r=>r.stage==='after').rows.filter(r=>r.pass).length,8);
+  assert.equal(held.find(r=>r.stage==='review').review,'REVIEW');
+  assert.equal(held.at(-1).result.verdict,'HOLD');
   assert.deepEqual(competitivePilots.map(a=>a.passed),[false,false,true]);
   assert.deepEqual(competitivePilots[2].guards,{belowMinimum:true,ambiguousBlocked:true,unchanged:true});
 });
