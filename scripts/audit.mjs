@@ -12,6 +12,7 @@ import { auditContext } from './sonar-context-pilot.mjs';
 import { materialize,proposals,FIRST_ATTEMPT_HASH,verifiedFeedback } from './draft-publication-pilot.mjs';
 import { auditHeldPublication,auditOperatorRecovery } from '../src/publication-receipt.mjs';
 import { heldDir,recoverHeldCandidate,auditHeldReReview } from '../src/tx-type-rereview.mjs';
+import { heldWorkerDir,auditWorkerHold } from '../src/worker-escalation.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root));
@@ -98,6 +99,7 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  '2026-12-23-worker-status-51379342081': ['README.md','events.jsonl','github-log-events.txt','source.json'],
   '2026-12-23-tx-type-rereview-51377125219': ['README.md','events.jsonl','github-log-events.txt','source.json'],
   '2026-12-23-tx-type-pr14-initial-quality': ['README.md','check.json','issues.json'],
   '2026-12-23-tx-type-repair-51375575204': ['README.md','events.jsonl','github-log-events.txt','source.json'],
@@ -143,6 +145,7 @@ const heldTxCandidate=recoverHeldCandidate(heldTxRows,txSource);
 const txRepairProof={initial:'HOLD',before:3,after:8,candidateHash:heldTxCandidate.hash,
   firstReview:[heldTxRows[3].candidate,heldTxRows[3].baseline],published:false,
   second:auditHeldReReview(readRows('runs/2026-12-23-tx-type-rereview-51377125219/events.jsonl'),heldTxRows,txSource)};
+const workerHeldProof=auditWorkerHold(readRows(heldWorkerDir+'/events.jsonl'),txSource);
 const postmergeFolder='runs/pr13-postmerge-2026-12-23/';
 const postmergeSha='98ba219b9d66ca34a98be7fc781ee696ccbca1d3';
 const postmergeMetadata=JSON.parse(read(postmergeFolder+'merge-and-checks.json'));
@@ -329,6 +332,7 @@ console.log(
       draftPublication,
       postmergeProof,
       txRepairProof,
+      workerHeldProof,
       contextPilot,
       contextPanel,
       baselineSmoke: {observations:baselineRows.length, decisions:baselineRows.map(row=>row.decision), sha:baselineSources.headSha},

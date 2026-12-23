@@ -59,7 +59,7 @@ export function workerReviewPrompt(line) {
   'Candidate: save each background PID, status=0; for pid in saved PIDs: '+line+'; done; exit "$status". '+
   'Original: launch workers, then bare wait with no argument. Bash wait PID returns that child status; wait without operands waits all and returns zero. '+
   'Shell OR runs its right side only when the left command fails. A: candidate workers exit 4, 0, 2. B: candidate workers exit 0, 0. C: original workers exit 4, 0, 2. '+
-  'Return exactly three digits separated by spaces in A B C order. Example format: 0 0 1.';
+  'Return exactly three digits (each 0 or 1), separated by spaces in A B C order. Calculate each outcome.';
 }
 export function auditWorkerReceipt(rows,source) {
   assert.deepEqual(rows.map(r=>r.stage),['before','writer','after','review','memory','decision']);

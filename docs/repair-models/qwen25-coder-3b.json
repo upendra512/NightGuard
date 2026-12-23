@@ -1,0 +1,17 @@
+{
+  "type": "file",
+  "oid": "e57e47b88790d69a15dfb25e1a7d0da0f604f5c4",
+  "size": 2104932800,
+  "lfs": {
+    "oid": "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7",
+    "size": 2104932800,
+    "pointerSize": 135
+  },
+  "xetHash": "9e90be2bcd16f4ac48605567bbbabe4c4c276a89cf9fe496da074a42c6a13a31",
+  "path": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+  "lastCommit": {
+    "id": "b052da96e84324589544585e439f410ccae19904",
+    "title": "Add files using upload-large-folder tool",
+    "date": "2024-11-10T04:15:02.000Z"
+  }
+}

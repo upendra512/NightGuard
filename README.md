@@ -214,3 +214,11 @@ all seven cases passing, an independent larger-model prediction on three
 held-out process outcomes, and durable Omega recall. A failed model
 prediction or any regression must hold publication. No prior review is
 reclassified by this separate experiment.
+
+The [first worker-status run](runs/2026-12-23-worker-status-51379342081/README.md)
+held, because the 1.5B writer selected a fail-fast wait and completed only
+one of three workers before the parent failed. The bounded escalation
+reuses that actual counterexample and an individually SHA-pinned 7B writer
+and distinct 3B reviewer. All original tests, review challenge and
+memory requirements remain unchanged. No candidate is published merely
+because an operator can reproduce a local passing alternative.

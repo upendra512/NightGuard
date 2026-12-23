@@ -29,8 +29,13 @@ echo '22a1619cc370d24c17693130c14bf692a53ee1a862beb4b0b7d73aa11a35b919  bin/tiri
 download 'https://github.com/ggml-org/llama.cpp/releases/download/b13432/llama-b13432-bin-ubuntu-x64.tar.gz' \
   llama.tar.gz ee23fa6e0a32f9f5f6ffe9d3f8fb7cf638d4ec9c5df76a4bdae9b61b1f31c37f
 tar -xzf llama.tar.gz
-download 'https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf' \
+if [[ "${1:-}" == worker-status-escalation ]]; then
+  download 'https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF/resolve/b052da96e84324589544585e439f410ccae19904/qwen2.5-coder-3b-instruct-q4_k_m.gguf' \
+    coder.gguf 724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7
+else
+  download 'https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf' \
   coder.gguf cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046
+fi
 cat > "$TIRION_HOME/config/user-settings.toml" <<'SETTINGS'
 [provider_profiles.llamacpp]
 base_url = "http://127.0.0.1:9931/v1"
@@ -50,7 +55,9 @@ export TIRION_OFFLINE=1
 export NO_PROXY=localhost,127.0.0.1
 export no_proxy="$NO_PROXY"
 primary_grammar='root ::= "KEEP" | "UPGRADE" | "REVIEW"'
-if [[ "${1:-}" == worker-status-repair ]]; then
+if [[ "${1:-}" == worker-status-escalation ]]; then
+  primary_grammar=$(cd "$repo" && node scripts/worker-status-repair.mjs --reviewer-grammar)
+elif [[ "${1:-}" == worker-status-repair ]]; then
   primary_grammar=$(cd "$repo" && node scripts/worker-status-repair.mjs --writer-grammar)
 elif [[ "${1:-}" == tx-type-repair || "${1:-}" == tx-type-rereview ]]; then
   primary_grammar='root ::= "0" | "1" | "2" | "3"'
@@ -102,7 +109,7 @@ GRAMMAR
     servers+=("$!")
     ;;
 esac
-if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair || "${1:-}" == repair-arena || "${1:-}" == sonar-context || "${1:-}" == sonar-context-panel || "${1:-}" == draft-publication || "${1:-}" == tx-type-repair || "${1:-}" == worker-status-repair ]]; then
+if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair || "${1:-}" == repair-arena || "${1:-}" == sonar-context || "${1:-}" == sonar-context-panel || "${1:-}" == draft-publication || "${1:-}" == tx-type-repair || "${1:-}" == worker-status-repair || "${1:-}" == worker-status-escalation ]]; then
   # Separate larger, Apache-2.0 coding model: no shared reviewer weights or endpoint.
   download 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/f0d2d3bb1a8cbc83ff1f890f98ac35ac5f219b2c/qwen2.5-coder-7b-instruct-q4_k_m-00001-of-00002.gguf' \
     reviewer-00001-of-00002.gguf 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be
@@ -112,7 +119,9 @@ if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair || "${1:-}
   mkdir -p "$NIGHTGUARD_REVIEWER_HOME/config"
   sed -e 's/:9931/:9935/' -e 's/qwen2.5-coder/qwen2.5-coder-reviewer/' "$TIRION_HOME/config/user-settings.toml" >"$NIGHTGUARD_REVIEWER_HOME/config/user-settings.toml"
   review_grammar='root ::= "KEEP" | "REVIEW"'
-  if [[ "${1:-}" == worker-status-repair ]]; then
+  if [[ "${1:-}" == worker-status-escalation ]]; then
+    review_grammar=$(cd "$repo" && node scripts/worker-status-repair.mjs --writer-grammar)
+  elif [[ "${1:-}" == worker-status-repair ]]; then
     review_grammar=$(cd "$repo" && node scripts/worker-status-repair.mjs --reviewer-grammar)
   elif [[ "${1:-}" == tx-type-repair ]]; then
     review_grammar=$(cd "$repo" && node scripts/tx-type-repair.mjs --grammar)
@@ -125,11 +134,11 @@ if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair || "${1:-}
 fi
 for i in {1..90}; do
   kill -0 "${servers[@]}"
-  if [[ "${1:-}" != tx-type-repair && "${1:-}" != worker-status-repair ]] && (( ${#servers[@]} > 1 )) && ! curl -fsS --max-time 2 http://127.0.0.1:9933/health >/dev/null 2>&1; then
+  if [[ "${1:-}" != tx-type-repair && "${1:-}" != worker-status-repair && "${1:-}" != worker-status-escalation ]] && (( ${#servers[@]} > 1 )) && ! curl -fsS --max-time 2 http://127.0.0.1:9933/health >/dev/null 2>&1; then
     sleep 1
     continue
   fi
-  if { (( ${#servers[@]} > 2 )) || [[ "${1:-}" == tx-type-repair || "${1:-}" == worker-status-repair ]]; } && ! curl -fsS --max-time 2 http://127.0.0.1:9935/health >/dev/null 2>&1; then
+  if { (( ${#servers[@]} > 2 )) || [[ "${1:-}" == tx-type-repair || "${1:-}" == worker-status-repair || "${1:-}" == worker-status-escalation ]]; } && ! curl -fsS --max-time 2 http://127.0.0.1:9935/health >/dev/null 2>&1; then
     sleep 1
     continue
   fi
@@ -147,6 +156,7 @@ for i in {1..90}; do
       tx-type-repair) node scripts/tx-type-repair.mjs ;;
       tx-type-rereview) node scripts/tx-type-rereview.mjs ;;
       worker-status-repair) node scripts/worker-status-repair.mjs ;;
+      worker-status-escalation) node scripts/worker-status-escalation.mjs ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
       incident) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/incident.mjs --pilot ;;
       qualify) shift; NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/qualify.mjs --agent "$@" ;;
