@@ -239,3 +239,23 @@ test('CI triage dashboard shows both real false-clear labels, holds them and lin
   }
   assert.match(view.textContent,/not current release approval/);
 });
+
+
+test('release proof dashboard links exact successful jobs and preserves wrong-SHA HOLD', t=>{
+  const {$}=dashboard(t);
+  $('releaseproof').click();
+  const view=$('releaseview');
+  assert.equal(view.hidden,false);
+  assert.match(view.textContent,/READY · two matching source snapshots/);
+  assert.match(view.textContent,/Wrong-SHA negative control · HOLD/);
+  assert.match(view.textContent,/not current release approval/);
+  assert.match(view.textContent,/Omega memory recalled: true/);
+  const archive=JSON.parse(read('runs/release-proof-2026-12-23/receipts.json'));
+  const host=archive.positive.receipt;
+  assert.deepEqual(JSON.parse(view.querySelector('pre').textContent),archive);
+  const links=[...view.querySelectorAll('a')].map(a=>a.href);
+  for(const j of host.first.jobs)assert.equal(links.filter(h=>h.endsWith('/job/'+j.id)).length,2);
+  assert.equal(links.filter(h=>h.endsWith('/runs/'+host.first.check.id)).length,2);
+  assert.match(view.textContent,new RegExp(host.first.analysis.id));
+  $('compare').click();assert.equal(view.hidden,true);
+});

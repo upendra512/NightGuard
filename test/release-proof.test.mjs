@@ -42,7 +42,7 @@ function mock(mutate=()=>{},calls=[]) {
     }else{
       assert.equal(url.hostname,'sonarcloud.io');assert.equal(options.headers,undefined);
       if(url.pathname.endsWith('/project_analyses/search')){key='analysis';data={analyses:[{revision:sha,key:'analysis-1'}]};assert.equal(url.searchParams.get('project'),releaseProject);}
-      else{key='quality';data={projectStatus:{status:'OK'}};assert.equal(url.searchParams.get('analysisId'),'analysis-1');}
+      else{key='quality';data={projectStatus:{status:'OK'}};assert.ok(['analysis-1','analysis-2'].includes(url.searchParams.get('analysisId')));}
     }
     counts[key]=(counts[key]||0)+1; calls.push(key);
     const copy=structuredClone(data);mutate(key,copy,counts[key]);
@@ -134,6 +134,7 @@ test('changed head, rerun, app or analysis between snapshots cannot clear',async
     ['head',(data,n)=>{if(n===4)data.sha=other;}],
     ['official',(data,n)=>{if(n===2)data.check_runs[0].id=301;}],
     ['jobs',(data,n)=>{if(n===2)data.jobs[0].id=203;}],
+    ['analysis',(data,n)=>{if(n===2)data.analyses[0].key='analysis-2';}],
     ['attempt',(data,n)=>{if(n===2)data.updated_at='2026-12-23T13:01:00Z';}],
   ]){
     const r=await inspect({get:mock((key,data,n)=>{if(key===stage)change(data,n);})});

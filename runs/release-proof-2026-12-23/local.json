@@ -1,0 +1,198 @@
+{
+  "positive": {
+    "receipt": {
+      "schema": "nightguard-release-v1",
+      "repo": "upendra512/NightGuard",
+      "project": "upendra512_NightGuard",
+      "expected": "faadff04fe7475a5ecc38798cdae46bb02bc7883",
+      "startedAt": "2026-12-23T13:16:20.528Z",
+      "finishedAt": "2026-12-23T13:17:00.183Z",
+      "first": {
+        "status": "PROVEN",
+        "sha": "faadff04fe7475a5ecc38798cdae46bb02bc7883",
+        "run": {
+          "id": 51337856824,
+          "attempt": 1,
+          "updatedAt": "2026-12-23T13:00:56Z",
+          "workflowId": 458338465
+        },
+        "jobs": [
+          {
+            "name": "verify (22.18.0)",
+            "id": 158601289163,
+            "completedAt": "2026-12-23T12:59:07Z",
+            "steps": [
+              {
+                "name": "Verify repository runtime pin against its engine requirement",
+                "number": 5
+              },
+              {
+                "name": "Compatibility tests (Node 22)",
+                "number": 6
+              },
+              {
+                "name": "Verify the original evidence and continuous shift duration",
+                "number": 9
+              }
+            ]
+          },
+          {
+            "name": "verify (24.x)",
+            "id": 158601288583,
+            "completedAt": "2026-12-23T12:59:31Z",
+            "steps": [
+              {
+                "name": "Verify repository runtime pin against its engine requirement",
+                "number": 5
+              },
+              {
+                "name": "Compatibility tests and native LCOV (Node 24)",
+                "number": 7
+              },
+              {
+                "name": "Publish coverage",
+                "number": 8
+              },
+              {
+                "name": "Verify the original evidence and continuous shift duration",
+                "number": 9
+              }
+            ]
+          },
+          {
+            "name": "sonarqube",
+            "id": 158602458430,
+            "completedAt": "2026-12-23T13:00:55Z",
+            "steps": [
+              {
+                "name": "Require LCOV report",
+                "number": 4
+              },
+              {
+                "name": "Analyze and enforce quality gate",
+                "number": 6
+              }
+            ]
+          }
+        ],
+        "analysis": {
+          "id": "1da4f0b8-44da-42b5-bd2f-136693351c07"
+        },
+        "check": {
+          "id": 158603331958,
+          "completedAt": "2026-12-23T13:00:49Z",
+          "appId": 12526
+        }
+      },
+      "second": {
+        "status": "PROVEN",
+        "sha": "faadff04fe7475a5ecc38798cdae46bb02bc7883",
+        "run": {
+          "id": 51337856824,
+          "attempt": 1,
+          "updatedAt": "2026-12-23T13:00:56Z",
+          "workflowId": 458338465
+        },
+        "jobs": [
+          {
+            "name": "verify (22.18.0)",
+            "id": 158601289163,
+            "completedAt": "2026-12-23T12:59:07Z",
+            "steps": [
+              {
+                "name": "Verify repository runtime pin against its engine requirement",
+                "number": 5
+              },
+              {
+                "name": "Compatibility tests (Node 22)",
+                "number": 6
+              },
+              {
+                "name": "Verify the original evidence and continuous shift duration",
+                "number": 9
+              }
+            ]
+          },
+          {
+            "name": "verify (24.x)",
+            "id": 158601288583,
+            "completedAt": "2026-12-23T12:59:31Z",
+            "steps": [
+              {
+                "name": "Verify repository runtime pin against its engine requirement",
+                "number": 5
+              },
+              {
+                "name": "Compatibility tests and native LCOV (Node 24)",
+                "number": 7
+              },
+              {
+                "name": "Publish coverage",
+                "number": 8
+              },
+              {
+                "name": "Verify the original evidence and continuous shift duration",
+                "number": 9
+              }
+            ]
+          },
+          {
+            "name": "sonarqube",
+            "id": 158602458430,
+            "completedAt": "2026-12-23T13:00:55Z",
+            "steps": [
+              {
+                "name": "Require LCOV report",
+                "number": 4
+              },
+              {
+                "name": "Analyze and enforce quality gate",
+                "number": 6
+              }
+            ]
+          }
+        ],
+        "analysis": {
+          "id": "1da4f0b8-44da-42b5-bd2f-136693351c07"
+        },
+        "check": {
+          "id": 158603331958,
+          "completedAt": "2026-12-23T13:00:49Z",
+          "appId": 12526
+        }
+      },
+      "firstHash": "444df2811abe5e152b884196b30d09955a5cf9ccec36cd98cc036c0400acfb6c",
+      "secondHash": "444df2811abe5e152b884196b30d09955a5cf9ccec36cd98cc036c0400acfb6c",
+      "advice": "NOT_REQUESTED",
+      "stable": true,
+      "decision": "READY"
+    },
+    "recalled": null
+  },
+  "negative": {
+    "receipt": {
+      "schema": "nightguard-release-v1",
+      "repo": "upendra512/NightGuard",
+      "project": "upendra512_NightGuard",
+      "expected": "d1f82e0ba85f923689589c2a23c252073e2272e6",
+      "startedAt": "2026-12-23T13:16:48.788Z",
+      "finishedAt": "2026-12-23T13:16:54.245Z",
+      "first": {
+        "status": "HOLD",
+        "sha": "faadff04fe7475a5ecc38798cdae46bb02bc7883",
+        "blocker": "EXPECTED_SHA"
+      },
+      "second": {
+        "status": "HOLD",
+        "sha": "faadff04fe7475a5ecc38798cdae46bb02bc7883",
+        "blocker": "EXPECTED_SHA"
+      },
+      "firstHash": "d79b2c63e3adbd011ff3ae36e0ab8d6d715ca7fece7150e5237d2c3be6a19a27",
+      "secondHash": "d79b2c63e3adbd011ff3ae36e0ab8d6d715ca7fece7150e5237d2c3be6a19a27",
+      "advice": "NOT_REQUESTED",
+      "stable": false,
+      "decision": "HOLD"
+    },
+    "recalled": null
+  }
+}

@@ -38,3 +38,7 @@ prior main is not evidence that a later revision is qualified.
 The separate hosted branch pilot uses the previously qualified exact main,
 not a new overnight shift. It also requests an older main SHA as a negative
 control so a correct current workflow cannot qualify the wrong revision.
+
+## Verified short pilot
+
+[Archived receipts, provenance and hashes](../runs/release-proof-2026-12-23/README.md) show the hosted and independent local results on the previously qualified main `faadff0`: READY for exact main and HOLD for wrong expected SHA, with identical positive source snapshots. Real Tirion via Omega returned REVIEW; fresh Omega memory recalled the receipt. The dashboard's Release proof tab exposes the exact run, jobs, steps, analysis and official check.

@@ -7,6 +7,7 @@ import { auditPilot, verifyManifest } from '../src/receipt-audit.mjs';
 import { auditArenaReceipt } from '../src/arena-receipt.mjs';
 import { auditIncidentJournal } from '../src/incident.mjs';
 import { pilotTargets } from './incident.mjs';
+import { auditReleaseProof } from '../src/release-proof.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root));
@@ -93,6 +94,7 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  'release-proof-2026-12-23': ['README.md','receipts.json','local.json','sources.json'],
   'incident-triage-2026-12-23': ['README.md','events.jsonl','sources.json','quality-failure.json'],
   'final-main-smoke-2026-12-23': ['README.md','events.jsonl','sources.json'],
   'receipt-integrity-2026-12-23': ['README.md','probe.json','targeted-tests.txt'],
@@ -119,6 +121,23 @@ const additionalArchives = {
 };
 const archiveFilesVerified = Object.entries(additionalArchives).reduce((count,[dir,files]) =>
   count + verifyManifest(read,'runs/'+dir,files),0);
+const releaseFolder='runs/release-proof-2026-12-23/';
+const hostedRelease=JSON.parse(read(releaseFolder+'receipts.json'));
+const localRelease=JSON.parse(read(releaseFolder+'local.json'));
+const releaseSources=JSON.parse(read(releaseFolder+'sources.json'));
+assert.equal(hostedRelease.run,releaseSources.run);
+assert.ok(Number.isSafeInteger(hostedRelease.run)&&hostedRelease.run>0);
+for (const archive of [hostedRelease,localRelease]) {
+  assert.deepEqual(auditReleaseProof(archive.positive.receipt),{ready:true,sha:releaseSources.observedSha});
+  assert.deepEqual(auditReleaseProof(archive.negative.receipt),{ready:false,sha:null});
+  assert.equal(archive.negative.receipt.first.blocker,'EXPECTED_SHA');
+  assert.equal(archive.negative.receipt.second.blocker,'EXPECTED_SHA');
+  assert.equal(archive.negative.receipt.first.sha,releaseSources.observedSha);
+}
+assert.deepEqual(hostedRelease.positive.receipt.first,localRelease.positive.receipt.first);
+assert.equal(hostedRelease.positive.recalled,true);
+const releaseProof={ready:true,wrongSha:'HOLD',advice:hostedRelease.positive.receipt.advice,recalled:hostedRelease.positive.recalled,
+  sha:releaseSources.observedSha,independentlyMatched:true};
 const incidentFolder = 'runs/incident-triage-2026-12-23/';
 const incidentRows = read(incidentFolder+'events.jsonl').toString().trim().split('\n').map(JSON.parse);
 const incidentSources = JSON.parse(read(incidentFolder+'sources.json'));
@@ -171,6 +190,7 @@ console.log(
       hardenedRecovery,
       liveArena,
       incidentTriage,
+      releaseProof,
       competitivePilots: attempts,
     },
     null,

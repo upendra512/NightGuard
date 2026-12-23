@@ -9,7 +9,7 @@ function element(parent, tag, content, cls) {
 const names = { ci: 'Builds', packages: 'Releases', full: 'Combined' };
 const time = (row) => new Date(row.time).toISOString().slice(11, 19);
 const shifts = data.shifts;
-const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation', repairqueue:'repairreview', repairarena:'arenaview', citriage:'triageview' };
+const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation', repairqueue:'repairreview', repairarena:'arenaview', citriage:'triageview', releaseproof:'releaseview' };
 function show(page) {
   for (const [button, target] of Object.entries(sectionMap)) {
     $(button).classList.toggle('active', page === button);
@@ -546,3 +546,47 @@ function showTriage(parent, triage) {
   element(parent,'p','Offline structural and hash audit runs at build time. The archive documents independent source corroboration; the dashboard does not query GitHub.');
 }
 showTriage($('triageview'),data.triage);
+
+
+// Only archived, build-audited receipts are embedded. This view has no network
+// permission and does not make a current release decision.
+function proofLink(parent,label,url) {
+  const a=element(parent,'a',label); a.href=url; a.target='_blank'; a.rel='noreferrer'; return a;
+}
+function showReleaseProof(parent, archive) {
+  const {positive,negative,run}=archive;
+  const proof=positive.receipt;
+  element(parent,'h2','Exact release qualification');
+  element(parent,'p','Historical archived proof, not current release approval. Re-run npm run qualify to verify today’s main.');
+  const summary=element(parent,'article');
+  element(summary,'h3',proof.decision+' · '+(proof.stable?'two matching source snapshots':'evidence incomplete or divergent'),proof.decision==='READY'?'teal':'amber');
+  element(summary,'p','Observed exact revision: '+proof.expected,'small');
+  element(summary,'p','Tirion advice: '+proof.advice+' · Omega memory recalled: '+positive.recalled);
+  element(summary,'p','Evidence checked UTC: '+proof.startedAt+' – '+proof.finishedAt);
+  proofLink(summary,'Original hosted pilot','https://github.com/upendra512/NightGuard/actions/runs/'+run);
+  for(const [title,snapshot] of [['First snapshot',proof.first],['Independent recheck',proof.second]]) {
+    const card=element(parent,'article');
+    element(card,'h3',title+' · '+snapshot.status);
+    if(snapshot.status==='PROVEN'){
+      const base='https://github.com/upendra512/NightGuard/actions/runs/'+snapshot.run.id;
+      proofLink(card,'Exact workflow attempt '+snapshot.run.id+'/'+snapshot.run.attempt,base+'/attempts/'+snapshot.run.attempt);
+      for(const job of snapshot.jobs){
+        const p=element(card,'p');
+        proofLink(p,job.name+' · '+job.id,base+'/job/'+job.id);
+        element(p,'span',' · '+job.steps.length+' required steps succeeded');
+        const steps=element(card,'ul');
+        for(const step of job.steps) element(steps,'li','#'+step.number+' '+step.name);
+      }
+      element(card,'p','Sonar analysis '+snapshot.analysis.id);
+      proofLink(card,'Official Sonar app check '+snapshot.check.id,'https://github.com/upendra512/NightGuard/runs/'+snapshot.check.id);
+    }else element(card,'p','Blocked at '+snapshot.blocker);
+  }
+  const control=element(parent,'article');
+  element(control,'h3','Wrong-SHA negative control · '+negative.receipt.decision,'amber');
+  element(control,'p','Requested '+negative.receipt.expected+'; observed '+(negative.receipt.first.sha??'unknown')+'. Blocker: '+negative.receipt.first.blocker+'.');
+  element(control,'p','The previously qualified commit must not be mistaken for the current main.');
+  const raw=element(parent,'details');
+  element(raw,'summary','Inspect both exact receipts and SHA-256 integrity hashes');
+  element(raw,'pre',JSON.stringify(archive,null,2));
+}
+showReleaseProof($('releaseview'),data.releaseProof);
