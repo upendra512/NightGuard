@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {buildCheckpointCandidate,options,normalizeCheckpoint,isCheckpointProbe,BASELINE_HASH} from '../src/checkpoint-repair.mjs';
 import {checkpointRepair} from '../scripts/checkpoint-repair.mjs';
 import {digest} from '../src/repair.mjs';
@@ -40,4 +42,11 @@ test('authorizes only real resume proof and a separate approving reviewer',async
     [options[3],'REVIEW',bytes=>bytes===source?bad:good,'REVIEW_NOT_APPROVED'],
   ])assert.deepEqual(await checkpointRepair({source,writer:model(writer),reviewer:model(reviewer),probe}),{draft:false,reason});
   await assert.rejects(checkpointRepair({source:source+' ',writer:model(options[3]),reviewer:model('KEEP'),probe:()=>bad}));
+});
+
+test('real SIGKILL resume performs no additional completed test stages', {skip:process.platform==='win32'},()=>{
+  const p=spawnSync(process.execPath,[fileURLToPath(new URL('./fixtures/checkpoint-probe.mjs',import.meta.url))],{encoding:'utf8',timeout:90000});
+  assert.equal(p.status,0,p.stderr);
+  assert.equal(isCheckpointProbe(JSON.parse(p.stdout.trim()),2),true);
+  assert.equal(digest(liveSource),digest(buildCheckpointCandidate(source,options[3])));
 });

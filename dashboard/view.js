@@ -363,6 +363,11 @@ show('compare');
 const repairQueue=$('repairreview');
 element(repairQueue,'h2','Source repair decision center');
 element(repairQueue,'p','Authorized public fork · four failing regression checks and four valid output controls.');
+const heldCount=data.realRepairs.filter(attempt=>{
+  const decision=attempt.raw.trim().split('\n').map(JSON.parse).find(row=>row.stage==='decision');
+  return attempt.format==='full'?decision.result.verdict!=='DRAFT':decision.draft!==true;
+}).length;
+element(repairQueue,'p',heldCount+' held public-fork attempts: keep the target branch unchanged. Tests alone do not authorize publication.','small');
 for(const attempt of data.realRepairs) {
   const rows=attempt.raw.trim().split('\n').map(line=>JSON.parse(line));
   const before=rows.find(row=>row.stage==='before');
@@ -385,3 +390,33 @@ for(const attempt of data.realRepairs) {
   element(details,'summary','Inspect raw stage evidence');
   element(details,'pre',attempt.raw);
 }
+
+
+// Separate self-repair from the public-fork attempts. A controlled child probe
+// records actual process death and count of checks; the writer is real Tirion.
+element(repairQueue,'h2','Checkpoint integrity · NightGuard itself');
+element(repairQueue,'p','Live bounded repair pilot with an independent hard-kill test. No added overnight time.');
+for (const attempt of data.checkpointRepairs) {
+  const rows=attempt.raw.trim().split('\n').map(JSON.parse);
+  const before=rows.find(row=>row.stage==='before');
+  const after=rows.find(row=>row.stage==='after');
+  const review=rows.find(row=>row.stage==='review');
+  const decision=rows.find(row=>row.stage==='decision');
+  const card=element(repairQueue,'article');
+  element(card,'h3',attempt.title+' · '+(decision.draft?'DRAFT':'HOLD'));
+  element(card,'p','Completed checks before/after repair: '+before.checks+' → '+(after?.checks??'not run')+' (expected 2)');
+  element(card,'p','Process SIGKILL: '+(before.killed?'observed':'not observed')+' · independent reviewer: '+(review?(['KEEP','REVIEW','INVALID','UNAVAILABLE','UPGRADE'][review.code]??'invalid'):'not called'));
+  element(card,'b',decision.draft?'Candidate approved for draft only; require same-commit CI and Sonar.':'Held: '+decision.reason);
+  const link=element(card,'a','Original Actions run');
+  link.href='https://github.com/upendra512/NightGuard/actions/runs/'+attempt.run;
+  link.target='_blank';link.rel='noreferrer';
+  const detail=element(card,'details');
+  element(detail,'summary','Inspect raw stage evidence');
+  element(detail,'pre',attempt.raw);
+}
+
+const proof=element(repairQueue,'article');
+element(proof,'h3','Operator correction · hard-kill proof');
+element(proof,'p','Total test-stage executions: '+data.checkpointProof.totalChecks+' (required 2) · controlled model calls: '+data.checkpointProof.modelCalls);
+element(proof,'b','Operator-authored change, not an independently approved autonomous PR.');
+element(proof,'p','The same process probe passed after SIGKILL, and Omega memory was recalled. See the final judge map and candidate CI.');

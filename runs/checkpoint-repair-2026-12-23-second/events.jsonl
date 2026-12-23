@@ -1,0 +1,4 @@
+{"time":"2026-12-23T06:38:59.7104844Z","stage":"before","checks":4,"first":2,"modelCalls":3,"killed":true}
+{"time":"2026-12-23T06:40:07.8399005Z","stage":"writer","variant":1}
+{"time":"2026-12-23T06:40:11.7681327Z","stage":"after","checks":3,"first":2,"modelCalls":3,"killed":true,"memory":true}
+{"time":"2026-12-23T06:40:11.7686551Z","stage":"decision","draft":false,"reason":"RECOVERY_PROBE_FAILED"}

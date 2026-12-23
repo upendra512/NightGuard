@@ -1,8 +1,6 @@
 name: NightGuard self-repair checkpoint pilot
 on:
-  push:
-    branches: [nightguard-repair/real-repository]
-    paths: [scripts/checkpoint-repair.mjs, src/checkpoint-repair.mjs, .github/workflows/checkpoint-pilot.yml]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

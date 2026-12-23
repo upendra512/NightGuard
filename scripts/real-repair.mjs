@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { repairReal, guardPattern, guardOptions, TARGET } from '../src/real-repair.mjs';
 import { guardProvider, reviewerProvider } from '../src/provider.mjs';
@@ -26,6 +26,19 @@ export function publicEvent(row) {
     default: throw Error('Unexpected repair stage');
   }
 }
+// A resumed process sees the completed stages again. The durable journal must
+// contain each distinct receipt exactly once; conflicting replay is a HOLD.
+export function appendStageOnce(journal,row,append) {
+  const previous=journal.find(r=>r.stage===row.stage&&r.attempt===row.attempt);
+  if(previous){
+    if(JSON.stringify(previous)!==JSON.stringify(row))throw Error('Conflicting replay receipt');
+    return false;
+  }
+  append(row);
+  journal.push(row);
+  return true;
+}
+
 if (import.meta.main) {
   // This is a fixed checkout-owned destination, never taken from CLI/model input.
   const dir=fileURLToPath(new URL('../.nightguard/real-repair/',import.meta.url));
@@ -40,9 +53,10 @@ if (import.meta.main) {
   };
   const reviewer=process.env.NIGHTGUARD_REVIEWER_HOME
     ? reviewerProvider({profileHome:process.env.NIGHTGUARD_REVIEWER_HOME,onFailure}) : model;
+  const journal=existsSync(events)?readFileSync(events,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse):[];
   const publish=row=>{
-    appendFileSync(events,JSON.stringify(row)+'\n',{mode:0o600,flush:true});
-    console.log(JSON.stringify(publicEvent(row)));
+    if(appendStageOnce(journal,row,item=>appendFileSync(events,JSON.stringify(item)+'\n',{mode:0o600,flush:true})))
+      console.log(JSON.stringify(publicEvent(row)));
   };
   const result = await liveRepair({dir,model,reviewer,emit:publish});
   publish({stage:'decision',result});

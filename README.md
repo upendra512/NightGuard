@@ -10,7 +10,7 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 **[The second shift](runs/2026-12-19-50315216246/README.md) covered 6 h 22 min without gaps.** All 52 observations finished as KEEP. The journal retains 45 initial build warnings, each reconciled against CI and Sonar evidence for the same commit. All 41 package scans returned KEEP directly. [Read the report](runs/2026-12-19-50315216246/morning.md) or [compare the two shifts](runs/2026-12-19-50315216246/README.md#what-changed-between-shifts).
 
-[Judge quickstart and evidence map](docs/judge-quickstart.md) · [Controlled fault benchmark](runs/benchmark-2026-12-21/README.md) · [Live isolated repair evidence](runs/repair-2026-12-21/README.md)
+[Final judge evidence map](docs/final-judge-map.md) · [Judge quickstart](docs/judge-quickstart.md) · [Controlled fault benchmark](runs/benchmark-2026-12-21/README.md) · [Live isolated repair evidence](runs/repair-2026-12-21/README.md)
 
 ## Explore the verified repair workflow
 
@@ -127,3 +127,14 @@ new public-fork fail-before/pass-after pilot, constrained local Tirion writer,
 independent Omega reviewer, durable stage receipts and Omega memory recall.
 A draft is never a merge approval. The live pilot result is reported separately
 from deterministic tests.
+
+### Final-day recovery proof
+
+The real Python fork repair remained HOLD in all five live attempts. Separately,
+the crew reproduced its own duplicate-completed-test defect by physically killing
+a child process and resuming it. The two live writers proposed a no-op and a partial
+repair (4 and 3 test-stage executions, required 2). Both were rejected.
+The [operator correction and actual SIGKILL proof](runs/checkpoint-repair-2026-12-23-operator/README.md)
+reduce executions to 2 while retaining the actual historic failures. The committed
+test verifies this on every Linux CI run; its model replies are controlled.
+No external repair PR, auto-merge, or additional overnight run is claimed.

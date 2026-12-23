@@ -40,3 +40,20 @@ and coverage findings in NightGuard itself were fixed without removing rules;
 [the first repair pilot's failure](../runs/real-repair-2026-12-22/sonar-first.json)
 is retained with the raw history. Other development tooling is disclosed in
 the README; do not claim every product edit was authored by Tirion.
+
+## Final-day recovery improvement (separate from overnight shifts)
+
+A real bug in the source-repair workflow re-executed both completed test stages
+on resume. The actual child process was killed with SIGKILL after both receipts
+were written. The [first live writer](../runs/checkpoint-repair-2026-12-23-first/README.md)
+did not modify the source (4 total check stages); the
+[second](../runs/checkpoint-repair-2026-12-23-second/README.md) fixed one stage (3).
+Both held before reviewer invocation. No ranking of attempts as autonomous success.
+
+The [operator correction](../runs/checkpoint-repair-2026-12-23-operator/README.md)
+produces 2 total check stages with memory recall and three controlled model calls
+(triage, writer, review). The new end-to-end process test runs during
+`npm run judge`. The journal writer also rejects differing replay records
+and preserves a single copy of a completed stage. Historical records are intact.
+The [final-day main gate check](../runs/final-day-2026-12-23/README.md) is separate
+and recorded the stable, already-qualified main revision.

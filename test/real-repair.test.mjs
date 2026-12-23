@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { repairReal, applyGuard, exercise, TARGET } from '../src/real-repair.mjs';
-import { liveRepair } from '../scripts/real-repair.mjs';
+import { liveRepair, appendStageOnce } from '../scripts/real-repair.mjs';
 import { digest } from '../src/repair.mjs';
 const source=readFileSync(new URL('../examples/real-repair/moving-average.py',import.meta.url),'utf8');
 const correct='if WINDOW <= 0 or FIELD < 0: sys.exit("window and field must be positive integers")';
@@ -94,4 +94,17 @@ test('separate reviewer provider handles only the review stage and dissent still
   assert.equal(prompts.length,2);
   assert.equal(reviewPrompts.length,1);
   assert.ok(reviewPrompts[0].includes(correct));
+});
+
+test('journal replay retains distinct writer attempts but rejects conflicting duplicates',()=>{
+  const rows=[],appends=[];
+  const append=row=>appends.push(row);
+  const first={stage:'writer',attempt:1,guard:'bad'};
+  const second={stage:'writer',attempt:2,guard:'good'};
+  assert.equal(appendStageOnce(rows,first,append),true);
+  assert.equal(appendStageOnce(rows,structuredClone(first),append),false);
+  assert.equal(appendStageOnce(rows,second,append),true);
+  assert.throws(()=>appendStageOnce(rows,{...first,guard:'tampered'},append),/Conflicting replay receipt/);
+  assert.deepEqual(appends,[first,second]);
+  assert.deepEqual(rows,appends);
 });

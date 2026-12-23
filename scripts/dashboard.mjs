@@ -40,6 +40,11 @@ const data = {
   blocked: events('docs/studio/blocked.jsonl'),
   drill: events('docs/studio/writer.jsonl'),
   repeat: events('docs/studio/repeat.jsonl'),
+  checkpointRepairs:[
+    {title:'First checkpoint repair',run:51267067581,raw:read('runs/checkpoint-repair-2026-12-23-first/events.jsonl')},
+    {title:'Second checkpoint repair',run:51267710895,raw:read('runs/checkpoint-repair-2026-12-23-second/events.jsonl')},
+  ],
+  checkpointProof:JSON.parse(read('runs/checkpoint-repair-2026-12-23-operator/probe.json')),
   realRepairs: [{
     title:'First live source repair',
     run:51114295403,

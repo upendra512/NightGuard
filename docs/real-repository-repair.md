@@ -70,3 +70,12 @@ change the approval condition. The stronger pilot uses the official
 Apache-2.0 model, separate Tirion configuration and loopback server, pinned
 model-part hashes. Triage/writing still use the original 1.5B model. No paid
 API or credentials are used. [Third HOLD and passing quality gate](../runs/real-repair-2026-12-22-third/README.md).
+
+## Recovery reliability follow-up (December 23)
+
+The five external-fork holds remain unchanged. A separate real bug in NightGuard's
+own workflow caused repeated completed test checks on restart. Two bounded live
+Tirion writers failed the actual SIGKILL probe; an operator applied the
+independently tested correction. [Recovery proof and provenance](../runs/checkpoint-repair-2026-12-23-operator/README.md).
+The original pilot is now manual only on the pinned baseline; the repaired
+product has a reproducible regression test, not a claim of successful live autonomous publication.
