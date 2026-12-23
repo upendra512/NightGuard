@@ -16,6 +16,7 @@ test('judge proof replays protected archives, actual process termination and cur
   assert.match(report,/wrong SHA: HOLD/);
   assert.match(report,/22 → 0/);
   assert.match(report,/offline mechanics only/);
+  assert.match(report,/Latest live context pilot: HOLD; advisory panel HOLD/);
   assert.match(report,/Result: PASS/);
   assert.match(renderProof({...p,passed:false}),/Result: HOLD/);
 });

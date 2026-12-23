@@ -1,0 +1,24 @@
+{
+  "run": 51355957906,
+  "job": 158663430554,
+  "headSha": "29b035fcb572181c91ff33c7401ba4d0d881f6ab",
+  "attempt": 1,
+  "conclusion": "failure",
+  "exitCode": 2,
+  "artifact": {
+    "id": 17672768758,
+    "name": "sonar-context-panel",
+    "size": 2772,
+    "digest": "sha256:77197e934ee3f33a58ce27f8e7233f9fbf46753670e6ecb99829b72a75d2323a",
+    "expired": false
+  },
+  "source": "Timestamped JSON events reconstructed from completed job log. GitHub artifact metadata inspected; ZIP contents not downloaded.",
+  "modelChecks": [
+    "2026-12-23T14:27:29.8918536Z tirion.tar.gz: OK",
+    "2026-12-23T14:27:34.1544002Z bin/tirion: OK",
+    "2026-12-23T14:27:34.4860328Z llama.tar.gz: OK",
+    "2026-12-23T14:27:41.4623621Z coder.gguf: OK",
+    "2026-12-23T14:28:08.6802813Z reviewer-00001-of-00002.gguf: OK",
+    "2026-12-23T14:28:13.7037774Z reviewer-00002-of-00002.gguf: OK"
+  ]
+}

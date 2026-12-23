@@ -1,9 +1,8 @@
-import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { runAgent } from '@future-agi/omega-sdk';
-import { FileMemoryStore, createMemoryRecord } from '@future-agi/omega-memory';
+import { contextAdvice,rememberContext,contextExperiment,requireContextProfiles } from './sonar-context-common.mjs';
 import { digest } from '../src/repair.mjs';
 import { contextWriterProvider, reviewerProvider, tirionProvider } from '../src/provider.mjs';
 
@@ -75,13 +74,6 @@ export async function auditContext() {
   return {baselineHash,before,variants};
 }
 
-async function ask(model,name,prompt,allowed) {
-  try {
-    const {content}=await runAgent({name,instructions:'Return only the requested format. No tools.',
-      model:model.id,tools:[]},prompt,{providers:[model]});
-    return allowed.includes(content)?content:'INVALID';
-  } catch {return 'UNAVAILABLE';}
-}
 const choices=['KEEP','REVIEW','UPGRADE'];
 export async function pilot({triage,writer,reviewer,dir,emit=()=>{}}) {
   if(new Set([triage.id,writer.id,reviewer.id]).size!==3)throw Error('Require distinct providers');
@@ -91,14 +83,14 @@ export async function pilot({triage,writer,reviewer,dir,emit=()=>{}}) {
   emit({stage:'variants',variants});
   if(before.falseClears===0 || variants.filter(v=>v.passed===v.total).length!==1)
     return {verdict:'HOLD',reason:'ORACLE_DISAGREEMENT'};
-  const diagnosis=await ask(triage,'Sonar context defect triage',
+  const diagnosis=await contextAdvice(triage,'Sonar context defect triage',
     'A production corroborator uses URLSearchParams.get to read id and branch or pullRequest. '+
     'Duplicate id, duplicate selector, or both branch and pullRequest currently pass. '+
     'Ambiguous context cannot establish exact official check identity. Controlled API regression found '+
     before.falseClears+' false clears. UPGRADE for a necessary fail-closed repair, KEEP if correct, REVIEW if uncertain.',choices);
   emit({stage:'triage',advice:diagnosis});
   if(diagnosis!=='UPGRADE')return {verdict:'HOLD',reason:'TRIAGE_NOT_APPROVED'};
-  const expr=await ask(writer,'Bounded Sonar context writer',
+  const expr=await contextAdvice(writer,'Bounded Sonar context writer',
     "Write a JS conjunction to reject ambiguous Sonar dashboard URLs. Require exactly one id, "+
     "exactly one branch when pullRequest is undefined (else one pullRequest), and no opposite selector. "+
     "Use these terms in order: "+terms.join(' ; ')+". Join with &&, one line. Return only the expression.",proposals);
@@ -108,7 +100,7 @@ export async function pilot({triage,writer,reviewer,dir,emit=()=>{}}) {
   const candidate=variants[variant];
   emit({stage:'candidate',...candidate});
   if(candidate.passed!==candidate.total)return {verdict:'HOLD',reason:'REGRESSION'};
-  const opinion=await ask(reviewer,'Independent Sonar context reviewer',
+  const opinion=await contextAdvice(reviewer,'Independent Sonar context reviewer',
     'Review the actual constrained source insertion: '+expr+'. '+
     'The unchanged code checks exact project and selector values, official app, successful exact SHA and HTTPS origin. '+
     'This insertion must reject duplicate project, duplicate desired selector and mixed branch/PR. '+
@@ -116,11 +108,7 @@ export async function pilot({triage,writer,reviewer,dir,emit=()=>{}}) {
     'KEEP if the conjunctive insertion satisfies these requirements; REVIEW otherwise. Draft only.',choices);
   emit({stage:'review',advice:opinion});
   const receipt=JSON.stringify({baselineHash,candidate,diagnosis,variant,opinion});
-  const memoryPath=join(dir,'memory.json');
-  const record=await new FileMemoryStore(memoryPath).put(createMemoryRecord({
-    scope:'user',ownerId:'nightguard-context',content:receipt,tags:['sonar-context'],importance:0.9,
-  }));
-  const recalled=(await new FileMemoryStore(memoryPath).get(record.id,{identity:{ownerId:'nightguard-context'}}))?.content===receipt;
+  const recalled=await rememberContext(dir,'nightguard-context',receipt);
   emit({stage:'memory',recalled});
   if(opinion!=='KEEP'||!recalled)return {verdict:'HOLD',reason:opinion==='KEEP'?'MEMORY_RECALL_FAILED':'REVIEW_NOT_APPROVED'};
   writeFileSync(join(dir,'candidate.mjs'),materialize(baselineSource(),expr),{flag:'wx',mode:0o600});
@@ -130,24 +118,10 @@ if(import.meta.main) {
   if(process.argv.includes('--grammar')) {
     console.log('root ::= '+proposals.map(p=>JSON.stringify(p)).join(' | '));
   } else if(process.argv.includes('--live')) {
-    if(!process.env.NIGHTGUARD_WRITER_HOME||!process.env.NIGHTGUARD_REVIEWER_HOME)throw Error('Require independent local profiles');
+    const {writerHome,reviewHome}=requireContextProfiles();
     const dir='.nightguard/sonar-context';
-    mkdirSync(dir,{recursive:true,mode:0o700});
-    const journal=join(dir,'events.jsonl');
-    writeFileSync(journal,'',{flag:'wx',mode:0o600});
-    const emit=row=>{
-      const event={time:new Date().toISOString(),...row};
-      appendFileSync(journal,JSON.stringify(event)+'\n',{flush:true});
-      console.log(JSON.stringify(event));
-    };
-    try {
-      const result=await pilot({dir,emit,triage:tirionProvider(),writer:contextWriterProvider({
-        profileHome:process.env.NIGHTGUARD_WRITER_HOME,proposals}),reviewer:reviewerProvider({profileHome:process.env.NIGHTGUARD_REVIEWER_HOME})});
-      emit({stage:'decision',...result});
-      if(result.verdict!=='DRAFT')process.exitCode=2;
-    } catch {
-      emit({stage:'decision',verdict:'HOLD',reason:'EXECUTION_FAILED'});
-      process.exitCode=1;
-    }
+    process.exitCode=await contextExperiment({dir,success:'DRAFT',run:emit=>pilot({dir,emit,
+      triage:tirionProvider(),writer:contextWriterProvider({profileHome:writerHome,proposals}),
+      reviewer:reviewerProvider({profileHome:reviewHome})})});
   } else console.log(JSON.stringify(await auditContext(),null,2));
 }

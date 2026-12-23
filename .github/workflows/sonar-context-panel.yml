@@ -1,8 +1,5 @@
 name: NightGuard Sonar context advisory panel
 on:
-  push:
-    branches: [nightguard-repair/competitive-proof]
-    paths: [scripts/sonar-context-panel.mjs]
   workflow_dispatch:
 permissions:
   contents: read

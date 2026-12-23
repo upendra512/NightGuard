@@ -14,7 +14,7 @@ rewritten after package upgrades. Other development tooling was also used.
 | [Independent live panel](../runs/repair-arena-2026-12-23-live/README.md) | Writer + separate 7B reviewer | Agent calls and recalled panel | 2/3; HOLD, no publication |
 | [Live CI incident triage](../runs/incident-triage-2026-12-23/README.md) | Exact-attempt advice | Orchestration and durable receipts | 1/3 labels; two false clears refused |
 | [Live historical release proof](../runs/release-proof-2026-12-23/README.md) | Advisory read-only opinion | Persisted/recalled strict receipt | REVIEW advice; exact release facts independently corroborated |
-| [Sonar-context pilot](competitive-proof.md) | Bounded expression and separate review | SDK calls and memory recall | [Initial live HOLD](../runs/sonar-context-2026-12-23-first/README.md); writer not reached; separate advisory panel does not authorize publication |
+| [Sonar-context pilot](competitive-proof.md) | Bounded expression and separate review | SDK calls and memory recall | [Initial live HOLD](../runs/sonar-context-2026-12-23-first/README.md); writer not reached; [Separate live advisory panel](../runs/sonar-context-2026-12-23-panel/README.md): incorrect writer, reviewer 2/3, Omega recall, HOLD; no publication |
 
 ## Audit the implementation
 

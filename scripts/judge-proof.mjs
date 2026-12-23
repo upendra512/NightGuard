@@ -32,7 +32,7 @@ export async function judgeProof() {
     identity:{before:historical.before.passed,after:current.passed,total:current.total,
       falseClearsBefore:historical.before.falseClears,falseClearsAfter:current.falseClears,
       incompleteVariantsRejected:historical.variants.filter(v=>v.passed!==v.total).length},
-    preservedDissent:{arena:evidence.liveArena,incidents:evidence.incidentTriage},
+    preservedDissent:{arena:evidence.liveArena,incidents:evidence.incidentTriage,contextPilot:evidence.contextPilot,contextPanel:evidence.contextPanel},
     passed:shifts.every(s=>s.complete && s.gaps===0) && positive.ready && !negative.ready &&
       crash.killed && crash.firstChecks===2 && crash.totalChecks===2 && crash.resumed && crash.memory &&
       current.passed===current.total && current.falseClears===0,
@@ -53,6 +53,9 @@ export function renderProof(p) {
       '; incomplete variants rejected='+p.identity.incompleteVariantsRejected,
     'Preserved live reviewer dissent: arena '+p.preservedDissent.arena.verdict+
       '; '+p.preservedDissent.incidents.reviewed+' failed incidents held for review.',
+    'Latest live context pilot: '+p.preservedDissent.contextPilot.verdict+'; advisory panel '+p.preservedDissent.contextPanel.verdict+
+      ' (reviewer '+p.preservedDissent.contextPanel.matched+'/'+p.preservedDissent.contextPanel.total+
+      ', Omega recalled='+p.preservedDissent.contextPanel.recalled+'); no autonomous publication.',
     'Result: '+(p.passed?'PASS':'HOLD')+' (offline mechanics only; use npm run gate for current main).',
   ].join('\n');
 }

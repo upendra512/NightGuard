@@ -1,8 +1,5 @@
 name: NightGuard Sonar context repair pilot
 on:
-  push:
-    branches: [nightguard-repair/competitive-proof]
-    paths: [scripts/sonar-context-pilot.mjs]
   workflow_dispatch:
 permissions:
   contents: read

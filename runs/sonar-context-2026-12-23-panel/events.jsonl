@@ -1,0 +1,7 @@
+{"time":"2026-12-23T14:28:20.136Z","stage":"source","hash":"bc3ac301b32d33d0ee1231a4c39c8b91d6f4a7fcd216b369c910c06d9639d120","before":32,"after":54,"total":54}
+{"time":"2026-12-23T14:29:18.722Z","stage":"writer","selected":3,"matched":false}
+{"time":"2026-12-23T14:32:58.735Z","stage":"challenge","index":2,"advice":"REVIEW","expected":"REVIEW"}
+{"time":"2026-12-23T14:35:10.630Z","stage":"challenge","index":6,"advice":"REVIEW","expected":"KEEP"}
+{"time":"2026-12-23T14:37:21.884Z","stage":"challenge","index":5,"advice":"REVIEW","expected":"REVIEW"}
+{"time":"2026-12-23T14:37:21.972Z","stage":"memory","recalled":true}
+{"time":"2026-12-23T14:37:21.973Z","stage":"decision","verdict":"HOLD","writerMatched":false,"matched":2,"total":3,"recalled":true,"sourceHash":"bc3ac301b32d33d0ee1231a4c39c8b91d6f4a7fcd216b369c910c06d9639d120","publicationAuthorized":false}

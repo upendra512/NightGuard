@@ -51,10 +51,10 @@ at triage, so the workflow exited HOLD before the writer or reviewer was
 invoked. All model hashes and the exact raw decision are preserved. An operator
 applied only the unique independently verified expression (candidate SHA-256
 `bc3ac301b32d33d0ee1231a4c39c8b91d6f4a7fcd216b369c910c06d9639d120`).
-The strict main qualifier was separately hardened against duplicate keys;
+[Operator proof, actual replay, and initial failed Sonar gate](../runs/sonar-context-2026-12-23-operator/README.md). The strict main qualifier was separately hardened against duplicate keys;
 the monitor and PR verifier have end-to-end regression cases. The separate
 [advisory panel](../scripts/sonar-context-panel.mjs) does not overturn the
-live HOLD or authorize a merge, even if its writer and reviewer agree.
+live HOLD or authorize a merge, even if its writer and reviewer agree. The [actual panel](../runs/sonar-context-2026-12-23-panel/README.md) selected an incomplete expression; the independent reviewer matched two of three cases (conservative rejection of the correct candidate). Omega successfully recalled the panel. Final HOLD; no publication approval.
 
 ## Judge evidence cards
 
