@@ -48,7 +48,8 @@ export async function checkpointRepair({source,writer,reviewer,probe,emit=()=>{}
 
 if(import.meta.main){
   if(process.env.GITHUB_ACTIONS!=='true')throw Error('Run the mutation pilot only in a disposable Actions checkout');
-  const source=readFileSync(sourcePath,'utf8');
+  const original=readFileSync(sourcePath,'utf8');
+  const source=readFileSync(new URL('../test/fixtures/checkpoint-baseline.txt',import.meta.url),'utf8');
   mkdirSync(receiptPath,{recursive:true,mode:0o700});
   const emit=row=>{appendFileSync(journalPath,JSON.stringify(row)+'\n',{flush:true,mode:0o600});console.log(JSON.stringify(row));};
   const probe=bytes=>{
@@ -66,5 +67,5 @@ if(import.meta.main){
     emit({stage:'decision',draft:result.draft,reason:result.draft?'APPROVED':result.reason});
     if(result.draft)writeFileSync(new URL('../.nightguard/checkpoint-pilot/candidate.mjs',import.meta.url),result.candidate,{mode:0o600});
     else process.exitCode=2;
-  }finally{writeFileSync(sourcePath,source);}
+  }finally{writeFileSync(sourcePath,original);}
 }

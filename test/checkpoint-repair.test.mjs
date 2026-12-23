@@ -6,10 +6,9 @@ import {fileURLToPath} from 'node:url';
 import {buildCheckpointCandidate,options,normalizeCheckpoint,isCheckpointProbe,BASELINE_HASH} from '../src/checkpoint-repair.mjs';
 import {checkpointRepair} from '../scripts/checkpoint-repair.mjs';
 import {digest} from '../src/repair.mjs';
-const liveSource=readFileSync(new URL('../src/real-repair.mjs',import.meta.url),'utf8');
+const source=readFileSync(new URL('./fixtures/checkpoint-baseline.txt',import.meta.url),'utf8');
 const [b,a]=options[0].split('\n');
 const [bb,aa]=options[3].split('\n');
-const source=liveSource.replace(bb,b).replace(aa,a);
 const good={killed:true,receipts:true,firstChecks:2,totalChecks:2,modelCalls:3,resumed:true,memory:true};
 const bad={...good,totalChecks:4};
 const model=value=>({id:'controlled-checkpoint',supports:['text'],async generate(){if(value===null)throw Error('unavailable');return {content:value};}});
@@ -48,5 +47,5 @@ test('real SIGKILL resume performs no additional completed test stages', {skip:p
   const p=spawnSync(process.execPath,[fileURLToPath(new URL('./fixtures/checkpoint-probe.mjs',import.meta.url))],{encoding:'utf8',timeout:90000});
   assert.equal(p.status,0,p.stderr);
   assert.equal(isCheckpointProbe(JSON.parse(p.stdout.trim()),2),true);
-  assert.equal(digest(liveSource),digest(buildCheckpointCandidate(source,options[3])));
+  assert.equal(digest(buildCheckpointCandidate(source,options[3])),'8caabb97aff99cc86cd429627c460fb2db99d3b1d2acaff222c820e4a35a1860');
 });

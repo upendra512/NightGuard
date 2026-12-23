@@ -34,6 +34,27 @@ export function applyGuard(source, guard) {
   return source.replace(anchor, anchor + guard + '\n');
 }
 
+function passedSample(status, stdout, stderr, output) {
+  return output === null
+    ? status === 1 && stdout === '' && stderr === diagnostic + '\n'
+    : status === 0 && stdout === output && stderr === '';
+}
+
+// Local checkpoint files are not a trusted substitute for complete test data.
+// A source-bound receipt must include all eight named sample outcomes. This
+// detects stale/mismatched or malformed receipts without redoing a finished
+// check. It is not a signature against a malicious filesystem owner.
+export function validSampleRows(rows) {
+  return Array.isArray(rows) && rows.length === cases.length && cases.every(([name, , , output], i) => {
+    const row = rows[i];
+    return row?.name === name && row.regression === (output === null) &&
+      (Number.isInteger(row.status) || row.status === null) &&
+      typeof row.stdout === 'string' && row.stdout.length <= 32768 &&
+      typeof row.stderr === 'string' && row.stderr.length <= 32768 &&
+      row.pass === passedSample(row.status, row.stdout, row.stderr, output);
+  });
+}
+
 export function exercise(source) {
   // Only the pinned source or a grammar-constrained insertion into that source is executable.
   const line = source.split('\n').find(l => guardPattern.test(l));
@@ -49,9 +70,7 @@ export function exercise(source) {
         cwd: dir, env: { PATH: '/usr/bin:/bin', LANG: 'C.UTF-8' },
         input: data, encoding: 'utf8', timeout: 5000, maxBuffer: 32768,
       });
-      const pass = output === null
-        ? p.status === 1 && p.stdout === '' && p.stderr === diagnostic + '\n'
-        : p.status === 0 && p.stdout === output && p.stderr === '';
+      const pass = passedSample(p.status, p.stdout, p.stderr, output);
       return { name, regression: output === null, status: p.status, stdout: p.stdout ?? '',
         stderr: p.stderr ?? '', pass };
     });
@@ -85,9 +104,16 @@ async function once(dir, stage, run) {
   if (existsSync(path)) return JSON.parse(readFileSync(path, 'utf8'));
   return receipt(dir, stage, await run());
 }
+async function checkedOnce(dir, stage, source, check) {
+  const sourceHash = digest(source);
+  const record = await once(dir, stage, () => ({ sourceHash, rows: check(source) }));
+  if (record?.sourceHash !== sourceHash || !validSampleRows(record?.rows))
+    throw Error('Invalid or stale check receipt: ' + stage);
+  return record.rows;
+}
 async function remember(dir, content) {
-  return once(dir, 'memory-recall', async () => {
-    const path = join(dir, 'memory.json');
+  const path = join(dir, 'memory.json');
+  const saved = await once(dir, 'memory-recall', async () => {
     const record = await new FileMemoryStore(path).put(createMemoryRecord({
       scope:'user', ownerId:'nightguard-pilot', content, tags:['verified-repair'], importance:0.9,
     }));
@@ -95,13 +121,17 @@ async function remember(dir, content) {
     const persisted = await new FileMemoryStore(path).get(record.id, {identity:{ownerId:'nightguard-pilot'}});
     return {id:record.id, recalled:persisted?.content === content, content};
   });
+  if (saved?.recalled !== true || saved.content !== content || typeof saved.id !== 'string')
+    return { ...saved, recalled: false };
+  const persisted = await new FileMemoryStore(path).get(saved.id, {identity:{ownerId:'nightguard-pilot'}});
+  return { ...saved, recalled: persisted?.content === content };
 }
 
 export async function repairReal({ source, dir, model, reviewer = model, emit = () => {}, check = exercise }) {
   if (digest(source) !== TARGET.sourceHash) throw Error('Target bytes differ from authorized base');
   mkdirSync(dir, { recursive:true, mode:0o700 });
   receipt(dir, 'target', TARGET);
-  const before = await once(dir,'before',()=>check(source));
+  const before = await checkedOnce(dir,'before',source,check);
   emit({stage:'before', rows:before});
   if (!baselineFailed(before)) return {verdict:'HOLD', reason:'baseline not reproduced', target:TARGET};
   const diagnosis = await once(dir, 'diagnosis', () => opinion(model, 'Independent defect triage',
@@ -119,7 +149,7 @@ export async function repairReal({ source, dir, model, reviewer = model, emit = 
     emit({stage:'writer', attempt, guard});
     if (typeof guard !== 'string' || !guardPattern.test(guard)) continue;
     const candidate = applyGuard(source, guard);
-    const after = await once(dir,'after-'+attempt,()=>check(candidate));
+    const after = await checkedOnce(dir,'after-'+attempt,candidate,check);
     emit({stage:'after', attempt, rows:after, candidateHash:digest(candidate)});
     if (!after.every(r=>r.pass)) continue;
     const review = await once(dir, 'review-'+attempt, () => opinion(reviewer, 'Independent source and regression reviewer',
