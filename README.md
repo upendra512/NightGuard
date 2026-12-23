@@ -1,6 +1,6 @@
 # NightGuard
 
-**Catch a broken Node.js version pin before the next CI run.** A maintainer upgrades a dependency and raises the minimum Node version in `package.json`. CI still installs an older version from `.nvmrc`. NightGuard checks the mismatch, proposes a one-line diff and leaves the decision to the maintainer.
+**An overnight maintainer you can audit.** NightGuard tracks exact-commit CI, SonarQube and dependency evidence, proposes narrowly scoped repairs with Tirion, and resumes completed agent stages using Omega checkpoints. A failing verifier or independent reviewer blocks publication, even when the model is confident. It never auto-merges.
 
 A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift) project by Upendra Singh. The overnight watcher also checks CI, SonarQube Cloud and new releases of the four public packages NightGuard uses.
 
@@ -11,6 +11,22 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 **[The second shift](runs/2026-12-19-50315216246/README.md) covered 6 h 22 min without gaps.** All 52 observations finished as KEEP. The journal retains 45 initial build warnings, each reconciled against CI and Sonar evidence for the same commit. All 41 package scans returned KEEP directly. [Read the report](runs/2026-12-19-50315216246/morning.md) or [compare the two shifts](runs/2026-12-19-50315216246/README.md#what-changed-between-shifts).
 
 [Final judge evidence map](docs/final-judge-map.md) · [Judge quickstart](docs/judge-quickstart.md) · [Controlled fault benchmark](runs/benchmark-2026-12-21/README.md) · [Live isolated repair evidence](runs/repair-2026-12-21/README.md)
+
+## Evaluate NightGuard in two minutes
+
+| Verified capability | Inspect or reproduce |
+| --- | --- |
+| Two continuous, unattended 6h22m shifts; 104 completed observations | [Raw journals and timing](docs/final-judge-map.md) |
+| Real worker termination, recovery from durable checkpoints | [Recovery trace](runs/recovery/README.md) · [completed-stage SIGKILL regression](runs/checkpoint-repair-2026-12-23-operator/README.md) |
+| Exact-code candidate CI and Sonar gate | [Controlled runtime-pin repair PR #4](https://github.com/upendra512/NightGuard/pull/4) |
+| Real public-fork repair proposals; independent reviewer dissent retained | [All five earlier attempts](docs/real-repository-repair.md) |
+| Adversarial repair oracle, 50 finite grammar variants | [Counterexample arena](docs/repair-arena.md) · `npm run repair:arena` |
+
+From a fresh checkout, `npm ci --ignore-scripts && npm run judge` reproduces
+the tests, evidence audit and controlled benchmark. `npm run gate` verifies
+current main online. The arena executes real Python samples; its controlled
+unit tests are not an inference benchmark. The new live arena is a separate
+read-only experiment and does not retroactively approve an earlier HOLD.
 
 ## Explore the verified repair workflow
 

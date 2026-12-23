@@ -67,3 +67,9 @@ The controlled benchmark is not a probabilistic model accuracy study.
 ## Real source repair
 
 [See the bounded public-fork pilot](real-repository-repair.md). The first real-model candidate passed all eight regression/control cases, but the separate reviewer said REVIEW; the workflow correctly held it. [Raw attempt and failed Sonar evidence](../runs/real-repair-2026-12-22/README.md). This is not a merge approval.
+
+## Adversarial repair challenge
+
+Run `npm run repair:arena` for a separate finite-grammar mutation test.
+See [the counterexample arena](repair-arena.md) for the exact oracle,
+negative-control panel, and scope. A calibrated panel is not a published PR.

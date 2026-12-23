@@ -57,3 +57,11 @@ produces 2 total check stages with memory recall and three controlled model call
 and preserves a single copy of a completed stage. Historical records are intact.
 The [final-day main gate check](../runs/final-day-2026-12-23/README.md) is separate
 and recorded the stable, already-qualified main revision.
+
+## Counterexample arena — separate from archived live repairs
+
+[Reproduction and interpretation](repair-arena.md). Execute all 50 grammar
+variants on eight pinned Python cases each, then compare against the independent
+integer-sign oracle. A separate Tirion reviewer must reject both near-miss
+controls and approve the candidate, with Omega memory recall. No existing HOLD
+is overwritten or treated as publication approval.
