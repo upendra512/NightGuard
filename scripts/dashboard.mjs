@@ -40,6 +40,37 @@ const data = {
   blocked: events('docs/studio/blocked.jsonl'),
   drill: events('docs/studio/writer.jsonl'),
   repeat: events('docs/studio/repeat.jsonl'),
+  checkpointRepairs:[
+    {title:'First checkpoint repair',run:51267067581,raw:read('runs/checkpoint-repair-2026-12-23-first/events.jsonl')},
+    {title:'Second checkpoint repair',run:51267710895,raw:read('runs/checkpoint-repair-2026-12-23-second/events.jsonl')},
+  ],
+  checkpointProof:JSON.parse(read('runs/checkpoint-repair-2026-12-23-operator/probe.json')),
+  realRepairs: [{
+    title:'First live source repair',
+    run:51114295403,
+    format:'full',
+    raw:read('runs/real-repair-2026-12-22/attempt1.jsonl'),
+  }, {
+    title:'Second live source repair',
+    run:51115580338,
+    format:'compact',
+    raw:read('runs/real-repair-2026-12-22-followup/attempt2.jsonl'),
+  }, {
+    title:'Third live source repair',
+    run:51116553463,
+    format:'compact',
+    raw:read('runs/real-repair-2026-12-22-third/attempt3.jsonl'),
+  }, {
+    title:'Fourth live source repair (separate reviewer)',
+    run:51117942424,
+    format:'compact',
+    raw:read('runs/real-repair-2026-12-22-fourth/attempt4.jsonl'),
+  }, {
+    title:'Fifth live source repair (reviewer dissent)',
+    run:51264886953,
+    format:'compact',
+    raw:read('runs/real-repair-2026-12-23-fifth/attempt5.jsonl'),
+  }],
 };
 // Hash exactly the bytes the browser parses, including the bundled journal.
 // The input template on its own denies every script and stylesheet.

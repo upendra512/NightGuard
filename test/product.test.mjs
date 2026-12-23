@@ -160,3 +160,23 @@ test('incident investigation filters by reason and preserves raw observations', 
   input.value='no matching incident';input.dispatchEvent(new dom.window.Event('input'));
   assert.match($('investigation').textContent,/No matching archived findings/);
 });
+
+test('source repair decision center retains actual held attempt and raw reviewer dissent',t=>{
+  const {$}=dashboard(t);
+  $('repairqueue').click();
+  assert.equal($('repairreview').hidden,false);
+  assert.match($('repairreview').textContent,/First live source repair · HOLD/);
+  assert.match($('repairreview').textContent,/Second live source repair · HOLD/);
+  assert.match($('repairreview').textContent,/Third live source repair · HOLD/);
+  assert.match($('repairreview').textContent,/Fifth live source repair \(reviewer dissent\) · HOLD/);
+  assert.match($('repairreview').textContent,/Independent reviewer: UNAVAILABLE/);
+  assert.match($('repairreview').textContent,/Before: 4\/8 · After: 8\/8/);
+  assert.match($('repairreview').textContent,/Independent reviewer: REVIEW/);
+  assert.match($('repairreview').textContent,/5 held public-fork attempts/);
+  assert.match($('repairreview').textContent,/First checkpoint repair · HOLD/);
+  assert.match($('repairreview').textContent,/Completed checks before\/after repair: 4 → 4/);
+  assert.match($('repairreview').textContent,/Completed checks before\/after repair: 4 → 3/);
+  assert.match($('repairreview').textContent,/Operator correction · hard-kill proof/);
+  assert.match($('repairreview').textContent,/Total test-stage executions: 2/);
+  assert.equal($('repairreview').querySelector('pre').textContent,read('runs/real-repair-2026-12-22/attempt1.jsonl'));
+});

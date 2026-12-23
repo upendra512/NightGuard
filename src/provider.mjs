@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
 import { isPin } from './policy.mjs';
+import { normalizeCheckpoint } from './checkpoint-repair.mjs';
 
 const exec = promisify(execFile);
 const configNames = [
@@ -26,7 +27,16 @@ export function normalize(text) {
   return 'INVALID';
 }
 
-async function ask(prompt, writerHome) {
+function failureKind(error) {
+  // Classify locally; never return provider messages, JSON, stderr or prompts.
+  const sample=[error?.message,error?.stdout,error?.stderr].filter(x=>typeof x==='string').join(' ');
+  if (/context.{0,80}(?:exceed|too (?:large|small|long)|limit|max)|(?:exceed|too long).{0,80}context/i.test(sample)) return 'CONTEXT';
+  if (error?.killed || /timed? out|timeout/i.test(sample)) return 'TIMEOUT';
+  if (error?.code==='ENOENT') return 'CLI_MISSING';
+  return 'OTHER';
+}
+
+async function ask(prompt, writerHome, output = normalize, profileHome, onFailure) {
   if (typeof prompt !== 'string' || !prompt || prompt.length > 1024)
     throw new Error('Unexpected input');
   const cwd = await mkdtemp(join(tmpdir(), 'nightguard-ask-'));
@@ -35,8 +45,12 @@ async function ask(prompt, writerHome) {
       configNames.filter((k) => process.env[k]).map((k) => [k, process.env[k]]),
     );
     // A separate optional local profile can constrain the writer to numeric releases.
-    if (writerHome && prompt.startsWith('Write the entire ')) {
+    if (writerHome && (prompt.startsWith('Write the entire ') || prompt.startsWith('Write one Python guard') || prompt.startsWith('Write checkpoint statements'))) {
       env.TIRION_HOME = writerHome;
+      delete env.TIRION_SETTINGS_PATH;
+    }
+    if (profileHome) {
+      env.TIRION_HOME = profileHome;
       delete env.TIRION_SETTINGS_PATH;
     }
     const { stdout } = await exec(
@@ -64,9 +78,14 @@ async function ask(prompt, writerHome) {
       { cwd, env: { ...env, TIRION_OFFLINE: '1' }, timeout: 340000, maxBuffer: 1048576 },
     );
     const data = JSON.parse(stdout);
-    if (data.outcome?.status !== 'completed') throw new Error('Incomplete response');
-    return normalize(data.final_text);
-  } catch {
+    if (data.outcome?.status !== 'completed') {
+      const problem=new Error('Incomplete response');
+      problem.stdout=stdout;
+      throw problem;
+    }
+    return output(data.final_text);
+  } catch (error) {
+    onFailure?.(failureKind(error));
     throw new Error('Check the Tirion CLI and your local model server.');
   } finally {
     await rm(cwd, { recursive: true, force: true });
@@ -82,4 +101,29 @@ export function tirionProvider({ writerHome } = {}) {
       return { content: await ask(prompt, writerHome) };
     },
   };
+}
+
+// Guard writer is restricted to a tiny grammar and checked again before application.
+export function guardProvider({writerHome, pattern}) {
+  return {id:'tirion-guard', supports:['text'], async generate({messages}) {
+    const prompt = messages.findLast(m=>m.role==='user')?.content;
+    const output = typeof prompt === 'string' && prompt.startsWith('Write one Python guard')
+      ? text => typeof text === 'string' && pattern.test(text.trim()) ? text.trim() : 'INVALID'
+      : normalize;
+    return {content:await ask(prompt, writerHome, output)};
+  }};
+}
+
+export function reviewerProvider({profileHome,onFailure}) {
+  return {id:'tirion-independent-reviewer',supports:['text'],async generate({messages}) {
+    const prompt=messages.findLast(m=>m.role==='user')?.content;
+    return {content:await ask(prompt,undefined,normalize,profileHome,onFailure)};
+  }};
+}
+
+export function checkpointProvider({writerHome}={}) {
+  return {id:'tirion-checkpoint-writer',supports:['text'],async generate({messages}) {
+    const prompt=messages.findLast(m=>m.role==='user')?.content;
+    return {content:await ask(prompt,writerHome,normalizeCheckpoint)};
+  }};
 }

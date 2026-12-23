@@ -1,0 +1,37 @@
+{
+  "sha": "3ce4abc5808df67a629147f587f73d998a21cb1f",
+  "run": 51114363192,
+  "job": 157843361878,
+  "quality": "FAIL",
+  "condition": "D Security Rating on New Code (required A)",
+  "findings": [
+    {
+      "file": "scripts/real-repair.mjs",
+      "rule": "Sensitive Data Disclosure via logs",
+      "lines": [
+        14,
+        15
+      ],
+      "severity": "High"
+    },
+    {
+      "file": "src/real-repair.mjs",
+      "rule": "jssecurity:S8707 Path Traversal via faulty LLM-supplied CLI arguments",
+      "lines": [
+        72,
+        81,
+        98
+      ],
+      "severity": "High"
+    },
+    {
+      "file": "src/real-repair.mjs",
+      "rule": "Make sure PATH contains fixed, unwritable directories",
+      "lines": [
+        45
+      ],
+      "severity": "Low"
+    }
+  ],
+  "url": "https://sonarcloud.io/project/issues?id=upendra512_NightGuard&pullRequest=7"
+}

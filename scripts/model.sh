@@ -53,12 +53,34 @@ export no_proxy="$NO_PROXY"
   --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja --grammar 'root ::= "KEEP" | "UPGRADE" | "REVIEW"' --no-webui --no-warmup >server.log 2>&1 &
 pid=$!
 servers=("$pid")
-trap 'kill "${servers[@]}" 2>/dev/null || true' EXIT
+cleanup() {
+  if [[ -f "$base/reviewer.log" ]] && grep -Eiq '(context.{0,80}(exceed|too (large|small|long)|limit)|exceed.{0,80}context)' "$base/reviewer.log"; then
+    echo 'Reviewer server diagnostic: context boundary reported'
+  fi
+  kill "${servers[@]}" 2>/dev/null || true
+}
+trap cleanup EXIT
 case "${1:-}" in
-  drill|repair)
+  drill|repair|real-repair|real-repair-strong|checkpoint-repair)
     target=examples/legacy
     if [[ "$1" == repair ]]; then target=${2:?Expected a project root}; fi
-    grammar=$(cd "$repo" && cd -- "$target" && node "$repo/scripts/writer-grammar.mjs")
+    if [[ "$1" == real-repair || "$1" == real-repair-strong ]]; then
+      grammar='root ::= "if WINDOW " cmp " 0 " conj " FIELD " cmp " 0: sys.exit(\"window and field must be positive integers\")"
+cmp ::= "<" | "<=" | ">" | ">=" | "=="
+conj ::= "or" | "and"'
+    elif [[ "$1" == checkpoint-repair ]]; then
+      # The grammar includes single quotes in generated JS; use a literal heredoc.
+      grammar=$(cat <<'GRAMMAR'
+root ::= lazybefore "\n" (lazyafter | eagerafter) | eagerbefore "\n" lazyafter
+lazybefore ::= "const before = await once(dir,'before',()=>check(source));"
+lazyafter ::= "const after = await once(dir,'after-'+attempt,()=>check(candidate));"
+eagerbefore ::= "const before = receipt(dir,'before',check(source));"
+eagerafter ::= "const after = receipt(dir, 'after-'+attempt, check(candidate));"
+GRAMMAR
+)
+    else
+      grammar=$(cd "$repo" && cd -- "$target" && node "$repo/scripts/writer-grammar.mjs")
+    fi
     export NIGHTGUARD_WRITER_HOME="$base/writer"
     mkdir -p "$NIGHTGUARD_WRITER_HOME/config"
     sed 's/:9931/:9933/' "$TIRION_HOME/config/user-settings.toml" >"$NIGHTGUARD_WRITER_HOME/config/user-settings.toml"
@@ -68,9 +90,27 @@ case "${1:-}" in
     servers+=("$!")
     ;;
 esac
+if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair ]]; then
+  # Separate larger, Apache-2.0 coding model: no shared reviewer weights or endpoint.
+  download 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/f0d2d3bb1a8cbc83ff1f890f98ac35ac5f219b2c/qwen2.5-coder-7b-instruct-q4_k_m-00001-of-00002.gguf' \
+    reviewer-00001-of-00002.gguf 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be
+  download 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/a5c0a364b47c2427191f9eb97e9fd0dc8d1d1df9/qwen2.5-coder-7b-instruct-q4_k_m-00002-of-00002.gguf' \
+    reviewer-00002-of-00002.gguf 0183b3c850cfa96c31082c3af0123115300d3f62798c4448fa8f57bd0eac05e0
+  export NIGHTGUARD_REVIEWER_HOME="$base/reviewer"
+  mkdir -p "$NIGHTGUARD_REVIEWER_HOME/config"
+  sed -e 's/:9931/:9935/' -e 's/qwen2.5-coder/qwen2.5-coder-reviewer/' "$TIRION_HOME/config/user-settings.toml" >"$NIGHTGUARD_REVIEWER_HOME/config/user-settings.toml"
+  ./llama-b13432/llama-server --model reviewer-00001-of-00002.gguf --alias qwen2.5-coder-reviewer --host 127.0.0.1 --port 9935 \
+    --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja \
+    --grammar 'root ::= "KEEP" | "REVIEW"' --no-webui --no-warmup >reviewer.log 2>&1 &
+  servers+=("$!")
+fi
 for i in {1..90}; do
   kill -0 "${servers[@]}"
   if (( ${#servers[@]} > 1 )) && ! curl -fsS --max-time 2 http://127.0.0.1:9933/health >/dev/null 2>&1; then
+    sleep 1
+    continue
+  fi
+  if (( ${#servers[@]} > 2 )) && ! curl -fsS --max-time 2 http://127.0.0.1:9935/health >/dev/null 2>&1; then
     sleep 1
     continue
   fi
@@ -79,6 +119,8 @@ for i in {1..90}; do
     cd "$repo"
     case "${1:-}" in
       drill) node scripts/writer-drill.mjs ;;
+      real-repair|real-repair-strong) shift; node scripts/real-repair.mjs "$@" ;;
+      checkpoint-repair) node scripts/checkpoint-repair.mjs ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
       handover) shift; node scripts/handover.mjs "$@" ;;
       repair) shift; HOME="$original_home" NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/repair.mjs "$@" ;;
