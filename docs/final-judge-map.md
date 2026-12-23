@@ -64,4 +64,4 @@ and recorded the stable, already-qualified main revision.
 variants on eight pinned Python cases each, then compare against the independent
 integer-sign oracle. A separate Tirion reviewer must reject both near-miss
 controls and approve the candidate, with Omega memory recall. No existing HOLD
-is overwritten or treated as publication approval.
+is overwritten or treated as publication approval. The [archived local matrix](../runs/repair-arena-2026-12-23-local/README.md) is independently replayed by the suite. The current repair checkpoint also rejects incomplete or wrong-source sample receipts and rechecks actual persisted Omega memory, with a real SIGKILL regression retained.

@@ -23,6 +23,8 @@ and FIELD, combined by OR or AND (50 possibilities). The command:
 - Requires the actual runtime verifier and semantic oracle to agree on the
   unique valid guard. The result is not an accuracy metric for Tirion.
 
+[Actual local matrix, execution metadata and manifest](../runs/repair-arena-2026-12-23-local/README.md). The test suite independently replays the full matrix.
+
 The short read-only **NightGuard repair arena** workflow downloads the same
 public pinned source. The bounded Tirion writer proposes one guard through
 Omega; it must be the exact unique survivor. A separate model receives
@@ -40,3 +42,17 @@ source-repair intelligence. It does not override any existing approval,
 replace the previous gate, create a PR in the target fork, or inflate
 the qualifying overnight duration. Fresh real model execution and
 artifact verification are separate from controlled unit tests.
+
+## Completed-stage hardening
+
+The original recovery recording stays byte-identical. The legacy baseline
+source is now a hash-pinned test fixture so later product improvements
+cannot silently change what that historical experiment replays. Current
+source-repair check receipts bind all eight named outcomes to the exact
+input bytes. A missing sample, stale candidate digest or inconsistent
+pass flag is rejected without rerunning the completed check. The saved
+Omega recall is independently read again on restart; lost memory stays
+HOLD. Legacy unbound check receipts require a fresh private run directory.
+This is corruption and mismatch detection, not a signature against an
+attacker who controls the local filesystem. The current actual SIGKILL
+probe still verifies two total checks and three controlled model calls.

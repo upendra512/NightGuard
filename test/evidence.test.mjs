@@ -108,8 +108,8 @@ test('the second shift retains its independent timing and reconciled advice', as
 test('the evidence command verifies supplemental archives and retains both failed pilots', async () => {
   const {execFileSync}=await import('node:child_process');
   const {archiveFilesVerified,competitivePilots}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
-  // Historical 28, 14 public-fork HOLD files, and 10 final-day verification files.
-  assert.equal(archiveFilesVerified,52);
+  // Historical 52 supplemental files and 3 new local arena files.
+  assert.equal(archiveFilesVerified,55);
   const held=readFileSync('runs/real-repair-2026-12-22/attempt1.jsonl','utf8').trim().split('\n').map(JSON.parse);
   assert.equal(held.find(r=>r.stage==='before').rows.filter(r=>r.pass).length,4);
   assert.equal(held.find(r=>r.stage==='after').rows.filter(r=>r.pass).length,8);

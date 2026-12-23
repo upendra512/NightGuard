@@ -20,7 +20,7 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 | Real worker termination, recovery from durable checkpoints | [Recovery trace](runs/recovery/README.md) · [completed-stage SIGKILL regression](runs/checkpoint-repair-2026-12-23-operator/README.md) |
 | Exact-code candidate CI and Sonar gate | [Controlled runtime-pin repair PR #4](https://github.com/upendra512/NightGuard/pull/4) |
 | Real public-fork repair proposals; independent reviewer dissent retained | [All five earlier attempts](docs/real-repository-repair.md) |
-| Adversarial repair oracle, 50 finite grammar variants | [Counterexample arena](docs/repair-arena.md) · `npm run repair:arena` |
+| Adversarial repair oracle, 50 finite grammar variants | [Counterexample arena](docs/repair-arena.md) · [actual matrix](runs/repair-arena-2026-12-23-local/README.md) · `npm run repair:arena` |
 
 From a fresh checkout, `npm ci --ignore-scripts && npm run judge` reproduces
 the tests, evidence audit and controlled benchmark. `npm run gate` verifies

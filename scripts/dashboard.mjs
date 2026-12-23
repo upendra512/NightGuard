@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseJournal } from '../dashboard/data.mjs';
+import { guardOptions } from '../src/real-repair.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const events = (path) =>
@@ -40,6 +41,7 @@ const data = {
   blocked: events('docs/studio/blocked.jsonl'),
   drill: events('docs/studio/writer.jsonl'),
   repeat: events('docs/studio/repeat.jsonl'),
+  arena: { matrix:JSON.parse(read('runs/repair-arena-2026-12-23-local/matrix.json')), guards:guardOptions },
   checkpointRepairs:[
     {title:'First checkpoint repair',run:51267067581,raw:read('runs/checkpoint-repair-2026-12-23-first/events.jsonl')},
     {title:'Second checkpoint repair',run:51267710895,raw:read('runs/checkpoint-repair-2026-12-23-second/events.jsonl')},

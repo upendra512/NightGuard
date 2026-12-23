@@ -70,6 +70,8 @@ The controlled benchmark is not a probabilistic model accuracy study.
 
 ## Adversarial repair challenge
 
-Run `npm run repair:arena` for a separate finite-grammar mutation test.
+Run `npm run repair:arena` for a separate finite-grammar mutation test. Open the Repair arena tab
+in the offline dashboard to filter all 50 variants and see the exact
+byte-level check outcomes and counterexample for each rejected guard.
 See [the counterexample arena](repair-arena.md) for the exact oracle,
 negative-control panel, and scope. A calibrated panel is not a published PR.

@@ -90,6 +90,7 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  'repair-arena-2026-12-23-local': ['README.md','matrix.json','execution.json'],
   'real-repair-2026-12-22': ['README.md','attempt1.jsonl','sonar-first.json'],
   'real-repair-2026-12-22-followup': ['README.md','attempt2.jsonl'],
   'real-repair-2026-12-22-third': ['README.md','attempt3.jsonl','sonar-green.json'],

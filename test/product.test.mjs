@@ -180,3 +180,31 @@ test('source repair decision center retains actual held attempt and raw reviewer
   assert.match($('repairreview').textContent,/Total test-stage executions: 2/);
   assert.equal($('repairreview').querySelector('pre').textContent,read('runs/real-repair-2026-12-22/attempt1.jsonl'));
 });
+
+test('repair arena displays real mutation matrix and independently inspectable counterexamples', t => {
+  const {$}=dashboard(t);
+  $('repairarena').click();
+  const arena=$('arenaview');
+  assert.equal(arena.hidden,false);
+  assert.match(arena.textContent,/408Python executions/);
+  assert.match(arena.textContent,/49Rejected variants/);
+  assert.match(arena.textContent,/Variant 10 · EQUIVALENT/);
+  assert.equal(arena.querySelectorAll('.arena-grid button').length,50);
+  assert.equal(arena.querySelectorAll('.arena-survive').length,1);
+  assert.match(arena.querySelector('.arena-detail').textContent,/All nine sign pairs/);
+  const filter=arena.querySelector('select');
+  filter.value='reject';filter.onchange();
+  assert.equal(arena.querySelectorAll('.arena-grid button').length,49);
+  arena.querySelector('.arena-grid button').click();
+  assert.match(arena.querySelector('.arena-detail').textContent,/Counterexample: WINDOW=/);
+  assert.match(arena.querySelector('.arena-detail').textContent,/Candidate: .* · required:/);
+  filter.value='survive';filter.onchange();
+  assert.equal(arena.querySelectorAll('.arena-grid button').length,1);
+  assert.match(arena.querySelector('.arena-detail').textContent,/8\/8/);
+  assert.match(arena.querySelector('.arena-detail').textContent,/Exact candidate SHA-256/);
+  const archived=JSON.parse(read('runs/repair-arena-2026-12-23-local/matrix.json'));
+  assert.deepEqual(JSON.parse(arena.querySelector('details pre').textContent),archived);
+  $('repairqueue').click();
+  assert.equal(arena.hidden,true);
+  assert.match($('repairreview').textContent,/5 held public-fork attempts/);
+});

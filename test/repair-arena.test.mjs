@@ -38,6 +38,8 @@ test('finite sign abstraction uniquely proves the guard and supplies 49 countere
 test('all 50 actual Python mutants and 8 original cases agree with the oracle', () => {
   const audit = localArena(source);
   assert.equal(audit.passed, true);
+  const archived = JSON.parse(readFileSync(new URL('../runs/repair-arena-2026-12-23-local/matrix.json', import.meta.url), 'utf8'));
+  assert.deepEqual(audit, archived);
   assert.equal(audit.variants.length, 50);
   assert.deepEqual(audit.beforePassing, [false, false, false, false, true, true, true, true]);
   assert.deepEqual(audit.runtimeSurvivors, [guardOptions.indexOf(good)]);
