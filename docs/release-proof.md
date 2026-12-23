@@ -42,3 +42,12 @@ control so a correct current workflow cannot qualify the wrong revision.
 ## Verified short pilot
 
 [Archived receipts, provenance and hashes](../runs/release-proof-2026-12-23/README.md) show the hosted and independent local results on the previously qualified main `faadff0`: READY for exact main and HOLD for wrong expected SHA, with identical positive source snapshots. Real Tirion via Omega returned REVIEW; fresh Omega memory recalled the receipt. The dashboard's Release proof tab exposes the exact run, jobs, steps, analysis and official check.
+
+## Attempt endpoint metadata
+
+The run listing and exact attempt endpoint must agree on the immutable run,
+attempt and validated workflow/commit scope, but their mutable update timestamps
+can differ. Preserve each timestamp separately and require each endpoint to
+remain unchanged on its own recheck and across both snapshots. The original
+HOLD and corrected live result are retained in
+[the post-merge attempt evidence](../runs/release-attempt-2026-12-23/README.md).

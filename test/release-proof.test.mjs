@@ -65,9 +65,25 @@ test('release qualification binds both complete snapshots, current attempts, req
   assert.equal(receipt.first.run.id,100);assert.equal(receipt.first.check.id,300);
   assert.equal(receipt.first.analysis.id,'analysis-1');
   assert.deepEqual(receipt.first.jobs.map(j=>j.id),[200,201,202]);
-  assert.deepEqual(calls,['head','listing','attempt','jobs','analysis','quality','official','listing','head',
-    'head','listing','attempt','jobs','analysis','quality','official','listing','head']);
+  assert.deepEqual(calls,['head','listing','attempt','jobs','analysis','quality','official','listing','attempt','head',
+    'head','listing','attempt','jobs','analysis','quality','official','listing','attempt','head']);
   assert.doesNotMatch(JSON.stringify(receipt),/test-token/);
+});
+test('run-list and attempt timestamps are independent stable facts, not interchangeable identity',async()=>{
+  const later='2026-12-23T13:00:01Z';
+  const receipt=await inspect({get:mock((key,data)=>{if(key==='attempt')data.updated_at=later;})});
+  assert.equal(receipt.decision,'READY');
+  assert.equal(receipt.first.run.updatedAt,when);
+  assert.equal(receipt.first.run.attemptUpdatedAt,later);
+  assert.equal(receipt.firstHash,receipt.secondHash);
+  for(const change of [r=>r.id=101,r=>r.run_attempt=2,r=>r.head_sha=other,r=>r.conclusion='failure',r=>r.updated_at='bad']){
+    const held=await inspect({get:mock((key,data)=>{if(key==='attempt')change(data);})});
+    assert.equal(held.decision,'HOLD');assert.equal(held.first.blocker,'CI_ATTEMPT');
+  }
+  const moved=await inspect({get:mock((key,data,n)=>{if(key==='attempt'&&n===2)data.updated_at=later;})});
+  assert.equal(moved.decision,'HOLD');assert.equal(moved.first.blocker,'FINAL_RUN');
+  const between=await inspect({get:mock((key,data,n)=>{if(key==='attempt'&&n>=3)data.updated_at=later;})});
+  assert.equal(between.decision,'HOLD');assert.notEqual(between.firstHash,between.secondHash);
 });
 test('overall success cannot mask skipped test, missing coverage, failed continued step or truncated jobs',async()=>{
   for(const change of [
@@ -161,7 +177,7 @@ test('offline audit rejects tampered hash, forged scope, malformed structural fa
     x=>x.secondHash='0'.repeat(64),x=>x.advice='APPROVE',x=>x.stable=false,x=>x.decision='HOLD',
   ]){const x=structuredClone(r);mutate(x);assert.throws(()=>auditReleaseProof(x));}
   for(const mutate of [
-    x=>x.sha=other,x=>x.run.id=0,x=>x.run.attempt=0,x=>x.run.updatedAt='bad',x=>x.run.workflowId=1,
+    x=>x.sha=other,x=>x.run.id=0,x=>x.run.attempt=0,x=>x.run.updatedAt='bad',x=>x.run.attemptUpdatedAt='bad',x=>x.run.workflowId=1,
     x=>x.analysis.id='bad key',x=>x.check.id=0,x=>x.check.appId=42,x=>x.check.completedAt='bad',
     x=>x.jobs.pop(),x=>x.jobs[1].id=x.jobs[0].id,x=>x.jobs[1].name='other',
     x=>x.jobs[1].completedAt='bad',x=>x.jobs[1].steps.pop(),x=>x.jobs[1].steps[0].number=0,
