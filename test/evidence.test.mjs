@@ -109,7 +109,7 @@ test('the evidence command verifies supplemental archives and retains both faile
   const {execFileSync}=await import('node:child_process');
   const {archiveFilesVerified,competitivePilots}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
   // Historical 28 plus 14 original-source repair HOLD receipt files.
-  assert.equal(archiveFilesVerified,42);
+  assert.equal(archiveFilesVerified,45);
   const held=readFileSync('runs/real-repair-2026-12-22/attempt1.jsonl','utf8').trim().split('\n').map(JSON.parse);
   assert.equal(held.find(r=>r.stage==='before').rows.filter(r=>r.pass).length,4);
   assert.equal(held.find(r=>r.stage==='after').rows.filter(r=>r.pass).length,8);

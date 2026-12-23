@@ -95,6 +95,7 @@ const additionalArchives = {
   'real-repair-2026-12-22-third': ['README.md','attempt3.jsonl','sonar-green.json'],
   'real-repair-2026-12-22-fourth': ['README.md','attempt4.jsonl','sonar-green.json'],
   'real-repair-2026-12-23-fifth': ['README.md','attempt5.jsonl','sonar-green.json'],
+  'checkpoint-repair-2026-12-23-first': ['README.md','events.jsonl','sonar.json'],
   'benchmark-2026-12-21': ['README.md','controlled.json'],
   'repair-2026-12-21': ['README.md','draft.jsonl','sources.json','candidate.jsonl'],
   'smoke-2026-12-20-50604695311': ['README.md','events.jsonl'],

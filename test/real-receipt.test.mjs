@@ -38,7 +38,7 @@ test('replays candidate and all control outputs; altered decision and output are
     const copy=structuredClone(rows);modify(copy);assert.throws(()=>auditRealReceipt(copy,source));
   }
 });
-test('reproduce both genuine live HOLDs without accepting either candidate as a draft',()=>{
+test('reproduce all five genuine live HOLDs without accepting any as a draft',()=>{
   const folder=new URL('../runs/',import.meta.url);
   const read=name=>readFileSync(new URL(name,folder),'utf8').trim().split('\n').map(JSON.parse);
   const first=read('real-repair-2026-12-22/attempt1.jsonl');
@@ -54,5 +54,23 @@ test('reproduce both genuine live HOLDs without accepting either candidate as a 
   assert.equal(first.find(r=>r.stage==='review').review,'REVIEW');
   assert.equal(second.find(r=>r.stage==='review').code,1);
   assert.throws(()=>auditRealReceipt(first,source));
-  assert.throws(()=>auditCompactReceipt(second,source,guardOptions));
+  const before=exercise(source);
+  for(const [file,code] of [
+    ['real-repair-2026-12-22-followup/attempt2.jsonl',1],
+    ['real-repair-2026-12-22-third/attempt3.jsonl',1],
+    ['real-repair-2026-12-22-fourth/attempt4.jsonl',3],
+    ['real-repair-2026-12-23-fifth/attempt5.jsonl',1]
+  ]) {
+    const held=read(file);
+    assert.deepEqual(held.map(r=>r.stage),['before','diagnosis','writer','after','review','decision']);
+    assert.ok(held.every((r,i)=>i===0||r.time>=held[i-1].time));
+    assert.deepEqual(held[0].passing,before.map(r=>r.pass));
+    assert.deepEqual(held[0].exits,before.map(r=>r.status));
+    assert.equal(held[1].code,0);assert.equal(guardOptions[held[2].guardCode],good);
+    assert.deepEqual(held[3].passing,replay.map(r=>r.pass));
+    assert.deepEqual(held[3].exits,replay.map(r=>r.status));
+    assert.equal(held[4].code,code);
+    assert.equal(held[5].draft,false);assert.equal(held[5].attempt,0);
+    assert.throws(()=>auditCompactReceipt(held,source,guardOptions));
+  }
 });

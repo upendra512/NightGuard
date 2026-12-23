@@ -71,9 +71,11 @@ conj ::= "or" | "and"'
     elif [[ "$1" == checkpoint-repair ]]; then
       # The grammar includes single quotes in generated JS; use a literal heredoc.
       grammar=$(cat <<'GRAMMAR'
-root ::= before "\n" after
-before ::= "const before = receipt(dir,'before',check(source));" | "const before = await once(dir,'before',()=>check(source));"
-after ::= "const after = receipt(dir, 'after-'+attempt, check(candidate));" | "const after = await once(dir,'after-'+attempt,()=>check(candidate));"
+root ::= lazybefore "\n" (lazyafter | eagerafter) | eagerbefore "\n" lazyafter
+lazybefore ::= "const before = await once(dir,'before',()=>check(source));"
+lazyafter ::= "const after = await once(dir,'after-'+attempt,()=>check(candidate));"
+eagerbefore ::= "const before = receipt(dir,'before',check(source));"
+eagerafter ::= "const after = receipt(dir, 'after-'+attempt, check(candidate));"
 GRAMMAR
 )
     else

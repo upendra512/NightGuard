@@ -34,6 +34,7 @@ test('authorizes only real resume proof and a separate approving reviewer',async
   for(const [writer,reviewer,probe,reason] of [
     [options[3],'KEEP',()=>good,'BASELINE_NOT_REPRODUCED'],
     ['INVALID','KEEP',()=>bad,'WRITER_UNAVAILABLE_OR_INVALID'],
+    [options[0],'KEEP',()=>bad,'WRITER_UNAVAILABLE_OR_INVALID'],
     [null,'KEEP',()=>bad,'WRITER_UNAVAILABLE_OR_INVALID'],
     [options[1],'KEEP',()=>bad,'RECOVERY_PROBE_FAILED'],
     [options[3],'REVIEW',bytes=>bytes===source?bad:good,'REVIEW_NOT_APPROVED'],

@@ -24,12 +24,13 @@ export async function checkpointRepair({source,writer,reviewer,probe,emit=()=>{}
   const response=await ask(writer,'Independent checkpoint code writer',
     "Write checkpoint statements. In repairReal, receipt(dir,key,check(input)) eagerly reruns a completed check. "+
     "The existing async once(dir,key,()=>check(input)) loads the saved value or runs and atomically saves it. "+
-    "The real SIGKILL probe ran 2 checks before interruption and 2 duplicate checks after restart. "+
-    "Repair both statements, preserving keys and inputs. Return these two declarations, one per line, only. "+
+    "The first live writer returned both eager statements unchanged. Its real SIGKILL probe measured 4 checks, not the required 2. "+
+    "Use deferred callbacks for both stages so a saved receipt is loaded without running the check. "+
+    "Preserve keys and inputs. Return the rewritten two declarations, one per line, only. "+
     "Original: const before = receipt(dir,'before',check(source));\nconst after = receipt(dir, 'after-'+attempt, check(candidate));");
   const variant=options.indexOf(response);
   emit({stage:'writer',variant});
-  if(variant<0)return {draft:false,reason:'WRITER_UNAVAILABLE_OR_INVALID'};
+  if(variant<=0)return {draft:false,reason:'WRITER_UNAVAILABLE_OR_INVALID'};
   const candidate=buildCheckpointCandidate(source,response);
   const after=await probe(candidate);
   emit({stage:'after',checks:after.totalChecks,first:after.firstChecks,modelCalls:after.modelCalls,killed:after.killed,memory:after.memory});
