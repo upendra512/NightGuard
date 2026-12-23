@@ -79,3 +79,7 @@ negative-control panel, and scope. A calibrated panel is not a published PR.
 ## Exact incident triage
 
 Use `npm run triage -- upendra512/NightGuard 51271248089 1` with a configured local Tirion model. See [incident triage](incident-triage.md). Failed attempts remain REVIEW, even when the agent agrees with a stage hint; a historical successful attempt is not release readiness.
+
+## Independently qualify the current main
+
+`npm run qualify` repeats the exact main, current CI attempt, required job steps and official Sonar app checks. Inspect the two snapshots and IDs; HOLD if any source differs. [Scope and output contract](release-proof.md). This live proof is separate from all archived shift durations and repair gates.

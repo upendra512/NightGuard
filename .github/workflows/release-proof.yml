@@ -1,0 +1,49 @@
+name: NightGuard release proof pilot
+on:
+  push:
+    branches: [nightguard-repair/release-proof]
+    paths: [scripts/qualify.mjs]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  proof:
+    if: github.repository == 'upendra512/NightGuard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Prove the exact qualified main with real Tirion and Omega
+        env:
+          NIGHTGUARD_GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/model.sh qualify --expected faadff04fe7475a5ecc38798cdae46bb02bc7883
+      - name: Negative control with a different formerly qualified SHA
+        if: always()
+        env:
+          NIGHTGUARD_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .nightguard/release-proof
+          set +e
+          npm run --silent qualify -- --expected d1f82e0ba85f923689589c2a23c252073e2272e6 > .nightguard/release-proof/negative.json
+          code=$?
+          set -e
+          cat .nightguard/release-proof/negative.json
+          test "$code" -eq 2
+      - name: Preserve exact proof and negative control
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-proof
+          path: .nightguard/release-proof
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

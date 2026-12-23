@@ -128,6 +128,7 @@ for i in {1..90}; do
       repair-arena) node scripts/repair-arena.mjs --live ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
       incident) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/incident.mjs --pilot ;;
+      qualify) shift; NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/qualify.mjs --agent "$@" ;;
       handover) shift; node scripts/handover.mjs "$@" ;;
       repair) shift; HOME="$original_home" NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/repair.mjs "$@" ;;
       *) NIGHTGUARD_GITHUB_TOKEN="$token" node src/shift.mjs "$@" ;;
