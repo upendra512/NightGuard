@@ -1,0 +1,172 @@
+{
+  "receipt": {
+    "schema": "nightguard-release-v1",
+    "repo": "upendra512/NightGuard",
+    "project": "upendra512_NightGuard",
+    "expected": "98ba219b9d66ca34a98be7fc781ee696ccbca1d3",
+    "startedAt": "2026-12-23T15:59:49.345Z",
+    "finishedAt": "2026-12-23T16:00:15.931Z",
+    "first": {
+      "status": "PROVEN",
+      "sha": "98ba219b9d66ca34a98be7fc781ee696ccbca1d3",
+      "run": {
+        "id": 51374882081,
+        "attempt": 1,
+        "updatedAt": "2026-12-23T15:58:38Z",
+        "workflowId": 458338465,
+        "attemptUpdatedAt": "2026-12-23T15:58:39Z"
+      },
+      "jobs": [
+        {
+          "name": "verify (22.18.0)",
+          "id": 158729100211,
+          "completedAt": "2026-12-23T15:57:07Z",
+          "steps": [
+            {
+              "name": "Verify repository runtime pin against its engine requirement",
+              "number": 5
+            },
+            {
+              "name": "Compatibility tests (Node 22)",
+              "number": 6
+            },
+            {
+              "name": "Verify the original evidence and continuous shift duration",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "name": "verify (24.x)",
+          "id": 158729099744,
+          "completedAt": "2026-12-23T15:57:25Z",
+          "steps": [
+            {
+              "name": "Verify repository runtime pin against its engine requirement",
+              "number": 5
+            },
+            {
+              "name": "Compatibility tests and native LCOV (Node 24)",
+              "number": 7
+            },
+            {
+              "name": "Publish coverage",
+              "number": 8
+            },
+            {
+              "name": "Verify the original evidence and continuous shift duration",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "name": "sonarqube",
+          "id": 158730318987,
+          "completedAt": "2026-12-23T15:58:38Z",
+          "steps": [
+            {
+              "name": "Require LCOV report",
+              "number": 4
+            },
+            {
+              "name": "Analyze and enforce quality gate",
+              "number": 6
+            }
+          ]
+        }
+      ],
+      "analysis": {
+        "id": "309c6acb-4c1b-428d-9b50-0b71b876fece"
+      },
+      "check": {
+        "id": 158731126663,
+        "completedAt": "2026-12-23T15:58:31Z",
+        "appId": 12526
+      }
+    },
+    "second": {
+      "status": "PROVEN",
+      "sha": "98ba219b9d66ca34a98be7fc781ee696ccbca1d3",
+      "run": {
+        "id": 51374882081,
+        "attempt": 1,
+        "updatedAt": "2026-12-23T15:58:38Z",
+        "workflowId": 458338465,
+        "attemptUpdatedAt": "2026-12-23T15:58:39Z"
+      },
+      "jobs": [
+        {
+          "name": "verify (22.18.0)",
+          "id": 158729100211,
+          "completedAt": "2026-12-23T15:57:07Z",
+          "steps": [
+            {
+              "name": "Verify repository runtime pin against its engine requirement",
+              "number": 5
+            },
+            {
+              "name": "Compatibility tests (Node 22)",
+              "number": 6
+            },
+            {
+              "name": "Verify the original evidence and continuous shift duration",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "name": "verify (24.x)",
+          "id": 158729099744,
+          "completedAt": "2026-12-23T15:57:25Z",
+          "steps": [
+            {
+              "name": "Verify repository runtime pin against its engine requirement",
+              "number": 5
+            },
+            {
+              "name": "Compatibility tests and native LCOV (Node 24)",
+              "number": 7
+            },
+            {
+              "name": "Publish coverage",
+              "number": 8
+            },
+            {
+              "name": "Verify the original evidence and continuous shift duration",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "name": "sonarqube",
+          "id": 158730318987,
+          "completedAt": "2026-12-23T15:58:38Z",
+          "steps": [
+            {
+              "name": "Require LCOV report",
+              "number": 4
+            },
+            {
+              "name": "Analyze and enforce quality gate",
+              "number": 6
+            }
+          ]
+        }
+      ],
+      "analysis": {
+        "id": "309c6acb-4c1b-428d-9b50-0b71b876fece"
+      },
+      "check": {
+        "id": 158731126663,
+        "completedAt": "2026-12-23T15:58:31Z",
+        "appId": 12526
+      }
+    },
+    "firstHash": "4119c2d0bf86aca688db0dcb32efffdca84d9fe900f20e2884e566905bac325f",
+    "secondHash": "4119c2d0bf86aca688db0dcb32efffdca84d9fe900f20e2884e566905bac325f",
+    "advice": "NOT_REQUESTED",
+    "stable": true,
+    "decision": "READY"
+  },
+  "recalled": null
+}

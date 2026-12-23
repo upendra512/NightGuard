@@ -1,0 +1,21 @@
+
+> @upendra512/nightguard@0.1.0 gate
+> node scripts/gate.mjs
+
+{
+  "checkedAt": "2026-12-23T15:59:39.366Z",
+  "repo": "upendra512/NightGuard",
+  "branch": "main",
+  "sha": "98ba219b9d66ca34a98be7fc781ee696ccbca1d3",
+  "ci": "success",
+  "project": "upendra512_NightGuard",
+  "dashboard": "https://sonarcloud.io/project/overview?id=upendra512_NightGuard",
+  "gate": {
+    "status": "PASS",
+    "analyzed": "98ba219b9d66ca34a98be7fc781ee696ccbca1d3",
+    "analysisId": "309c6acb-4c1b-428d-9b50-0b71b876fece"
+  },
+  "finalSha": "98ba219b9d66ca34a98be7fc781ee696ccbca1d3",
+  "stable": true,
+  "ready": true
+}

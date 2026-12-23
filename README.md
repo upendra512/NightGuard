@@ -187,3 +187,38 @@ Three controlled GitHub-transport interruption scenarios recover without
 duplicate completed mutations. These are short tests with actual process
 termination and a simulated transport, not extra overnight work or successful
 autonomous third-party repair PRs. Keep release qualification tied to main.
+
+### Pinned real-repository transaction-counter repair (separate experimental branch)
+
+See [first live held receipt](runs/2026-12-23-tx-type-repair-51375575204/README.md):
+the live Tirion writer improved a Bitcoin Optech fork's exact shell counter from
+3/8 to 8/8 cases, but independent model review mispredicted the old count.
+No repair was published from that failed attempt. A separate reviewer protocol
+retains that original dissent, explicitly distinguishes substring from whole-line
+grep semantics, and requires six independent real command-output predictions
+(including the original challenge). The original threshold has not been relaxed.
+This experiment is separate from the qualified release and the historical overnight shifts.
+
+The [second live review](runs/2026-12-23-tx-type-rereview-51377125219/README.md)
+matched just 1/6 predictions and also returned HOLD. No third review or
+publication is attempted for that candidate. Both model failures are retained.
+
+### Distinct background-worker exit-status defect
+
+The same pinned real source has an independent defect: bare Bash `wait`
+without operands masks nonzero child exit statuses. A separate bounded
+repair pilot collects every PID and tests exit status **and** completion
+count using actual background processes (no full Bitcoin node). It requires
+an agent-selected one-line wait statement that preserves any prior failure,
+all seven cases passing, an independent larger-model prediction on three
+held-out process outcomes, and durable Omega recall. A failed model
+prediction or any regression must hold publication. No prior review is
+reclassified by this separate experiment.
+
+The [first worker-status run](runs/2026-12-23-worker-status-51379342081/README.md)
+held, because the 1.5B writer selected a fail-fast wait and completed only
+one of three workers before the parent failed. The bounded escalation
+reuses that actual counterexample and an individually SHA-pinned 7B writer
+and distinct 3B reviewer. All original tests, review challenge and
+memory requirements remain unchanged. No candidate is published merely
+because an operator can reproduce a local passing alternative.

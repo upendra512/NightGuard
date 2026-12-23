@@ -1,0 +1,3 @@
+# PR #14 initial quality gate
+
+Exact head `8227f02648b804391c5148f369e7db838f917d1a` had both matrix jobs green and Sonar PASS, 80.2% new-code coverage, 0 hotspots and 0.0% duplication. One Sonar `shell:S7688` code smell was in the pristine third-party Bash reference snapshot (source hash pinned). The snapshot was relocated byte-for-byte from examples to a `.txt` test fixture; its actual script is not NightGuard-maintained code. The original issue is retained in issues.json, the source blob and SHA-256 are unchanged, and neither scanner configuration nor gate thresholds were modified. See https://github.com/upendra512/NightGuard/runs/158739726967.

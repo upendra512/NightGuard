@@ -11,6 +11,8 @@ import { auditReleaseProof } from '../src/release-proof.mjs';
 import { auditContext } from './sonar-context-pilot.mjs';
 import { materialize,proposals,FIRST_ATTEMPT_HASH,verifiedFeedback } from './draft-publication-pilot.mjs';
 import { auditHeldPublication,auditOperatorRecovery } from '../src/publication-receipt.mjs';
+import { heldDir,recoverHeldCandidate,auditHeldReReview } from '../src/tx-type-rereview.mjs';
+import { heldWorkerDir,auditWorkerHold } from '../src/worker-escalation.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root));
@@ -97,6 +99,11 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  '2026-12-23-worker-status-51379342081': ['README.md','events.jsonl','github-log-events.txt','source.json'],
+  '2026-12-23-tx-type-rereview-51377125219': ['README.md','events.jsonl','github-log-events.txt','source.json'],
+  '2026-12-23-tx-type-pr14-initial-quality': ['README.md','check.json','issues.json'],
+  '2026-12-23-tx-type-repair-51375575204': ['README.md','events.jsonl','github-log-events.txt','source.json'],
+  'pr13-postmerge-2026-12-23': ['README.md','automatic-smoke.jsonl','fresh-smoke.jsonl','fresh-smoke-source.json','merge-and-checks.json','ng13-main-gate.json','ng13-qualify.json','ng13-wrong-sha.json','protected-blobs.json'],
   'draft-publication-2026-12-23-first': ['README.md','events.jsonl'],
   'draft-publication-2026-12-23-retry': ['README.md','events.jsonl'],
   'draft-publication-2026-12-23-operator': ['README.md','probe.json','candidate.mjs.txt'],
@@ -131,6 +138,42 @@ const additionalArchives = {
 };
 const archiveFilesVerified = Object.entries(additionalArchives).reduce((count,[dir,files]) =>
   count + verifyManifest(read,'runs/'+dir,files),0);
+const readRows = path => read(path).toString().trim().split('\n').map(JSON.parse);
+const txSource=read('test/fixtures/tx-type-original.sh.txt').toString();
+const heldTxRows=readRows(heldDir+'/events.jsonl');
+const heldTxCandidate=recoverHeldCandidate(heldTxRows,txSource);
+const txRepairProof={initial:'HOLD',before:3,after:8,candidateHash:heldTxCandidate.hash,
+  firstReview:[heldTxRows[3].candidate,heldTxRows[3].baseline],published:false,
+  second:auditHeldReReview(readRows('runs/2026-12-23-tx-type-rereview-51377125219/events.jsonl'),heldTxRows,txSource)};
+const workerHeldProof=auditWorkerHold(readRows(heldWorkerDir+'/events.jsonl'),txSource);
+const postmergeFolder='runs/pr13-postmerge-2026-12-23/';
+const postmergeSha='98ba219b9d66ca34a98be7fc781ee696ccbca1d3';
+const postmergeMetadata=JSON.parse(read(postmergeFolder+'merge-and-checks.json'));
+assert.equal(postmergeMetadata.merge.sha,postmergeSha);
+assert.equal(postmergeMetadata.merge.changed,0);
+assert.equal(postmergeMetadata.merge.preservedHistoricalBlobs,136);
+assert.equal(JSON.parse(read(postmergeFolder+'protected-blobs.json')).length,136);
+const positive=JSON.parse(read(postmergeFolder+'ng13-qualify.json')).receipt;
+const negative=JSON.parse(read(postmergeFolder+'ng13-wrong-sha.json')).receipt;
+assert.deepEqual(auditReleaseProof(positive),{ready:true,sha:postmergeSha});
+assert.deepEqual(auditReleaseProof(negative),{ready:false,sha:null});
+const automaticSmoke=readRows(postmergeFolder+'automatic-smoke.jsonl');
+const postCiSmoke=readRows(postmergeFolder+'fresh-smoke.jsonl');
+function auditPostmergeSmoke(journal,expected) {
+  assert.deepEqual(journal.map(r=>r.event),['start','sweep-start','observation','sweep-end','sweep-start','observation','sweep-end','finish']);
+  assert.ok(journal.every((r,i)=>Number.isFinite(Date.parse(r.time))&&(i===0||r.time>=journal[i-1].time)&&r.revision===postmergeSha));
+  const observed=journal.filter(r=>r.event==='observation');
+  assert.deepEqual(observed.map(r=>[r.decision,r.ci,r.gate]),[expected,expected]);
+  assert.ok(observed.every(r=>r.ok&&r.sha===postmergeSha&&!r.changed&&!r.incomplete&&r.updates===0&&
+    r.packages.length===4&&r.packages.every(p=>p.current===p.latest&&p.change==='current')));
+  assert.equal(journal.at(-1).attempts,2);
+  assert.equal(journal.at(-1).successes,2);
+  return observed;
+}
+auditPostmergeSmoke(automaticSmoke,['REVIEW','pending','STALE']);
+const freshRows=auditPostmergeSmoke(postCiSmoke,['KEEP','success','PASS']);
+assert.ok(freshRows.every(r=>r.analysisId===positive.first.analysis.id&&r.analyzed===postmergeSha&&r.ciReconciled));
+const postmergeProof={sha:postmergeSha,ready:true,wrongSha:'HOLD',automatic:['REVIEW','REVIEW'],fresh:['KEEP','KEEP']};
 const publicationBaseline=read('test/fixtures/draft-publication-baseline.txt').toString();
 const invalidPublication=materialize(publicationBaseline,proposals[2]);
 const firstPublication=read('runs/draft-publication-2026-12-23-first/events.jsonl').toString();
@@ -287,6 +330,9 @@ console.log(
       secondShift,
       archiveFilesVerified,
       draftPublication,
+      postmergeProof,
+      txRepairProof,
+      workerHeldProof,
       contextPilot,
       contextPanel,
       baselineSmoke: {observations:baselineRows.length, decisions:baselineRows.map(row=>row.decision), sha:baselineSources.headSha},

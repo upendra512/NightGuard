@@ -1,0 +1,85 @@
+{
+  "repo": "upendra512/NightGuard",
+  "workflowRun": 51375575204,
+  "job": 158731558797,
+  "head": "f0c57742add142b8a748458151f81b8e15b4268f",
+  "attempt": 1,
+  "artifacts": [
+    {
+      "id": 17679598878,
+      "name": "tx-type-repair",
+      "size_in_bytes": 539,
+      "url": "https://api.github.com/repos/upendra512/NightGuard/actions/artifacts/17679598878",
+      "archive_download_url": "https://api.github.com/repos/upendra512/NightGuard/actions/artifacts/17679598878/zip",
+      "expired": false,
+      "created_at": "2026-12-23T16:03:13Z",
+      "expires_at": "2027-01-06T16:03:12Z",
+      "updated_at": "2026-12-23T16:03:13Z",
+      "digest": "sha256:ef4ad1c00992610e3d5ac7cd69064501174f85cca10d5847f5417f4c6e2e0bc4",
+      "workflow_run": {
+        "id": 51375575204,
+        "repository_id": 1501076376,
+        "head_repository_id": 1501076376,
+        "head_branch": "nightguard-repair/tx-type-counter",
+        "head_sha": "f0c57742add142b8a748458151f81b8e15b4268f"
+      }
+    }
+  ],
+  "jobSteps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Tirion strong writer and independent count prediction through Omega",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 5
+    },
+    {
+      "name": "Preserve all live receipts",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 11
+    },
+    {
+      "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13
+    }
+  ],
+  "archive": "Reconstructed verbatim JSON events from completed hosted log; GitHub digest metadata, artifact ZIP not downloaded."
+}
