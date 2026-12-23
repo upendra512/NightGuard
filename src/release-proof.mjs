@@ -93,7 +93,10 @@ async function snapshot({get,token,expected}) {
     stage='CI_ATTEMPT';
     const path='/actions/runs/'+run.id+'/attempts/'+run.attempt;
     const exact=runIdentity(await read(path),sha);
-    if (JSON.stringify(run)!==JSON.stringify(exact)) throw Error('Attempt moved');
+    // The list and attempt APIs may update their metadata independently.
+    // Validate the same immutable identity (and independently successful state)
+    // on both endpoints, then preserve and recheck each timestamp separately.
+    if (run.id!==exact.id || run.attempt!==exact.attempt) throw Error('Attempt moved');
     stage='CI_JOBS';
     const jobs=normalizeJobs(await read(path+'/jobs',{per_page:'100'}),sha,run);
     stage='SONAR_ANALYSIS';
@@ -104,10 +107,12 @@ async function snapshot({get,token,expected}) {
     const check=officialIdentity(await read('/commits/'+sha+'/check-runs',
       {check_name:'SonarCloud Code Analysis',filter:'latest'}),sha);
     stage='FINAL_RUN';
-    if (JSON.stringify(await listing())!==JSON.stringify(run)) throw Error('Workflow moved');
+    if (JSON.stringify(await listing())!==JSON.stringify(run) ||
+        JSON.stringify(runIdentity(await read(path),sha))!==JSON.stringify(exact))
+      throw Error('Workflow or attempt moved');
     stage='FINAL_HEAD';
     if ((await read('/commits/main'))?.sha!==sha) throw Error('Main moved');
-    return {status:'PROVEN',sha,run,jobs,analysis:{id:analysis.analysisId},check};
+    return {status:'PROVEN',sha,run:{...run,attemptUpdatedAt:exact.updatedAt},jobs,analysis:{id:analysis.analysisId},check};
   } catch {
     return {status:'HOLD',...(sha ? {sha}:{}),blocker:stage};
   }
@@ -117,6 +122,7 @@ function proven(value, expected) {
   if (value?.status !== 'PROVEN' || !isRevision(value.sha) ||
       (expected!==null && value.sha!==expected) || !positive(value.run?.id) ||
       !positive(value.run?.attempt) || !time(value.run?.updatedAt) ||
+      (value.run.attemptUpdatedAt!==undefined && !time(value.run.attemptUpdatedAt)) ||
       value.run?.workflowId!==workflowId || !isAnalysisId(value.analysis?.id) ||
       !positive(value.check?.id) || value.check?.appId!==12526 || !time(value.check?.completedAt) ||
       !Array.isArray(value.jobs) || value.jobs.length!==jobNames.length ||

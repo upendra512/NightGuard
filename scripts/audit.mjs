@@ -94,6 +94,7 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  'release-attempt-2026-12-23': ['README.md','initial-hold.json','corrected-ready.json','sources.json','gate.json','smoke-events.jsonl','smoke-source.json'],
   'release-proof-2026-12-23': ['README.md','receipts.json','local.json','sources.json'],
   'incident-triage-2026-12-23': ['README.md','events.jsonl','sources.json','quality-failure.json'],
   'final-main-smoke-2026-12-23': ['README.md','events.jsonl','sources.json'],
@@ -138,6 +139,32 @@ assert.deepEqual(hostedRelease.positive.receipt.first,localRelease.positive.rece
 assert.equal(hostedRelease.positive.recalled,true);
 const releaseProof={ready:true,wrongSha:'HOLD',advice:hostedRelease.positive.receipt.advice,recalled:hostedRelease.positive.recalled,
   sha:releaseSources.observedSha,independentlyMatched:true};
+const attemptFolder='runs/release-attempt-2026-12-23/';
+const initialAttempt=JSON.parse(read(attemptFolder+'initial-hold.json')).receipt;
+const correctedAttempt=JSON.parse(read(attemptFolder+'corrected-ready.json')).receipt;
+const attemptSources=JSON.parse(read(attemptFolder+'sources.json'));
+const attemptGate=JSON.parse(read(attemptFolder+'gate.json'));
+const attemptSmoke=JSON.parse(read(attemptFolder+'smoke-source.json'));
+const attemptObservations=read(attemptFolder+'smoke-events.jsonl').toString().trim().split('\n').map(JSON.parse);
+assert.deepEqual(auditReleaseProof(initialAttempt),{ready:false,sha:null});
+assert.equal(initialAttempt.first.blocker,'CI_ATTEMPT');
+assert.equal(initialAttempt.second.blocker,'CI_ATTEMPT');
+assert.deepEqual(auditReleaseProof(correctedAttempt),{ready:true,sha:initialAttempt.expected});
+assert.equal(correctedAttempt.first.run.updatedAt,attemptSources.listing.observed.updated_at);
+assert.equal(correctedAttempt.first.run.attemptUpdatedAt,attemptSources.attempt.observed.updated_at);
+assert.equal(correctedAttempt.first.run.id,attemptSources.attempt.observed.id);
+assert.equal(correctedAttempt.first.run.attempt,attemptSources.attempt.observed.run_attempt);
+assert.equal(attemptGate.ready,true);
+assert.equal(attemptGate.sha,initialAttempt.expected);
+assert.equal(attemptGate.gate.analysisId,correctedAttempt.first.analysis.id);
+assert.equal(attemptSmoke.headSha,initialAttempt.expected);
+assert.equal(attemptObservations.length,attemptSmoke.events);
+assert.ok(attemptObservations.every(r=>r.revision===attemptSmoke.headSha));
+const attemptDecisions=attemptObservations.filter(r=>r.event==='observation');
+assert.deepEqual(attemptDecisions.map(r=>[r.ok,r.decision,r.ci,r.gate]),[[true,'REVIEW','pending','STALE'],[true,'REVIEW','pending','STALE']]);
+assert.equal(attemptObservations.at(-1).attempts,2);
+assert.equal(attemptObservations.at(-1).successes,2);
+const releaseAttempt={initial:'HOLD',corrected:'READY',sha:initialAttempt.expected,observations:2};
 const incidentFolder = 'runs/incident-triage-2026-12-23/';
 const incidentRows = read(incidentFolder+'events.jsonl').toString().trim().split('\n').map(JSON.parse);
 const incidentSources = JSON.parse(read(incidentFolder+'sources.json'));
@@ -191,6 +218,7 @@ console.log(
       liveArena,
       incidentTriage,
       releaseProof,
+      releaseAttempt,
       competitivePilots: attempts,
     },
     null,

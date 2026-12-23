@@ -1,0 +1,22 @@
+{
+  "run": 51347102191,
+  "attempt": 1,
+  "headSha": "4ae001fbfba8c9384c69c8ff13e707d4fc0125b2",
+  "conclusion": "success",
+  "workflowStart": "2026-12-23T13:44:15Z",
+  "workflowEnd": "2026-12-23T13:46:33Z",
+  "job": 158632873463,
+  "artifact": [
+    {
+      "id": 17668726938,
+      "name": "observations-smoke",
+      "digest": "sha256:5fb4958b9e44aad28ae7d98db7a1590c92a0b3a9b1e1a53141a731e96e332b1d",
+      "size": 1549
+    }
+  ],
+  "receiptSource": "complete timestamped JSON events from job log; ZIP digest is GitHub-reported, bytes not downloaded",
+  "events": 8,
+  "attempts": 2,
+  "successes": 2,
+  "elapsedMs": 103772
+}
