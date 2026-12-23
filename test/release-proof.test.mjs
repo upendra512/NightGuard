@@ -134,6 +134,9 @@ test('require current exact Sonar analysis and official exact app identity',asyn
     c=>c.details_url='https://sonarcloud.io/dashboard?id=other&branch=main',
     c=>c.details_url='https://sonarcloud.io/dashboard?id='+releaseProject+'&branch=other',
     c=>c.details_url='https://sonarcloud.io/dashboard?id='+releaseProject+'&branch=main&pullRequest=1',
+    c=>c.details_url='https://sonarcloud.io/dashboard?id='+releaseProject+'&id=other&branch=main',
+    c=>c.details_url='https://sonarcloud.io/dashboard?id='+releaseProject+'&branch=main&branch=other',
+    c=>c.details_url='https://sonarcloud.io/dashboard?id='+releaseProject+'&id='+releaseProject+'&branch=main',
   ]){
     const r=await inspect({get:mock((key,data)=>{if(key==='official')change(data.check_runs[0]);})});
     assert.equal(r.first.blocker,'SONAR_APP');assert.equal(r.decision,'HOLD');

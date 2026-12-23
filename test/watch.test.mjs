@@ -330,6 +330,9 @@ test('only the official Sonar check on the same revision and branch can resolve 
     { name: 'Other' },
     { details_url: 'https://sonarcloud.io/dashboard?id=key&branch=test' },
     { details_url: 'https://sonarcloud.io/dashboard?id=other&branch=main' },
+    { details_url: 'https://sonarcloud.io/dashboard?id=key&id=other&branch=main' },
+    { details_url: 'https://sonarcloud.io/dashboard?id=key&branch=main&branch=test' },
+    { details_url: 'https://sonarcloud.io/dashboard?id=key&branch=main&pullRequest=4' },
   ]) {
     const get = (url, opts) =>
       new URL(url).pathname.endsWith('/check-runs')
