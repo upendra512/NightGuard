@@ -36,3 +36,11 @@ and a fresh Omega file-memory instance recalls those records. A model mismatch
 or incomplete source remains visible and causes pilot exit 2. These fixed
 cases are not a statistically representative model benchmark or new overnight
 duration.
+
+The initial PR #9 gate failed with a high reliability issue
+([official finding](https://sonarcloud.io/project/issues?pullRequest=9&open=AaKiCY9kyhlVb78T72zB&id=upendra512_NightGuard)):
+implicit sort order of agent hints (src/incident.mjs line 103). The correction
+orders hints by the explicit closed taxonomy, uses a direct SHA-256 digest,
+and adds offline receipt and summary validation, including adversarial
+tampering, duplicate identity and inconsistent status tests. No gate setting
+or scoring condition was changed.

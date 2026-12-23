@@ -1,8 +1,9 @@
 import { githubReader } from './github.mjs';
 import { isRevision } from './sonar.mjs';
-import { digest } from './repair.mjs';
+import { createHash } from 'node:crypto';
 import { runAgent } from '@future-agi/omega-sdk';
 
+const digest = value => createHash('sha256').update(value).digest('hex');
 export const categories = Object.freeze(['PIN','TEST','QUALITY','AGENT','ARTIFACT','SETUP','OTHER','MULTIPLE','WAIT','NO_FAILURE']);
 const actions = Object.freeze({
   PIN: 'Inspect the runtime requirement and exact pin; rehearse a bounded candidate before CI.',
@@ -100,7 +101,7 @@ async function retrieve(target, get, token) {
 }
 async function routeAdvice(model, receipt) {
   const hints = receipt.jobs.flatMap(job=>job.failed.map(step=>step.hint));
-  const unique = [...new Set(hints)].sort();
+  const unique = categories.filter(hint=>hints.includes(hint));
   const prompt = 'Classify a CI attempt using ONLY these normalized facts. ' +
     'If not completed choose WAIT. If multiple distinct failed-stage hints choose MULTIPLE. ' +
     'If one hint choose that exact hint. If no hints and run successful with at least one successful job choose NO_FAILURE. Otherwise OTHER. ' +
@@ -131,4 +132,63 @@ export async function investigateIncident({target,model,get=fetch,token}) {
     decision:category==='NO_FAILURE' && advice===category && stable?'OBSERVED_SUCCESS':'REVIEW',
     action:stable?actions[category]:'Attempt changed or could not be rechecked; inspect before acting.',
   };
+}
+
+// Offline audit validates the closed receipt, not the authenticity of an
+// arbitrary external journal. Source corroboration is a separate operation.
+export function auditIncidentReport(result) {
+  const target = validateIncident(result.target);
+  const fail = () => { throw Error('Incident receipt failed validation'); };
+  if (result.schema !== 'nightguard-incident-v1' || typeof result.stable !== 'boolean' ||
+      !categories.includes(result.category)) fail();
+  const e = result.evidence;
+  if (e === undefined) {
+    if (result.evidenceHash !== undefined || result.stable || result.category !== 'OTHER' ||
+        result.advice !== 'NOT_RUN' || result.decision !== 'REVIEW' ||
+        result.action !== 'Run or job evidence unavailable/mismatched; inspect the source.') fail();
+    return target;
+  }
+  if (e.repo !== target.repo || e.run !== target.run || e.attempt !== target.attempt ||
+      !isRevision(e.sha) || !validStatus(e.status,e.conclusion) ||
+      typeof e.updatedAt !== 'string' || !Number.isFinite(Date.parse(e.updatedAt)) ||
+      !Array.isArray(e.jobs) || e.jobs.length > 32 || (e.status === 'completed' && !e.jobs.length)) fail();
+  const ids = new Set();
+  for (const j of e.jobs) {
+    if (!positive(j.id) || ids.has(j.id) || !validStatus(j.status,j.conclusion) ||
+        (e.status === 'completed' && j.status !== 'completed') ||
+        !Array.isArray(j.failed) || j.failed.length > 100) fail();
+    ids.add(j.id);
+    const numbers = new Set();
+    for (const s of j.failed) {
+      if ((!positive(s.number) && !(s.number === null && s.hint === 'OTHER' && j.failed.length === 1)) ||
+          numbers.has(s.number) || !['PIN','TEST','QUALITY','AGENT','ARTIFACT','SETUP','OTHER'].includes(s.hint)) fail();
+      numbers.add(s.number);
+    }
+    if (j.status === 'completed' && !['success','skipped','neutral'].includes(j.conclusion) && !j.failed.length) fail();
+  }
+  if (result.evidenceHash !== digest(JSON.stringify(e)) || result.category !== classifyIncident(e) ||
+      ![...categories,'INVALID','UNAVAILABLE'].includes(result.advice)) fail();
+  const expected = result.stable && result.category === 'NO_FAILURE' && result.advice === result.category
+    ? 'OBSERVED_SUCCESS' : 'REVIEW';
+  if (result.decision !== expected ||
+      result.action !== (result.stable ? actions[result.category] : 'Attempt changed or could not be rechecked; inspect before acting.')) fail();
+  return target;
+}
+
+export function auditIncidentJournal(rows, targets) {
+  if (!Array.isArray(rows) || rows.length !== targets.length+1 ||
+      rows.some((r,i)=>typeof r.time !== 'string' || !Number.isFinite(Date.parse(r.time)) ||
+      (i > 0 && Date.parse(r.time) < Date.parse(rows[i-1].time)))) throw Error('Incomplete incident journal');
+  const results = rows.slice(0,-1).map((r,i)=>{
+    if (r.stage !== 'incident') throw Error('Missing incident event');
+    const target = auditIncidentReport(r.result);
+    if (JSON.stringify(target) !== JSON.stringify(targets[i])) throw Error('Unexpected incident target');
+    return r.result;
+  });
+  const summary = rows.at(-1);
+  const expected = {stable:results.filter(r=>r.stable).length,matched:results.filter(r=>r.category===r.advice).length,
+    reviewed:results.filter(r=>r.decision==='REVIEW').length,total:results.length};
+  if (summary.stage !== 'summary' || typeof summary.recalled !== 'boolean' ||
+      Object.entries(expected).some(([key,value])=>summary[key]!==value)) throw Error('Inconsistent incident summary');
+  return {...expected,recalled:summary.recalled};
 }

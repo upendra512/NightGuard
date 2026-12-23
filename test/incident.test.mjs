@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { investigateIncident, validateIncident, normalizeReceipt, classifyIncident, categories } from '../src/incident.mjs';
+import { investigateIncident, validateIncident, normalizeReceipt, classifyIncident, categories, auditIncidentReport, auditIncidentJournal } from '../src/incident.mjs';
 import { normalizeIncident } from '../src/provider.mjs';
 import { parseTarget, pilot, pilotTargets } from '../scripts/incident.mjs';
 import { digest } from '../src/repair.mjs';
@@ -139,6 +139,41 @@ test('pilot retains three controlled exact cases and real Omega memory recall wi
   const replies=['AGENT','QUALITY','NO_FAILURE'];let calls=0;
   const summary=await pilot({model:model(()=>replies[calls++]),get,dir,emit:r=>results.push(r)});
   assert.deepEqual(summary,{stable:3,matched:3,reviewed:2,total:3,recalled:true});
+  assert.deepEqual(auditIncidentJournal(results,pilotTargets),summary);
+  for(const mutate of [
+    r=>r[0].result.decision='OBSERVED_SUCCESS',
+    r=>r[0].result.category='NO_FAILURE',
+    r=>r[0].result.evidenceHash='0'.repeat(64),
+    r=>r[0].result.evidence.jobs[0].failed[0].hint='NO_FAILURE',
+    r=>r[0].result.target.attempt=2,
+    r=>r[0].result.action='waive gate',
+    r=>r[0].time='invalid',
+    r=>r.at(-1).matched=0,
+    r=>r.at(-1).recalled='yes',
+    r=>r[0].stage='summary',
+    r=>r.pop(),
+  ]) {const copy=structuredClone(results);mutate(copy);assert.throws(()=>auditIncidentJournal(copy,pilotTargets));}
   assert.deepEqual(readFileSync(join(dir,'events.jsonl'),'utf8').trim().split('\n').map(JSON.parse),results);
   await assert.rejects(pilot({model:model('OTHER'),get,dir}),/EEXIST/);
+});
+
+test('offline incident audit rejects forged structural evidence, uncertainty and duplicate identities',async()=>{
+  const result=await investigateIncident({target,model:model('QUALITY'),get:transport()});
+  assert.deepEqual(auditIncidentReport(result),target);
+  const unavailable=await investigateIncident({target,model:model('QUALITY'),get:async()=>{throw Error('offline')}});
+  assert.deepEqual(auditIncidentReport(unavailable),target);
+  const uncertain=await investigateIncident({target,model:model('QUALITY'),get:transport(target,run(),listing(job()),{change:true})});
+  assert.deepEqual(auditIncidentReport(uncertain),target);
+  for(const mutate of [
+    r=>r.schema='other',r=>r.stable='true',r=>r.evidence.repo='other/repo',
+    r=>r.evidence.sha='bad',r=>r.evidence.updatedAt='bad',r=>r.evidence.jobs=[],
+    r=>r.evidence.jobs.push(r.evidence.jobs[0]),r=>r.evidence.jobs[0].id=0,
+    r=>r.evidence.jobs[0].status='queued',r=>r.evidence.jobs[0].failed=[],
+    r=>r.evidence.jobs[0].failed[0].number=-1,
+    r=>r.evidence.jobs[0].failed.push(r.evidence.jobs[0].failed[0]),
+    r=>r.advice='approve everything',
+  ]) { const copy=structuredClone(result);mutate(copy);copy.evidenceHash=digest(JSON.stringify(copy.evidence));assert.throws(()=>auditIncidentReport(copy)); }
+  for(const mutate of [r=>r.stable=true,r=>r.advice='NO_FAILURE',r=>r.evidenceHash='forged',r=>r.action='unknown']){
+    const copy=structuredClone(unavailable);mutate(copy);assert.throws(()=>auditIncidentReport(copy));
+  }
 });
