@@ -1,0 +1,17 @@
+{
+  "run": 51269223985,
+  "job": 158369716000,
+  "headSha": "d1f82e0ba85f923689589c2a23c252073e2272e6",
+  "runUrl": "https://github.com/upendra512/NightGuard/actions/runs/51269223985",
+  "ci": "https://github.com/upendra512/NightGuard/actions/runs/51269226225",
+  "sonarCheck": "https://github.com/upendra512/NightGuard/runs/158370774422",
+  "analysisId": "8fc9033a-a482-4d6a-b932-58ec4c778a6b",
+  "artifact": {
+    "name": "observations-smoke",
+    "id": 17635673582,
+    "digest": "sha256:b12b952b1d3da4e8d42d6de2e77da897f76c4f826bbb31ae9740bd275bbb2ca6",
+    "bytes": 1635,
+    "expiresAt": "2027-01-06T06:50:31Z"
+  },
+  "method": "Timestamped JSON events reconstructed from completed GitHub job log; artifact metadata verified, ZIP not downloaded."
+}

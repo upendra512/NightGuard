@@ -25,8 +25,7 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 From a fresh checkout, `npm ci --ignore-scripts && npm run judge` reproduces
 the tests, evidence audit and controlled benchmark. `npm run gate` verifies
 current main online. The arena executes real Python samples; its controlled
-unit tests are not an inference benchmark. The new live arena is a separate
-read-only experiment and does not retroactively approve an earlier HOLD.
+unit tests are not an inference benchmark. The [new live arena](runs/repair-arena-2026-12-23-live/README.md) is a separate read-only experiment: the Tirion writer selected the unique valid guard, the separate reviewer matched 2/3 fixed challenges, and Omega recalled the panel. Final HOLD; we did not overwrite dissent or publish a target PR.
 
 ## Explore the verified repair workflow
 

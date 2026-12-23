@@ -1,0 +1,17 @@
+{
+  "run": 51271248089,
+  "job": 158376350571,
+  "headSha": "f29fb084f7a043d631b8eff3302cb03de4803456",
+  "workflowConclusion": "failure",
+  "processExit": 2,
+  "artifact": {
+    "id": 17635469474,
+    "name": "repair-arena",
+    "size": 5039,
+    "digest": "sha256:484391f07a95f4a15a340cb61270f3cdc3c2c533d50161a226667ae3f310c7f4",
+    "createdAt": "2026-12-23T07:06:06Z",
+    "expiresAt": "2027-01-06T07:06:05Z"
+  },
+  "runUrl": "https://github.com/upendra512/NightGuard/actions/runs/51271248089",
+  "method": "Timestamped JSON events reconstructed from completed GitHub job output. Artifact metadata inspected; ZIP not downloaded."
+}

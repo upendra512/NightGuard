@@ -144,6 +144,8 @@ test('latest smoke appears separately as genuine actionable release alerts', (t)
   assert.match(tray.textContent,/omega-core · 1.8.1 → 1.9.0/);
   assert.equal(tray.querySelectorAll('a').length,3);
   assert.equal($('summary').querySelectorAll('article').length,2);
+  assert.match($('summary').textContent,/December 23 qualified baseline/);
+  assert.match($('summary').textContent,/REVIEW \(pending, STALE\) → KEEP \(success, PASS\)/);
 });
 
 test('incident investigation filters by reason and preserves raw observations', t=>{
@@ -204,6 +206,11 @@ test('repair arena displays real mutation matrix and independently inspectable c
   assert.match(arena.querySelector('.arena-detail').textContent,/Exact candidate SHA-256/);
   const archived=JSON.parse(read('runs/repair-arena-2026-12-23-local/matrix.json'));
   assert.deepEqual(JSON.parse(arena.querySelector('details pre').textContent),archived);
+  assert.match(arena.textContent,/Independent live panel · HOLD/);
+  assert.match(arena.textContent,/matched 2\/3 fixed cases/);
+  assert.match(arena.textContent,/Variant 10 · required KEEP · returned REVIEW/);
+  assert.match(arena.textContent,/Omega memory recalled: true/);
+  assert.match(arena.querySelector('a').href,/51271248089$/);
   $('repairqueue').click();
   assert.equal(arena.hidden,true);
   assert.match($('repairreview').textContent,/5 held public-fork attempts/);

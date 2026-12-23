@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { counterexample, auditGrammar, validAudit, reviewArena } from '../src/repair-arena.mjs';
 import { guardOptions, TARGET } from '../src/real-repair.mjs';
+import { auditArenaReceipt } from '../src/arena-receipt.mjs';
 import { pinnedSource, localArena, liveArena } from '../scripts/repair-arena.mjs';
 
 const source = readFileSync(new URL('../examples/real-repair/moving-average.py', import.meta.url), 'utf8');
@@ -76,6 +77,35 @@ test('independent blind panel requires BOTH negative controls, candidate and dur
   assert.ok(prompts.every(prompt => !prompt.includes('negative control') && prompt.includes('Actual exit codes')));
   const journal = readFileSync(join(dir, 'events.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
   assert.deepEqual(journal, events);
+  const matrix = JSON.parse(readFileSync(new URL('../runs/repair-arena-2026-12-23-local/matrix.json', import.meta.url), 'utf8'));
+  assert.deepEqual(auditArenaReceipt(journal, matrix), {complete:true,verdict:'CALIBRATED',matched:3,total:3,recalled:true});
+  for (const change of [
+    rows => rows[0].variants[0].passing = 8,
+    rows => rows[1].index = 0,
+    rows => rows[2].expected = 'KEEP',
+    rows => rows[2].opinion = 'KEEP',
+    rows => rows[3].index = 0,
+    rows => rows[5].recalled = false,
+    rows => rows[6].candidateHash = 'forged',
+    rows => rows[6].panelSize = 2,
+    rows => rows[6].time = '1970-01-01T00:00:00Z',
+    rows => rows.pop(),
+  ]) {
+    const copy = structuredClone(journal); change(copy);
+    assert.throws(() => auditArenaReceipt(copy, matrix));
+  }
+  const held = structuredClone(journal);
+  held[2].opinion = 'KEEP';
+  held[6] = {time:held[6].time,stage:'decision',verdict:'HOLD',reason:'PANEL_NOT_CALIBRATED'};
+  assert.deepEqual(auditArenaReceipt(held,matrix),{complete:true,verdict:'HOLD',matched:2,total:3,recalled:true});
+  const lost = structuredClone(journal);
+  lost[5].recalled = false;
+  lost[6] = {time:lost[6].time,stage:'decision',verdict:'HOLD',reason:'MEMORY_NOT_RECALLED'};
+  assert.equal(auditArenaReceipt(lost,matrix).recalled,false);
+  const wrong = [journal[0], {...journal[1], index: -1, unavailable: true},
+    {time:journal[6].time,stage:'decision',verdict:'HOLD',reason:'WRITER_NOT_EQUIVALENT'}];
+  assert.equal(auditArenaReceipt(wrong,matrix).total,0);
+  assert.equal(auditArenaReceipt([{time:journal[0].time,stage:'decision',verdict:'HOLD',reason:'EXECUTION_FAILED'}],matrix).complete,false);
   await assert.rejects(liveArena({ source, dir, writer: model('writer', []), reviewer: model('reviewer', []), emit: () => {} }), /EEXIST/);
 });
 

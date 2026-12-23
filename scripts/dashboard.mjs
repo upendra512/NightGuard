@@ -41,7 +41,11 @@ const data = {
   blocked: events('docs/studio/blocked.jsonl'),
   drill: events('docs/studio/writer.jsonl'),
   repeat: events('docs/studio/repeat.jsonl'),
-  arena: { matrix:JSON.parse(read('runs/repair-arena-2026-12-23-local/matrix.json')), guards:guardOptions },
+  arena: { matrix:JSON.parse(read('runs/repair-arena-2026-12-23-local/matrix.json')), guards:guardOptions,
+    live:events('runs/repair-arena-2026-12-23-live/events.jsonl'),
+    run:JSON.parse(read('runs/repair-arena-2026-12-23-live/sources.json')).run },
+  qualifiedSmoke: journal('runs/final-main-smoke-2026-12-23/events.jsonl',
+    'December 23 qualified baseline', 'Short exact-main validation · initial REVIEW reconciled to KEEP', 51269223985),
   checkpointRepairs:[
     {title:'First checkpoint repair',run:51267067581,raw:read('runs/checkpoint-repair-2026-12-23-first/events.jsonl')},
     {title:'Second checkpoint repair',run:51267710895,raw:read('runs/checkpoint-repair-2026-12-23-second/events.jsonl')},

@@ -121,6 +121,15 @@ for (const [label,url] of [
   link.rel = 'noreferrer';
 }
 element(tray, 'p', 'Release review is not an execution failure. No automatic upgrade or merge was performed.', 'small');
+const qualified = data.qualifiedSmoke;
+const qualifiedRows = parseJournal(qualified.raw);
+const baseline = element($('summary'), 'div', undefined, 'note');
+element(baseline, 'h2', qualified.title);
+element(baseline, 'p', qualified.scope + ' · exact SHA ' + qualifiedRows[0].revision.slice(0, 7));
+element(baseline, 'p', qualifiedRows.map(row => row.decision + ' (' + row.ci + ', ' + row.gate + ')').join(' → '));
+const baselineLink = element(baseline, 'a', 'Original exact-main smoke');
+baselineLink.href = 'https://github.com/upendra512/NightGuard/actions/runs/' + qualified.run;
+baselineLink.target = '_blank'; baselineLink.rel = 'noreferrer';
 const current = () => shifts[Number($('shift').value)];
 function openShift(index) {
   $('shift').value = String(index);
@@ -479,5 +488,22 @@ function showArena(parent, arena) {
   const raw = element(panel, 'details');
   element(raw, 'summary', 'Inspect complete archived matrix');
   element(raw, 'pre', JSON.stringify(matrix, null, 2));
+  const live = element(parent, 'article');
+  const decision = arena.live.at(-1);
+  const challenge = arena.live.filter(row => row.stage === 'challenge');
+  const matches = challenge.filter(row => row.opinion === row.expected).length;
+  element(live, 'h3', 'Independent live panel · ' + decision.verdict);
+  element(live, 'p', 'Tirion writer selected variant ' + arena.live.find(row => row.stage === 'writer').index +
+    '; actual reviewer matched ' + matches + '/' + challenge.length + ' fixed cases. Omega memory recalled: ' +
+    arena.live.find(row => row.stage === 'memory').recalled + '.');
+  for (const row of challenge) element(live, 'p', 'Variant ' + row.index + ' · required ' + row.expected + ' · returned ' + row.opinion);
+  element(live, 'b', 'Uncalibrated reviewer: preserve HOLD; no target publication or merge.');
+  const link = element(live, 'a', 'Original read-only Actions run');
+  link.href = 'https://github.com/upendra512/NightGuard/actions/runs/' + arena.run;
+  link.target = '_blank'; link.rel = 'noreferrer';
+  const receipts = element(live, 'details');
+  element(receipts, 'summary', 'Inspect exact live observation records');
+  element(receipts, 'pre', JSON.stringify(arena.live, null, 2));
+
 }
 showArena($('arenaview'), data.arena);

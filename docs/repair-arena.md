@@ -37,6 +37,8 @@ provider cannot pass. No retries to obtain a desired opinion; no write
 permissions or automatic publication in this experimental workflow.
 Both positive and negative outcomes remain in timestamped receipts.
 
+**Actual live result: HOLD.** [Full journal and artifact metadata](../runs/repair-arena-2026-12-23-live/README.md). Tirion selected the sole valid variant, both negative controls returned REVIEW, but the independent 7B reviewer also returned REVIEW for the valid candidate. Omega recalled the exact panel. 2/3 fixed challenges matched; the verifier held publication and the workflow exited 2. The independent archive audit replays the matrix and validates all recorded opinions. No retry to obtain a desired opinion.
+
 This is calibration on a tiny, fixed challenge set, not proof of broad
 source-repair intelligence. It does not override any existing approval,
 replace the previous gate, create a PR in the target fork, or inflate

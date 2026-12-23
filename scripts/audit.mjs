@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
 import { audit } from '../src/evidence.mjs';
 import { auditPilot, verifyManifest } from '../src/receipt-audit.mjs';
+import { auditArenaReceipt } from '../src/arena-receipt.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root));
@@ -90,6 +91,9 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  'final-main-smoke-2026-12-23': ['README.md','events.jsonl','sources.json'],
+  'receipt-integrity-2026-12-23': ['README.md','probe.json','targeted-tests.txt'],
+  'repair-arena-2026-12-23-live': ['README.md','events.jsonl','sources.json'],
   'repair-arena-2026-12-23-local': ['README.md','matrix.json','execution.json'],
   'real-repair-2026-12-22': ['README.md','attempt1.jsonl','sonar-first.json'],
   'real-repair-2026-12-22-followup': ['README.md','attempt2.jsonl'],
@@ -112,6 +116,27 @@ const additionalArchives = {
 };
 const archiveFilesVerified = Object.entries(additionalArchives).reduce((count,[dir,files]) =>
   count + verifyManifest(read,'runs/'+dir,files),0);
+const baselineSmoke = read('runs/final-main-smoke-2026-12-23/events.jsonl').toString().trim().split('\n').map(JSON.parse);
+const baselineSources = JSON.parse(read('runs/final-main-smoke-2026-12-23/sources.json'));
+assert.deepEqual(baselineSmoke.map(row=>row.event), ['start','sweep-start','observation','sweep-end','sweep-start','observation','sweep-end','finish']);
+assert.ok(baselineSmoke.every((row,i)=>row.revision === baselineSources.headSha &&
+  Number.isFinite(Date.parse(row.time)) && (i === 0 || row.time >= baselineSmoke[i-1].time)));
+assert.equal(baselineSmoke.at(-1).attempts,2);
+assert.equal(baselineSmoke.at(-1).successes,2);
+const baselineRows = baselineSmoke.filter(row => row.event === 'observation');
+assert.equal(baselineRows.length, 2);
+assert.deepEqual(baselineRows.map(r => r.decision), ['REVIEW', 'KEEP']);
+assert.ok(baselineRows.every(r => r.sha === baselineSources.headSha && r.ok && !r.changed && r.updates === 0));
+assert.deepEqual([baselineRows[0].ci, baselineRows[0].gate], ['pending', 'STALE']);
+assert.deepEqual([baselineRows[1].ci, baselineRows[1].gate], ['success', 'PASS']);
+assert.equal(baselineRows[1].analyzed, baselineSources.headSha);
+assert.equal(baselineRows[1].analysisId, baselineSources.analysisId);
+assert.equal(baselineRows[1].ciReconciled, true);
+const hardenedRecovery = JSON.parse(read('runs/receipt-integrity-2026-12-23/probe.json'));
+assert.deepEqual(hardenedRecovery, {killed:true,receipts:true,firstChecks:2,totalChecks:2,modelCalls:3,resumed:true,memory:true});
+const localArena = JSON.parse(read('runs/repair-arena-2026-12-23-local/matrix.json'));
+const liveArena = auditArenaReceipt(read('runs/repair-arena-2026-12-23-live/events.jsonl').toString().trim().split('\n').map(JSON.parse), localArena);
+assert.deepEqual(liveArena,{complete:true,verdict:'HOLD',matched:2,total:3,recalled:true});
 const attempts = ['attempt1.jsonl','attempt2.jsonl'].map(file =>
   auditPilot(read('runs/competitive-2026-12-22/'+file).toString()));
 attempts.push(auditPilot(read('runs/competitive-followup-2026-12-22/attempt3.jsonl').toString(),true));
@@ -128,6 +153,9 @@ console.log(
       ...timing,
       secondShift,
       archiveFilesVerified,
+      baselineSmoke: {observations:baselineRows.length, decisions:baselineRows.map(row=>row.decision), sha:baselineSources.headSha},
+      hardenedRecovery,
+      liveArena,
       competitivePilots: attempts,
     },
     null,
