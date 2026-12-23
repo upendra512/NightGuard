@@ -26,7 +26,16 @@ export function normalize(text) {
   return 'INVALID';
 }
 
-async function ask(prompt, writerHome, output = normalize, profileHome) {
+function failureKind(error) {
+  // Classify locally; never return provider messages, JSON, stderr or prompts.
+  const sample=[error?.message,error?.stdout,error?.stderr].filter(x=>typeof x==='string').join(' ');
+  if (/context.{0,80}(?:exceed|too (?:large|small|long)|limit|max)|(?:exceed|too long).{0,80}context/i.test(sample)) return 'CONTEXT';
+  if (error?.killed || /timed? out|timeout/i.test(sample)) return 'TIMEOUT';
+  if (error?.code==='ENOENT') return 'CLI_MISSING';
+  return 'OTHER';
+}
+
+async function ask(prompt, writerHome, output = normalize, profileHome, onFailure) {
   if (typeof prompt !== 'string' || !prompt || prompt.length > 1024)
     throw new Error('Unexpected input');
   const cwd = await mkdtemp(join(tmpdir(), 'nightguard-ask-'));
@@ -68,9 +77,14 @@ async function ask(prompt, writerHome, output = normalize, profileHome) {
       { cwd, env: { ...env, TIRION_OFFLINE: '1' }, timeout: 340000, maxBuffer: 1048576 },
     );
     const data = JSON.parse(stdout);
-    if (data.outcome?.status !== 'completed') throw new Error('Incomplete response');
+    if (data.outcome?.status !== 'completed') {
+      const problem=new Error('Incomplete response');
+      problem.stdout=stdout;
+      throw problem;
+    }
     return output(data.final_text);
-  } catch {
+  } catch (error) {
+    onFailure?.(failureKind(error));
     throw new Error('Check the Tirion CLI and your local model server.');
   } finally {
     await rm(cwd, { recursive: true, force: true });
@@ -99,9 +113,9 @@ export function guardProvider({writerHome, pattern}) {
   }};
 }
 
-export function reviewerProvider({profileHome}) {
+export function reviewerProvider({profileHome,onFailure}) {
   return {id:'tirion-independent-reviewer',supports:['text'],async generate({messages}) {
     const prompt=messages.findLast(m=>m.role==='user')?.content;
-    return {content:await ask(prompt,undefined,normalize,profileHome)};
+    return {content:await ask(prompt,undefined,normalize,profileHome,onFailure)};
   }};
 }

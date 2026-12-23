@@ -108,8 +108,8 @@ test('the second shift retains its independent timing and reconciled advice', as
 test('the evidence command verifies supplemental archives and retains both failed pilots', async () => {
   const {execFileSync}=await import('node:child_process');
   const {archiveFilesVerified,competitivePilots}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
-  // Historical 28 plus 8 original-source repair HOLD receipts.
-  assert.equal(archiveFilesVerified,36);
+  // Historical 28 plus 11 original-source repair HOLD receipts.
+  assert.equal(archiveFilesVerified,39);
   const held=readFileSync('runs/real-repair-2026-12-22/attempt1.jsonl','utf8').trim().split('\n').map(JSON.parse);
   assert.equal(held.find(r=>r.stage==='before').rows.filter(r=>r.pass).length,4);
   assert.equal(held.find(r=>r.stage==='after').rows.filter(r=>r.pass).length,8);
@@ -123,6 +123,9 @@ test('the evidence command verifies supplemental archives and retains both faile
   assert.deepEqual(third.find(r=>r.stage==='after').passing,second.find(r=>r.stage==='after').passing);
   assert.equal(third.find(r=>r.stage==='review').code,1);
   assert.equal(third.at(-1).draft,false);
+  const fourth=readFileSync('runs/real-repair-2026-12-22-fourth/attempt4.jsonl','utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(fourth.find(r=>r.stage==='review').code,3);
+  assert.equal(fourth.at(-1).draft,false);
   assert.deepEqual(competitivePilots.map(a=>a.passed),[false,false,true]);
   assert.deepEqual(competitivePilots[2].guards,{belowMinimum:true,ambiguousBlocked:true,unchanged:true});
 });

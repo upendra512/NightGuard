@@ -53,7 +53,13 @@ export no_proxy="$NO_PROXY"
   --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja --grammar 'root ::= "KEEP" | "UPGRADE" | "REVIEW"' --no-webui --no-warmup >server.log 2>&1 &
 pid=$!
 servers=("$pid")
-trap 'kill "${servers[@]}" 2>/dev/null || true' EXIT
+cleanup() {
+  if [[ -f "$base/reviewer.log" ]] && grep -Eiq '(context.{0,80}(exceed|too (large|small|long)|limit)|exceed.{0,80}context)' "$base/reviewer.log"; then
+    echo 'Reviewer server diagnostic: context boundary reported'
+  fi
+  kill "${servers[@]}" 2>/dev/null || true
+}
+trap cleanup EXIT
 case "${1:-}" in
   drill|repair|real-repair|real-repair-strong)
     target=examples/legacy
@@ -84,7 +90,7 @@ if [[ "${1:-}" == real-repair-strong ]]; then
   mkdir -p "$NIGHTGUARD_REVIEWER_HOME/config"
   sed -e 's/:9931/:9935/' -e 's/qwen2.5-coder/qwen2.5-coder-reviewer/' "$TIRION_HOME/config/user-settings.toml" >"$NIGHTGUARD_REVIEWER_HOME/config/user-settings.toml"
   ./llama-b13432/llama-server --model reviewer-00001-of-00002.gguf --alias qwen2.5-coder-reviewer --host 127.0.0.1 --port 9935 \
-    --ctx-size 4096 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja \
+    --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja \
     --grammar 'root ::= "KEEP" | "REVIEW"' --no-webui --no-warmup >reviewer.log 2>&1 &
   servers+=("$!")
 fi

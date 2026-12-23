@@ -32,8 +32,14 @@ if (import.meta.main) {
   const events=fileURLToPath(new URL('../.nightguard/real-repair/events.jsonl',import.meta.url));
   mkdirSync(dir,{recursive:true,mode:0o700});
   const model=guardProvider({writerHome:process.env.NIGHTGUARD_WRITER_HOME, pattern:guardPattern});
+  const onFailure=reason=>{
+    if (reason==='CONTEXT') console.log('Reviewer diagnostic: context limit');
+    else if (reason==='TIMEOUT') console.log('Reviewer diagnostic: timeout');
+    else if (reason==='CLI_MISSING') console.log('Reviewer diagnostic: CLI unavailable');
+    else console.log('Reviewer diagnostic: other provider failure');
+  };
   const reviewer=process.env.NIGHTGUARD_REVIEWER_HOME
-    ? reviewerProvider({profileHome:process.env.NIGHTGUARD_REVIEWER_HOME}) : model;
+    ? reviewerProvider({profileHome:process.env.NIGHTGUARD_REVIEWER_HOME,onFailure}) : model;
   const publish=row=>{
     appendFileSync(events,JSON.stringify(row)+'\n',{mode:0o600,flush:true});
     console.log(JSON.stringify(publicEvent(row)));

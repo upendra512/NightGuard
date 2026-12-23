@@ -55,6 +55,11 @@ const data = {
     run:51116553463,
     format:'compact',
     raw:read('runs/real-repair-2026-12-22-third/attempt3.jsonl'),
+  }, {
+    title:'Fourth live source repair (separate reviewer)',
+    run:51117942424,
+    format:'compact',
+    raw:read('runs/real-repair-2026-12-22-fourth/attempt4.jsonl'),
   }],
 };
 // Hash exactly the bytes the browser parses, including the bundled journal.

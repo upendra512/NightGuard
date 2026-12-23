@@ -374,10 +374,10 @@ for(const attempt of data.realRepairs) {
   const count=row=>row ? (attempt.format==='full'?row.rows.map(r=>r.pass):row.passing).filter(Boolean).length : 0;
   element(card,'h3',attempt.title+' · '+(draft?'DRAFT':'HOLD'));
   element(card,'p','Before: '+count(before)+'/8 · After: '+count(after)+'/8');
-  const verdict=attempt.format==='full'?review?.review:review?.code===0?'KEEP':'REVIEW';
+  const verdict=attempt.format==='full'?review?.review:['KEEP','REVIEW','INVALID','UNAVAILABLE','UPGRADE'][review?.code];
   element(card,'b','Independent reviewer: '+(verdict??'unavailable'));
   element(card,'p',draft?'Verified local candidate only; human review and external gates are required.':
-    'Do not publish or merge this attempt. Preserve reviewer dissent.');
+    'Do not publish or merge this attempt. Preserve reviewer result and any provider failure.');
   const run=element(card,'a','Original Actions run');
   run.href='https://github.com/upendra512/NightGuard/actions/runs/'+attempt.run;
   run.target='_blank';run.rel='noreferrer';

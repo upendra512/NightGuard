@@ -8,7 +8,8 @@ const branch='nightguard-repair/nonpositive-moving-average';
 
 // A transport receives an exact, replay-verified write plan, never an LLM
 // instruction, credentials, repository selector or free-form shell command.
-export function prepareForkDraft({ rows, source, tests }) {
+export function prepareForkDraft({ rows, source, tests, runId }) {
+  assert.ok(runId===undefined || (Number.isSafeInteger(runId) && runId>0),'Invalid evidence run');
   assert.equal(digest(tests),testHash,'Regression test bytes differ');
   const proof=auditCompactReceipt(rows,source,guardOptions);
   return {
@@ -22,8 +23,10 @@ export function prepareForkDraft({ rows, source, tests }) {
       +'Tirion supplied a bounded one-line guard; all eight regression/control cases passed '
       +'and the separate Omega/Tirion reviewer approved local evidence. This is a draft '
       +'for the authorized fork only, not an upstream submission or merge authorization. '
-      +'External CI and SonarQube remain unverified.',
-    proof:{before:proof.before,after:proof.after,review:proof.review,memoryRecalled:proof.memoryRecalled},
+      +'External CI and SonarQube remain unverified.'
+      +(runId?'\n\nSource evidence: https://github.com/upendra512/NightGuard/actions/runs/'+runId:''),
+    proof:{before:proof.before,after:proof.after,review:proof.review,memoryRecalled:proof.memoryRecalled,
+      journalHash:digest(rows.map(r=>JSON.stringify(r)).join('\n')+'\n'), candidateHash:proof.candidateHash},
   };
 }
 
@@ -31,8 +34,8 @@ export function prepareForkDraft({ rows, source, tests }) {
 // force-push or grant operation. It is supplied by the repository owner.
 // Verify each remote write rather than assume tool success. A failed operation
 // leaves an inspectable branch and never advances the default branch.
-export async function publishForkDraft({ rows, source, tests, transport }) {
-  const plan=prepareForkDraft({rows,source,tests});
+export async function publishForkDraft({ rows, source, tests, runId, transport }) {
+  const plan=prepareForkDraft({rows,source,tests,runId});
   const base=await transport.readBase(plan.repo,plan.baseBranch);
   assert.equal(base.sha,plan.baseSha,'Target base moved');
   assert.match(base.tree,/^[0-9a-f]{40}$/);
@@ -49,6 +52,7 @@ export async function publishForkDraft({ rows, source, tests, transport }) {
   for(const expected of plan.files) {
     const actual=candidate.files.find(f=>f.path===expected.path);
     assert.equal(actual?.sha256,expected.sha256);
+    assert.equal(actual?.mode,expected.mode);
   }
   assert.equal((await transport.readBase(plan.repo,plan.baseBranch)).sha,plan.baseSha,'Target base moved');
   const pr=await transport.openDraft(plan.repo,plan.baseBranch,plan.branch,plan.title,plan.body);

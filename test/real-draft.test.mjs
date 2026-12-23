@@ -21,6 +21,8 @@ async function evidence(t) {
 test('draft transport binds exact repo, parent, content and reviewer approval',async t=>{
   const rows=await evidence(t);
   const plan=prepareForkDraft({rows,source,tests});
+  assert.match(prepareForkDraft({rows,source,tests,runId:123}).body,/actions\/runs\/123/);
+  assert.throws(()=>prepareForkDraft({rows,source,tests,runId:-1}));
   const calls=[];
   const base={sha:plan.baseSha,tree:'a'.repeat(40)};
   const tree='b'.repeat(40),head='c'.repeat(40);
@@ -38,6 +40,7 @@ test('draft transport binds exact repo, parent, content and reviewer approval',a
   assert.deepEqual(calls,['branch','tree','commit','advance','draft']);
   await assert.rejects(publishForkDraft({rows,source,tests,transport:{...transport,readBase:async()=>({...base,sha:head})}}),/base moved/);
   await assert.rejects(publishForkDraft({rows,source,tests,transport:{...transport,readCandidate:async()=>({parent:head,tree,files:plan.files})}}));
+  await assert.rejects(publishForkDraft({rows,source,tests,transport:{...transport,readCandidate:async()=>({parent:plan.baseSha,tree,files:plan.files.map(f=>({...f,mode:'100644'}))})}}));
   await assert.rejects(publishForkDraft({rows,source,tests,transport:{...transport,openDraft:async()=>({draft:false,headSha:head,baseSha:plan.baseSha,number:1})}}));
   assert.throws(()=>prepareForkDraft({rows,source,tests:tests+'\n'}),/Regression test bytes/);
   const hold=structuredClone(rows);hold.at(-1).draft=false;

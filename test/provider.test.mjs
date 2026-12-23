@@ -34,6 +34,7 @@ require('node:fs').writeFileSync(${JSON.stringify(trace)}, JSON.stringify({
   offline: process.env.TIRION_OFFLINE, home: process.env.TIRION_HOME
 }));
 if (text === 'fail') { console.error('sensitive'); process.exit(1); }
+if (text === 'context test') { console.error('context length exceeds limit; secret test-only-sentinel'); process.exit(1); }
 const guard = 'if WINDOW <= 0 or FIELD < 0: sys.exit("window and field must be positive integers")';
 const result = text.startsWith('Write one Python guard') ? (text.endsWith('bad') ? 'token-like text' : guard) : text;
 console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'completed'},final_text:result}));
@@ -70,8 +71,13 @@ console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'complet
     assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
     assert.equal((await write('Write one Python guard bad')).content,'INVALID');
     await assert.rejects(writer.generate({messages:[]}), /Unexpected input/);
-    const reviewer=reviewerProvider({profileHome:root});
+    const failures=[];
+    const reviewer=reviewerProvider({profileHome:root,onFailure:x=>failures.push(x)});
     assert.equal((await reviewer.generate({messages:[{role:'user',content:'KEEP'}]})).content,'KEEP');
     assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
+    await assert.rejects(reviewer.generate({messages:[{role:'user',content:'context test'}]}),/Check the Tirion/);
+    assert.deepEqual(failures,['CONTEXT']);
+    await assert.rejects(reviewer.generate({messages:[{role:'user',content:'stop'}]}));
+    assert.deepEqual(failures,['CONTEXT','OTHER']);
   },
 );
