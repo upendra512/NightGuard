@@ -1,0 +1,30 @@
+name: NightGuard Sonar context repair pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repair:
+    if: github.repository == 'upendra512/NightGuard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Real Tirion triage, constrained source writer and independent reviewer through Omega
+        run: bash scripts/model.sh sonar-context
+      - name: Preserve all attempts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sonar-context-pilot
+          path: .nightguard/sonar-context
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

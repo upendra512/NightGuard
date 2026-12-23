@@ -8,6 +8,7 @@ import { auditArenaReceipt } from '../src/arena-receipt.mjs';
 import { auditIncidentJournal } from '../src/incident.mjs';
 import { pilotTargets } from './incident.mjs';
 import { auditReleaseProof } from '../src/release-proof.mjs';
+import { auditContext } from './sonar-context-pilot.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root));
@@ -94,6 +95,9 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  'sonar-context-2026-12-23-panel': ['README.md','events.jsonl','sources.json'],
+  'sonar-context-2026-12-23-operator': ['README.md','matrix.json','judge-proof.json','local-tests.txt','sonar-failure.json'],
+  'sonar-context-2026-12-23-first': ['README.md','events.jsonl','sources.json'],
   'release-attempt-2026-12-23': ['README.md','initial-hold.json','corrected-ready.json','sources.json','gate.json','smoke-events.jsonl','smoke-source.json'],
   'release-proof-2026-12-23': ['README.md','receipts.json','local.json','sources.json'],
   'incident-triage-2026-12-23': ['README.md','events.jsonl','sources.json','quality-failure.json'],
@@ -122,6 +126,60 @@ const additionalArchives = {
 };
 const archiveFilesVerified = Object.entries(additionalArchives).reduce((count,[dir,files]) =>
   count + verifyManifest(read,'runs/'+dir,files),0);
+const contextFolder='runs/sonar-context-2026-12-23-first/';
+const contextRows=read(contextFolder+'events.jsonl').toString().trim().split('\n').map(JSON.parse);
+const contextSource=JSON.parse(read(contextFolder+'sources.json'));
+const contextAudit=await auditContext();
+assert.deepEqual(contextRows.map(r=>r.stage),['baseline','variants','triage','decision']);
+assert.equal(contextRows[0].hash,contextAudit.baselineHash);
+assert.equal(contextRows[0].passed,contextAudit.before.passed);
+assert.equal(contextRows[0].falseClears,contextAudit.before.falseClears);
+assert.deepEqual(contextRows[1].variants,contextAudit.variants);
+assert.equal(contextRows[2].advice,'REVIEW');
+assert.equal(contextRows[3].verdict,'HOLD');
+assert.equal(contextRows[3].reason,'TRIAGE_NOT_APPROVED');
+assert.equal(contextSource.conclusion,'failure');
+assert.equal(contextSource.exitCode,2);
+assert.ok(contextRows.every((r,i)=>Number.isFinite(Date.parse(r.time))&&(i===0||r.time>=contextRows[i-1].time)));
+const contextOperator='runs/sonar-context-2026-12-23-operator/';
+assert.deepEqual(JSON.parse(read(contextOperator+'matrix.json')),contextAudit);
+const contextProof=JSON.parse(read(contextOperator+'judge-proof.json'));
+assert.equal(contextProof.passed,true);
+assert.deepEqual(contextProof.identity,{before:32,after:54,total:54,falseClearsBefore:22,falseClearsAfter:0,incompleteVariantsRejected:6});
+assert.equal(contextProof.recovery.killed,true);
+assert.equal(contextProof.priorRelease.wrongSha,'HOLD');
+const contextFailure=JSON.parse(read(contextOperator+'sonar-failure.json'));
+assert.equal(contextFailure.gate,'ERROR');
+assert.equal(contextFailure.officialCheck.head_sha,contextFailure.headSha);
+assert.equal(contextFailure.officialCheck.conclusion,'failure');
+assert.equal(contextFailure.conditions.new_duplicated_lines_density.status,'ERROR');
+assert.ok(Number(contextFailure.conditions.new_duplicated_lines_density.actual)>Number(contextFailure.conditions.new_duplicated_lines_density.limit));
+assert.equal(contextFailure.ignoredConditions,false);
+const contextPanelDir='runs/sonar-context-2026-12-23-panel/';
+const contextPanelRows=read(contextPanelDir+'events.jsonl').toString().trim().split('\n').map(JSON.parse);
+const contextPanelSource=JSON.parse(read(contextPanelDir+'sources.json'));
+assert.deepEqual(contextPanelRows.map(r=>r.stage),['source','writer','challenge','challenge','challenge','memory','decision']);
+assert.ok(contextPanelRows.every((r,i)=>Number.isFinite(Date.parse(r.time))&&(i===0||r.time>=contextPanelRows[i-1].time)));
+assert.equal(contextPanelRows[0].hash,contextAudit.variants[6].hash);
+assert.equal(contextPanelRows[0].before,contextAudit.before.passed);
+assert.equal(contextPanelRows[0].after,contextAudit.variants[6].passed);
+assert.equal(contextPanelRows[1].selected,3);
+assert.equal(contextPanelRows[1].matched,false);
+const challenges=contextPanelRows.slice(2,5);
+assert.deepEqual(challenges.map(r=>r.index),[2,6,5]);
+assert.deepEqual(challenges.map(r=>r.expected),challenges.map(r=>contextAudit.variants[r.index].falseClears?'REVIEW':'KEEP'));
+assert.deepEqual(challenges.map(r=>r.advice),['REVIEW','REVIEW','REVIEW']);
+const contextPanel={verdict:'HOLD',writerMatched:false,matched:2,total:3,recalled:true,publicationAuthorized:false};
+const {stage:panelStage,time:panelTime,sourceHash:panelHash,...panelDecision}=contextPanelRows.at(-1);
+assert.equal(panelStage,'decision');
+assert.ok(Number.isFinite(Date.parse(panelTime)));
+assert.equal(panelHash,contextAudit.variants[6].hash);
+assert.deepEqual(panelDecision,contextPanel);
+assert.equal(contextPanelRows[5].recalled,true);
+assert.equal(contextPanelSource.conclusion,'failure');
+assert.equal(contextPanelSource.exitCode,2);
+const contextPilot={verdict:'HOLD',triage:'REVIEW',falseClearsBefore:contextAudit.before.falseClears,
+  variants:contextAudit.variants.length,run:contextSource.run};
 const releaseFolder='runs/release-proof-2026-12-23/';
 const hostedRelease=JSON.parse(read(releaseFolder+'receipts.json'));
 const localRelease=JSON.parse(read(releaseFolder+'local.json'));
@@ -213,6 +271,8 @@ console.log(
       ...timing,
       secondShift,
       archiveFilesVerified,
+      contextPilot,
+      contextPanel,
       baselineSmoke: {observations:baselineRows.length, decisions:baselineRows.map(row=>row.decision), sha:baselineSources.headSha},
       hardenedRecovery,
       liveArena,

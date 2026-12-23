@@ -12,6 +12,15 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 [Final judge evidence map](docs/final-judge-map.md) · [Judge quickstart](docs/judge-quickstart.md) · [Controlled fault benchmark](runs/benchmark-2026-12-21/README.md) · [Live isolated repair evidence](runs/repair-2026-12-21/README.md)
 
+## Fast judge replay and maintainer brief
+
+Run `npm run judge:proof` after installing dependencies to audit the original
+shifts, replay the archived wrong-SHA rejection, execute a real SIGKILL
+recovery probe with controlled model advice, and compare the original and
+current Sonar-check identity logic. No API credentials required.
+[Competitive proof](docs/competitive-proof.md) · [Morning decision brief](docs/morning-decision-brief.md) ·
+[Actual Tirion/Omega integration provenance](docs/integration-provenance.md).
+
 ## Exact release qualification
 
 Run `npm run qualify -- --expected <full-main-sha>` for two complete read-only snapshots of the exact main, CI attempt and required steps, coverage, Sonar analysis and official app check. A missing or changed fact yields HOLD, even if the optional Tirion advisor says KEEP. [Strict release proof and limitations](docs/release-proof.md) · [Verified hosted and independent local receipts](runs/release-proof-2026-12-23/README.md).

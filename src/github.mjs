@@ -83,6 +83,9 @@ export async function sonarCheck({ repo, project, sha, get = fetch, token, branc
       check.status === 'completed' &&
       check.conclusion === 'success' &&
       url.origin === 'https://sonarcloud.io' &&
+      url.searchParams.getAll('id').length === 1 &&
+      url.searchParams.getAll(pullRequest === undefined ? 'branch' : 'pullRequest').length === 1 &&
+      !url.searchParams.has(pullRequest === undefined ? 'pullRequest' : 'branch') &&
       url.searchParams.get('id') === project &&
       (pullRequest === undefined ? url.searchParams.get('branch') === branch :
         url.searchParams.get('pullRequest') === String(pullRequest))

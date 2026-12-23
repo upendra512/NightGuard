@@ -65,6 +65,7 @@ function officialIdentity(raw, sha) {
   if (!positive(c.id) || c.app?.id !== 12526 || c.app.slug !== 'sonarqubecloud' ||
       c.name !== 'SonarCloud Code Analysis' || c.head_sha !== sha || !completed(c) ||
       !time(c.completed_at) || url.origin !== 'https://sonarcloud.io' || url.pathname !== '/dashboard' ||
+      url.searchParams.getAll('id').length !== 1 || url.searchParams.getAll('branch').length !== 1 ||
       url.searchParams.get('id') !== releaseProject || url.searchParams.get('branch') !== 'main' ||
       url.searchParams.has('pullRequest')) throw Error('Wrong official check');
   return {id:c.id,completedAt:c.completed_at,appId:12526};

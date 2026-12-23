@@ -95,3 +95,7 @@ The [first source-repair pilot](../runs/real-repair-2026-12-22/README.md) is arc
 ## Read-only CI incident response
 
 [Three actual attempt receipts](../runs/incident-triage-2026-12-23/README.md) independently match GitHub attempt/job metadata. Tirion returned false-clear labels on both failed attempts; the deterministic audit retained REVIEW and the workflow exited 2. The success receipt is not a release gate. The initial separate SonarQube reliability failure is preserved. Run `npm run evidence` and open the CI triage dashboard tab.
+
+## Competitive proof sprint
+
+[Fast judge replay](competitive-proof.md) · [Executive morning decision brief](morning-decision-brief.md) · [Sponsor integration provenance](integration-provenance.md). The original shift archives remain untouched.

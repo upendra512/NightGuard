@@ -1,0 +1,24 @@
+{
+  "run": 51354873294,
+  "job": 158659669543,
+  "headSha": "44117146706098b3c795e68e259b9bbb0fe9c601",
+  "attempt": 1,
+  "conclusion": "failure",
+  "exitCode": 2,
+  "artifact": {
+    "id": 17673080142,
+    "name": "sonar-context-pilot",
+    "size": 715,
+    "digest": "sha256:ff9b1014d91e1fe0b6191fc047162537f363162b5a87fca6cab6cbe05f0d4ac3",
+    "expired": false
+  },
+  "source": "Timestamped JSON events reconstructed from completed job log. GitHub artifact metadata inspected; ZIP contents not downloaded.",
+  "modelChecks": [
+    "2026-12-23T14:22:26.2237846Z tirion.tar.gz: OK",
+    "2026-12-23T14:22:30.5376252Z bin/tirion: OK",
+    "2026-12-23T14:22:31.1820209Z llama.tar.gz: OK",
+    "2026-12-23T14:22:35.7840518Z coder.gguf: OK",
+    "2026-12-23T14:22:55.7099571Z reviewer-00001-of-00002.gguf: OK",
+    "2026-12-23T14:22:58.2938032Z reviewer-00002-of-00002.gguf: OK"
+  ]
+}

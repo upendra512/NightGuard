@@ -81,3 +81,7 @@ is overwritten or treated as publication approval. The [archived local matrix](.
 
 ### Exact release attestation
 [Inspect the real release proof and negative control](../runs/release-proof-2026-12-23/README.md): two stable snapshots plus an independent local match on the previously qualified main, with exact CI steps and official Sonar app identity. Tirion advised REVIEW and Omega recalled the receipt. The deliberately wrong expected SHA yielded HOLD. This is a historical read-only proof, not approval of any subsequent commit.
+
+## Competitive proof sprint
+
+[Fast judge replay](competitive-proof.md) · [Executive morning decision brief](morning-decision-brief.md) · [Sponsor integration provenance](integration-provenance.md). The original shift archives remain untouched.

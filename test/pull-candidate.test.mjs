@@ -57,6 +57,8 @@ for(const [name,options] of Object.entries({
  'real failed gate':{status:'ERROR',gate:{status:{qualityGateStatus:'ERROR'}}},
  'missing gate':{gate:{status:{qualityGateStatus:'NONE'}},status:'NONE'},
  'wrong app':{app:{app:{id:1}}},'wrong PR check':{app:{details_url:'https://sonarcloud.io/dashboard?id=team_repo&pullRequest=5'}},
+ 'duplicate PR selector':{app:{details_url:'https://sonarcloud.io/dashboard?id=team_repo&pullRequest=4&pullRequest=5'}},
+ 'mixed PR and branch':{app:{details_url:'https://sonarcloud.io/dashboard?id=team_repo&pullRequest=4&branch=main'}},
  'stale app':{app:{head_sha:base}},'invalid model response':{advice:'invalid'},'provider outage':{timeout:true},
 })) test('hold '+name,async()=>{const proof=await run(options);assert.equal(proof.ready,false);assert.doesNotMatch(JSON.stringify(proof),/canary|private/)});
 test('reject bad PR number before requesting network',async()=>assert.rejects(checkCandidate({repo,project,branch,base,expected,proposal,pullRequest:0}),TypeError));

@@ -83,3 +83,7 @@ Use `npm run triage -- upendra512/NightGuard 51271248089 1` with a configured lo
 ## Independently qualify the current main
 
 `npm run qualify` repeats the exact main, current CI attempt, required job steps and official Sonar app checks. Inspect the two snapshots and IDs; HOLD if any source differs. [Scope and output contract](release-proof.md). This live proof is separate from all archived shift durations and repair gates.
+
+## Competitive proof sprint
+
+[Fast judge replay](competitive-proof.md) · [Executive morning decision brief](morning-decision-brief.md) · [Sponsor integration provenance](integration-provenance.md). The original shift archives remain untouched.

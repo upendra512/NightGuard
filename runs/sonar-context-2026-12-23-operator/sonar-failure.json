@@ -1,0 +1,60 @@
+{
+  "headSha": "29b035fcb572181c91ff33c7401ba4d0d881f6ab",
+  "pullRequest": 12,
+  "run": 51356019256,
+  "job": 158664808328,
+  "analysisDate": "2026-12-23T14:29:35+0000",
+  "pullRequestId": "6a4f65a1-75af-40cd-8207-c5346486dd4d",
+  "gate": "ERROR",
+  "conditions": {
+    "new_reliability_rating": {
+      "status": "OK",
+      "actual": "1",
+      "limit": "1"
+    },
+    "new_security_rating": {
+      "status": "OK",
+      "actual": "1",
+      "limit": "1"
+    },
+    "new_maintainability_rating": {
+      "status": "OK",
+      "actual": "1",
+      "limit": "1"
+    },
+    "new_coverage": {
+      "status": "OK",
+      "actual": "87.3",
+      "limit": "80"
+    },
+    "new_duplicated_lines_density": {
+      "status": "ERROR",
+      "actual": "4.1",
+      "limit": "3"
+    },
+    "new_security_hotspots_reviewed": {
+      "status": "OK",
+      "actual": "100.0",
+      "limit": "100"
+    }
+  },
+  "ignoredConditions": false,
+  "newIssues": 0,
+  "newSecurityHotspots": 0,
+  "officialCheck": {
+    "id": 158665429874,
+    "head_sha": "29b035fcb572181c91ff33c7401ba4d0d881f6ab",
+    "conclusion": "failure",
+    "status": "completed",
+    "details_url": "https://sonarcloud.io/dashboard?id=upendra512_NightGuard&pullRequest=12",
+    "app": {
+      "id": 12526,
+      "slug": "sonarqubecloud"
+    }
+  },
+  "source": "Projection of public SonarQube API project_pull_requests/list, qualitygates/project_status, issues/search, measures/component, and GitHub official check and scanner job log.",
+  "scanner": [
+    "2026-12-23T14:30:06.9264733Z 14:30:06.925 ERROR QUALITY GATE STATUS: FAILED - View details on https://sonarcloud.io/dashboard?id=upendra512_NightGuard&pullRequest=12",
+    "2026-12-23T14:30:07.3506625Z 14:30:07.350 INFO  EXECUTION FAILURE"
+  ]
+}

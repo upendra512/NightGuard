@@ -107,9 +107,11 @@ test('the second shift retains its independent timing and reconciled advice', as
 
 test('the evidence command verifies supplemental archives and retains both failed pilots', async () => {
   const {execFileSync}=await import('node:child_process');
-  const {archiveFilesVerified,competitivePilots,liveArena,baselineSmoke,hardenedRecovery,incidentTriage,releaseProof,releaseAttempt}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
+  const {archiveFilesVerified,competitivePilots,liveArena,baselineSmoke,hardenedRecovery,incidentTriage,releaseProof,releaseAttempt,contextPilot,contextPanel}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
   // Historical 52 supplemental files and 12 new arena/smoke/integrity files.
-  assert.equal(archiveFilesVerified,79);
+  assert.equal(archiveFilesVerified,90);
+  assert.deepEqual(contextPanel,{verdict:"HOLD",writerMatched:false,matched:2,total:3,recalled:true,publicationAuthorized:false});
+  assert.deepEqual(contextPilot,{verdict:"HOLD",triage:"REVIEW",falseClearsBefore:22,variants:7,run:51354873294});
   assert.deepEqual(releaseAttempt,{initial:'HOLD',corrected:'READY',sha:'4ae001fbfba8c9384c69c8ff13e707d4fc0125b2',observations:2});
   assert.equal(releaseProof.ready,true);
   assert.equal(releaseProof.wrongSha,'HOLD');
