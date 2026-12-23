@@ -198,3 +198,19 @@ retains that original dissent, explicitly distinguishes substring from whole-lin
 grep semantics, and requires six independent real command-output predictions
 (including the original challenge). The original threshold has not been relaxed.
 This experiment is separate from the qualified release and the historical overnight shifts.
+
+The [second live review](runs/2026-12-23-tx-type-rereview-51377125219/README.md)
+matched just 1/6 predictions and also returned HOLD. No third review or
+publication is attempted for that candidate. Both model failures are retained.
+
+### Distinct background-worker exit-status defect
+
+The same pinned real source has an independent defect: bare Bash `wait`
+without operands masks nonzero child exit statuses. A separate bounded
+repair pilot collects every PID and tests exit status **and** completion
+count using actual background processes (no full Bitcoin node). It requires
+an agent-selected one-line wait statement that preserves any prior failure,
+all seven cases passing, an independent larger-model prediction on three
+held-out process outcomes, and durable Omega recall. A failed model
+prediction or any regression must hold publication. No prior review is
+reclassified by this separate experiment.

@@ -109,9 +109,9 @@ test('the evidence command verifies supplemental archives and retains both faile
   const {execFileSync}=await import('node:child_process');
   const {archiveFilesVerified,competitivePilots,liveArena,baselineSmoke,hardenedRecovery,incidentTriage,releaseProof,releaseAttempt,contextPilot,contextPanel,draftPublication,postmergeProof,txRepairProof}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
   // Historical 52 supplemental files and 12 new arena/smoke/integrity files.
-  assert.equal(archiveFilesVerified,113);
+  assert.equal(archiveFilesVerified,117);
   assert.deepEqual(postmergeProof,{sha:'98ba219b9d66ca34a98be7fc781ee696ccbca1d3',ready:true,wrongSha:'HOLD',automatic:['REVIEW','REVIEW'],fresh:['KEEP','KEEP']});
-  assert.deepEqual(txRepairProof,{initial:'HOLD',before:3,after:8,candidateHash:'e801aad3b7714bcd28ddd48982a99e72ce6e015c0aa14959c9ca12ce1f674d6c',firstReview:[1,1],published:false});
+  assert.deepEqual(txRepairProof,{initial:'HOLD',before:3,after:8,candidateHash:'e801aad3b7714bcd28ddd48982a99e72ce6e015c0aa14959c9ca12ce1f674d6c',firstReview:[1,1],published:false,second:{verdict:'HOLD',expected:[1,3,0,1,2,2],predicted:[0,0,0,0,0,0],matched:1,total:6,publicationAuthorized:false}});
   assert.equal(draftPublication.first.verdict,'HOLD');
   assert.equal(draftPublication.retry.verdict,'HOLD');
   assert.deepEqual(draftPublication.operator,{passed:3,total:3,duplicateCompletedMutations:0,provenance:'OPERATOR'});

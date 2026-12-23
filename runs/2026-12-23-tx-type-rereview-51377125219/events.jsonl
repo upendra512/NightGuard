@@ -1,0 +1,8 @@
+{"time":"2026-12-23T16:06:41.718Z","stage":"recovered","heldRun":51375575204,"hash":"e801aad3b7714bcd28ddd48982a99e72ce6e015c0aa14959c9ca12ce1f674d6c"}
+{"time":"2026-12-23T16:08:09.992Z","stage":"prediction","case":0,"command":0,"predicted":0}
+{"time":"2026-12-23T16:09:04.269Z","stage":"prediction","case":0,"command":1,"predicted":0}
+{"time":"2026-12-23T16:09:58.413Z","stage":"prediction","case":1,"command":0,"predicted":0}
+{"time":"2026-12-23T16:10:52.467Z","stage":"prediction","case":1,"command":1,"predicted":0}
+{"time":"2026-12-23T16:11:46.500Z","stage":"prediction","case":2,"command":0,"predicted":0}
+{"time":"2026-12-23T16:12:40.488Z","stage":"prediction","case":2,"command":1,"predicted":0}
+{"time":"2026-12-23T16:12:40.493Z","stage":"decision","verdict":"HOLD","reason":"REVIEW","publicationAuthorized":false}

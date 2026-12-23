@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync,mkdtempSync,rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { heldDir,recoverHeldCandidate,reviewCases,reviewCommands,reviewPrompt,auditReReview } from '../src/tx-type-rereview.mjs';
+import { heldDir,recoverHeldCandidate,reviewCases,reviewCommands,reviewPrompt,auditReReview,auditHeldReReview } from '../src/tx-type-rereview.mjs';
 import { count } from '../src/tx-type-repair.mjs';
 import { rereview } from '../scripts/tx-type-rereview.mjs';
 const source=readFileSync(new URL('../test/fixtures/tx-type-original.sh.txt',import.meta.url),'utf8');
@@ -44,4 +44,13 @@ test('second review preserves original three-line case and requires all six actu
   assert.equal(blocked.verdict,'HOLD');
   const malformed=await rereview({source,heldRows:held,reviewer:model(['invalid',...expected.slice(1)]),dir});
   assert.equal(malformed.verdict,'HOLD');
+});
+
+test('second live HOLD retained and never converted to a successful receipt',()=>{
+  const second=readFileSync(new URL('../runs/2026-12-23-tx-type-rereview-51377125219/events.jsonl',import.meta.url),'utf8').trim().split('\n').map(JSON.parse);
+  assert.deepEqual(auditHeldReReview(second,held,source),{verdict:'HOLD',expected:[1,3,0,1,2,2],predicted:[0,0,0,0,0,0],matched:1,total:6,publicationAuthorized:false});
+  assert.throws(()=>auditReReview(second,held,source));
+  for(const mutate of [r=>r[0].hash='bad',r=>r[1].case=1,r=>r[1].command=1,r=>r[1].predicted=99,r=>r.at(-1).verdict='DRAFT',r=>r.at(-1).publicationAuthorized=true]) {
+    const changed=structuredClone(second);mutate(changed);assert.throws(()=>auditHeldReReview(changed,held,source));
+  }
 });

@@ -69,3 +69,24 @@ export function auditReReview(rows,heldRows,source) {
   assert.equal(decision.publicationAuthorized,false);
   return {...recovery,review:6,total:6,memoryRecalled:true};
 }
+
+// Audit the actual second HOLD without treating a rejected review as success.
+export function auditHeldReReview(rows,heldRows,source) {
+  const recovery=recoverHeldCandidate(heldRows,source);
+  assertChronology(rows,['recovered',...Array(6).fill('prediction'),'decision']);
+  assert.equal(rows[0].heldRun,heldRun);
+  assert.equal(rows[0].hash,recovery.hash);
+  const expected=reviewCases.flatMap(values=>reviewCommands.map(command=>count(command,values)));
+  const predicted=rows.slice(1,-1).map((row,i)=>{
+    assert.equal(row.case,Math.floor(i/reviewCommands.length));
+    assert.equal(row.command,i%reviewCommands.length);
+    assert.ok(Number.isInteger(row.predicted)&&row.predicted>=-1&&row.predicted<=3);
+    return row.predicted;
+  });
+  const matched=predicted.filter((n,i)=>n===expected[i]).length;
+  assert.ok(matched<expected.length);
+  assert.equal(rows.at(-1).verdict,'HOLD');
+  assert.equal(rows.at(-1).reason,'REVIEW');
+  assert.equal(rows.at(-1).publicationAuthorized,false);
+  return {verdict:'HOLD',expected,predicted,matched,total:expected.length,publicationAuthorized:false};
+}
