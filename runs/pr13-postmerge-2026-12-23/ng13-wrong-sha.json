@@ -1,0 +1,26 @@
+{
+  "receipt": {
+    "schema": "nightguard-release-v1",
+    "repo": "upendra512/NightGuard",
+    "project": "upendra512_NightGuard",
+    "expected": "b95a3257f4c3e7941d4de25f676614aea2e025b5",
+    "startedAt": "2026-12-23T16:00:19.069Z",
+    "finishedAt": "2026-12-23T16:00:24.687Z",
+    "first": {
+      "status": "HOLD",
+      "sha": "98ba219b9d66ca34a98be7fc781ee696ccbca1d3",
+      "blocker": "EXPECTED_SHA"
+    },
+    "second": {
+      "status": "HOLD",
+      "sha": "98ba219b9d66ca34a98be7fc781ee696ccbca1d3",
+      "blocker": "EXPECTED_SHA"
+    },
+    "firstHash": "39a14950577ad06a494f9826087e3713e81d89b1500ee42c4198f47128848dd3",
+    "secondHash": "39a14950577ad06a494f9826087e3713e81d89b1500ee42c4198f47128848dd3",
+    "advice": "NOT_REQUESTED",
+    "stable": false,
+    "decision": "HOLD"
+  },
+  "recalled": null
+}

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { heldDir,recoverHeldCandidate,reviewCases,reviewCommands,reviewPrompt,auditReReview } from '../src/tx-type-rereview.mjs';
 import { count } from '../src/tx-type-repair.mjs';
 import { rereview } from '../scripts/tx-type-rereview.mjs';
-const source=readFileSync(new URL('../examples/tx-type-repair/tx-types.sh',import.meta.url),'utf8');
+const source=readFileSync(new URL('../test/fixtures/tx-type-original.sh.txt',import.meta.url),'utf8');
 const held=readFileSync(new URL('../'+heldDir+'/events.jsonl',import.meta.url),'utf8').trim().split('\n').map(line=>JSON.parse(line));
 const model=answers=>({id:'controlled-not-live',supports:['text'],async generate(){return {content:answers.shift()}}});
 test('retain actual held receipt, verify the exact writer patch and reject edits to original dissent',()=>{

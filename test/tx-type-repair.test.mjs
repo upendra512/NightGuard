@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { TARGET,commands,exercise,passed,materialize,auditTxReceipt,count,challenge } from '../src/tx-type-repair.mjs';
 import { txRepair } from '../scripts/tx-type-repair.mjs';
 import { digest } from '../src/repair.mjs';
-const source=readFileSync(new URL('../examples/tx-type-repair/tx-types.sh',import.meta.url),'utf8');
+const source=readFileSync(new URL('../test/fixtures/tx-type-original.sh.txt',import.meta.url),'utf8');
 const reply=(id,answers)=>({id,supports:['text'],async generate(){return {content:answers.shift()}}});
 test('pinned actual source: 3/8 baseline, one exact command passes all eight',()=>{
   assert.equal(digest(source),TARGET.sourceHash);

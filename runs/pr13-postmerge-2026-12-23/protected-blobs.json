@@ -1,0 +1,546 @@
+[
+  {
+    "path": "docs/checks/live.jsonl",
+    "sha": "d3b9434a29cc29af720630ffcc34ada591cdee1f"
+  },
+  {
+    "path": "docs/checks/main.json",
+    "sha": "cc69eebd47482301f6edb52c31038e116493cc1d"
+  },
+  {
+    "path": "docs/checks/replay.jsonl",
+    "sha": "7461ee235eb0d243fed6e0870a953a6694ff800e"
+  },
+  {
+    "path": "docs/checks/restart.txt",
+    "sha": "a04256ebc7bf2b1f722767f1c6df1290e3f67957"
+  },
+  {
+    "path": "runs/2026-12-18/README.md",
+    "sha": "a5a64d281f43b90c150d335b894325443c977708"
+  },
+  {
+    "path": "runs/2026-12-18/events.jsonl",
+    "sha": "f10a6c11e2230d502d0256bb7110b1af4ec2594f"
+  },
+  {
+    "path": "runs/2026-12-18/morning.md",
+    "sha": "128c0448faea18bb92c2aca17ed701a060a4bd3c"
+  },
+  {
+    "path": "runs/2026-12-18/timing.json",
+    "sha": "2e9fb2a36e9c7d4073c7313ca6f858dba1680b19"
+  },
+  {
+    "path": "runs/2026-12-19-50315216246/README.md",
+    "sha": "2416f56b0a00ded447e1862759c423972ba84f78"
+  },
+  {
+    "path": "runs/2026-12-19-50315216246/SHA256SUMS",
+    "sha": "976e13193e47b89daef8909fdcf19949595d5b31"
+  },
+  {
+    "path": "runs/2026-12-19-50315216246/events.jsonl",
+    "sha": "f587e3c6fa4c78437deed3410710f3d86259e639"
+  },
+  {
+    "path": "runs/2026-12-19-50315216246/morning.md",
+    "sha": "52533ca4a7c845a1c9364f246cc13443d1f3859f"
+  },
+  {
+    "path": "runs/2026-12-19-50315216246/sources.json",
+    "sha": "a3713d491ac8ed0410936b184e7f56f60fc31cf9"
+  },
+  {
+    "path": "runs/2026-12-19-50315216246/timing.json",
+    "sha": "56c53b259dce96ed4c7bc560f3fafd3604285b6f"
+  },
+  {
+    "path": "runs/benchmark-2026-12-21/README.md",
+    "sha": "0c1b8b8c26844e5674a1897be48317b3d0eafa9c"
+  },
+  {
+    "path": "runs/benchmark-2026-12-21/SHA256SUMS",
+    "sha": "78c321fbff9fb057b4bf6bb68861000977925941"
+  },
+  {
+    "path": "runs/benchmark-2026-12-21/controlled.json",
+    "sha": "79963d74cbe7fbc25c999c388d2dee2d24a5b5e6"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-first/README.md",
+    "sha": "63fb746059d31ff757401de5358961a2591e5ba5"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-first/SHA256SUMS",
+    "sha": "b7fa649b8d15c147271d2137a042ed021902660b"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-first/events.jsonl",
+    "sha": "80dc21ca85bbcb8b9655b507b1b211c5102cca98"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-first/sonar.json",
+    "sha": "80a4ebad6461560b1085ee23a8d6988990821e62"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-operator/README.md",
+    "sha": "238391d152159d01a9737e426c1c87e6eb588c1a"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-operator/SHA256SUMS",
+    "sha": "ba712fcc1b0b5841b8d1fea1a6cee228f3a6fbf0"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-operator/probe.json",
+    "sha": "4768a992dd68b0a1a83528512acce392b22453e4"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-second/README.md",
+    "sha": "1fac18c2857582e37ca7305a257547c60e355fd9"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-second/SHA256SUMS",
+    "sha": "bfdf332406b4870648a0cb8d759b154573bfb072"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-second/events.jsonl",
+    "sha": "3f2a0501a2337227f346d75d7a7f62f58fb18dc4"
+  },
+  {
+    "path": "runs/checkpoint-repair-2026-12-23-second/sonar.json",
+    "sha": "04e0e91b75d84e8ecd45ebca71a06749fed45806"
+  },
+  {
+    "path": "runs/competitive-2026-12-22/README.md",
+    "sha": "2eb619a5e7339796f6b28e97ef8ddf7bed115a94"
+  },
+  {
+    "path": "runs/competitive-2026-12-22/SHA256SUMS",
+    "sha": "464371f8e74935b2e758418ecfc863ebcc1369ac"
+  },
+  {
+    "path": "runs/competitive-2026-12-22/attempt1.jsonl",
+    "sha": "97dd269ad2206559954fbd5c6df465ce55ec5303"
+  },
+  {
+    "path": "runs/competitive-2026-12-22/attempt2.jsonl",
+    "sha": "931b61903a215716cb463e04127d6926e617e1ee"
+  },
+  {
+    "path": "runs/competitive-2026-12-22/local-test-summary.txt",
+    "sha": "73b411accf78fbc3eac6a86c1f00443720857e6f"
+  },
+  {
+    "path": "runs/competitive-2026-12-22/public-api.json",
+    "sha": "251803a8c5a0009f4a987f0b048f2328192e2b10"
+  },
+  {
+    "path": "runs/competitive-2026-12-22/sonar-pr.json",
+    "sha": "6782b5f248a95e3e9566fbd62ab8e7a4a829e73f"
+  },
+  {
+    "path": "runs/competitive-followup-2026-12-22/README.md",
+    "sha": "9d658417447907df1a86c182b14756219a5cd1af"
+  },
+  {
+    "path": "runs/competitive-followup-2026-12-22/SHA256SUMS",
+    "sha": "e3e241609e547e9255b53884caf1a6114eef6686"
+  },
+  {
+    "path": "runs/competitive-followup-2026-12-22/attempt3.jsonl",
+    "sha": "8f1025bba016100ce6d50a35ec54371e21efc496"
+  },
+  {
+    "path": "runs/competitive-sonar-2026-12-22/README.md",
+    "sha": "4a383cb3fabdf97b9ab88648e44b3a0523867728"
+  },
+  {
+    "path": "runs/competitive-sonar-2026-12-22/SHA256SUMS",
+    "sha": "aaa8e1a78f490fe63c4ac94fa9a369f4248dc0d8"
+  },
+  {
+    "path": "runs/competitive-sonar-2026-12-22/gate-failure.json",
+    "sha": "0483336eac0f965cb9a6dbb5c4186efd1c5b6899"
+  },
+  {
+    "path": "runs/final-day-2026-12-23/README.md",
+    "sha": "1937a26b146b4155ba58369bdb139df8f5b3eda2"
+  },
+  {
+    "path": "runs/final-day-2026-12-23/SHA256SUMS",
+    "sha": "c90feb94356cae90fb894932998f573944d72464"
+  },
+  {
+    "path": "runs/final-day-2026-12-23/main-gate.json",
+    "sha": "25427335b641749b4d866e8c57581e154fa336bc"
+  },
+  {
+    "path": "runs/final-main-smoke-2026-12-23/README.md",
+    "sha": "0bf2b2ddedfdae6fcb85489afbbc4c88aa0f9a68"
+  },
+  {
+    "path": "runs/final-main-smoke-2026-12-23/SHA256SUMS",
+    "sha": "799b9a837bbb8ea9e42deec4b5f18834b365559e"
+  },
+  {
+    "path": "runs/final-main-smoke-2026-12-23/events.jsonl",
+    "sha": "ba0dc420594aa58a091bc5543c9473e0b9dd7abe"
+  },
+  {
+    "path": "runs/final-main-smoke-2026-12-23/sources.json",
+    "sha": "6dbbfc73ae127e9d286ea615bb0ecfeab5cba661"
+  },
+  {
+    "path": "runs/incident-triage-2026-12-23/README.md",
+    "sha": "1d1ee5b13108fc837cea7b49e42a496a96196e5f"
+  },
+  {
+    "path": "runs/incident-triage-2026-12-23/SHA256SUMS",
+    "sha": "d2460b79cf70bcf3cd2153ddc125f51fd228d0be"
+  },
+  {
+    "path": "runs/incident-triage-2026-12-23/events.jsonl",
+    "sha": "487379f1bb9ce309a6dbb80abcc7d9f03056bed1"
+  },
+  {
+    "path": "runs/incident-triage-2026-12-23/quality-failure.json",
+    "sha": "ac9711be25a2f2d21374c58e796722e1f7c4e560"
+  },
+  {
+    "path": "runs/incident-triage-2026-12-23/sources.json",
+    "sha": "25ec7578bac49cc346430a5b8ecd0f7f17d2616f"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-followup/README.md",
+    "sha": "dcd3e94560795bc729b9fbac55cf2fbe3b5d4b2b"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-followup/SHA256SUMS",
+    "sha": "0fa1bae0c3b426908499ca8963455d78bc9481ab"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-followup/attempt2.jsonl",
+    "sha": "7ec5324a274173f9902bd59a0869d67c898fa8ff"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-fourth/README.md",
+    "sha": "46fb76d7ace0cf2fbe17f4222ce687bca041ce6d"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-fourth/SHA256SUMS",
+    "sha": "4d9308b47e48f39e2012727ab6145544e3ed5cd6"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-fourth/attempt4.jsonl",
+    "sha": "0da96701274ab2074754ce4bfb6ef9eef0c866cd"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-fourth/sonar-green.json",
+    "sha": "555b142527747055c0936bd560a153960e842075"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-third/README.md",
+    "sha": "df55c1c128a1f5342bfd80baae6c885d5a82f530"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-third/SHA256SUMS",
+    "sha": "ec008bc3f370312235eeea0f6fb40e0d0a5e5f70"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-third/attempt3.jsonl",
+    "sha": "cf52ac7e5ae0b66c20949fff6e98ece13b7a0e0a"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22-third/sonar-green.json",
+    "sha": "797e711832908ece4a22d2f3a7071f06cf7b20e3"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22/README.md",
+    "sha": "934f930f961f1966193a1dc21d25111392596e65"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22/SHA256SUMS",
+    "sha": "94bfc4f543027a1f8e59e08a3481412a5166d76d"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22/attempt1.jsonl",
+    "sha": "3a1a8371889126c1c0af17a759dd30067f142e92"
+  },
+  {
+    "path": "runs/real-repair-2026-12-22/sonar-first.json",
+    "sha": "412e9eeff83e29c16fb50ad9c555b989d3ee4432"
+  },
+  {
+    "path": "runs/real-repair-2026-12-23-fifth/README.md",
+    "sha": "b9196feebf73c537056a6d62e0c0106cf9ab820d"
+  },
+  {
+    "path": "runs/real-repair-2026-12-23-fifth/SHA256SUMS",
+    "sha": "57d75962d90d57bd5a0a5252de91d33af4d18bd0"
+  },
+  {
+    "path": "runs/real-repair-2026-12-23-fifth/attempt5.jsonl",
+    "sha": "25143f86ce16a285063bfc2cedce0accffbcdbc8"
+  },
+  {
+    "path": "runs/real-repair-2026-12-23-fifth/sonar-green.json",
+    "sha": "6bca7edb8c40088f92c7aaf3d8063baca4406975"
+  },
+  {
+    "path": "runs/receipt-integrity-2026-12-23/README.md",
+    "sha": "7247fa21966ca87d4f2ed28896efe36eab962676"
+  },
+  {
+    "path": "runs/receipt-integrity-2026-12-23/SHA256SUMS",
+    "sha": "0ab7927e7edb3a8d32595c03a5957d78704414e9"
+  },
+  {
+    "path": "runs/receipt-integrity-2026-12-23/probe.json",
+    "sha": "4768a992dd68b0a1a83528512acce392b22453e4"
+  },
+  {
+    "path": "runs/receipt-integrity-2026-12-23/targeted-tests.txt",
+    "sha": "6b6e4d16d0ce2f05236ba43260dd1757007e66cb"
+  },
+  {
+    "path": "runs/recovery/README.md",
+    "sha": "8de8558b65337b58bd97b23dea0e57e4c1598c41"
+  },
+  {
+    "path": "runs/recovery/events.jsonl",
+    "sha": "b5c3c84103267e592612d8663aa4672378bb89d6"
+  },
+  {
+    "path": "runs/recovery/repair.patch",
+    "sha": "24e0f3e7113c5f5a53c3243e2ed6797e9a40057f"
+  },
+  {
+    "path": "runs/recovery/worker.txt",
+    "sha": "5938b0291c84b64f1c3f95f7abb09579dc09eb0e"
+  },
+  {
+    "path": "runs/release-attempt-2026-12-23/README.md",
+    "sha": "0728369305d54e40c3315f8202202b7461ab4c59"
+  },
+  {
+    "path": "runs/release-attempt-2026-12-23/SHA256SUMS",
+    "sha": "9e3b5adec9c6eff2fca2748d6d59a7a8ae8e0f29"
+  },
+  {
+    "path": "runs/release-attempt-2026-12-23/corrected-ready.json",
+    "sha": "68638b4678fea7a2660146e5dc2d5383b3ef7e6c"
+  },
+  {
+    "path": "runs/release-attempt-2026-12-23/gate.json",
+    "sha": "ba88dcdd45d4f042fcc7f015e6a5b571d4b49533"
+  },
+  {
+    "path": "runs/release-attempt-2026-12-23/initial-hold.json",
+    "sha": "23eee1ba0b406c8b264ba23c639a18f9020c031b"
+  },
+  {
+    "path": "runs/release-attempt-2026-12-23/smoke-events.jsonl",
+    "sha": "3607924db69209c79010815c8f97ba583c6ecb0d"
+  },
+  {
+    "path": "runs/release-attempt-2026-12-23/smoke-source.json",
+    "sha": "9fe7ad8aca7509434e92a2234b5fe09e623551b3"
+  },
+  {
+    "path": "runs/release-attempt-2026-12-23/sources.json",
+    "sha": "946cba67443b2c21265b025966b7745d2b764357"
+  },
+  {
+    "path": "runs/release-proof-2026-12-23/README.md",
+    "sha": "bb041bf1fab5d62c3772b3c5acd7db3f0df7a72b"
+  },
+  {
+    "path": "runs/release-proof-2026-12-23/SHA256SUMS",
+    "sha": "7c00f5461f0d45e05ce1daf0029ae8eb394ca7f7"
+  },
+  {
+    "path": "runs/release-proof-2026-12-23/local.json",
+    "sha": "c0e1a52b6352042d467bbc269cc53a505395aeca"
+  },
+  {
+    "path": "runs/release-proof-2026-12-23/receipts.json",
+    "sha": "1ca7637c838542b0132fc6813a0ae078d491dd75"
+  },
+  {
+    "path": "runs/release-proof-2026-12-23/sources.json",
+    "sha": "9412c778f8ae8697b72a097d483f7dc6a72b0ceb"
+  },
+  {
+    "path": "runs/repair-2026-12-21/README.md",
+    "sha": "a25a765b257ffee85f1782da514963213a5aecda"
+  },
+  {
+    "path": "runs/repair-2026-12-21/SHA256SUMS",
+    "sha": "10314349b09e60a29ac0972bf48d5850b425e0a8"
+  },
+  {
+    "path": "runs/repair-2026-12-21/candidate.jsonl",
+    "sha": "6dfe055b3d3f6d8fdf91e4337d3ba6dba07e93ef"
+  },
+  {
+    "path": "runs/repair-2026-12-21/draft.jsonl",
+    "sha": "d9c9467d00282b98d4bcdf3f5aed350011955eeb"
+  },
+  {
+    "path": "runs/repair-2026-12-21/sources.json",
+    "sha": "d0d177dac5e161b30429a0248f77d0b89ebbbbf5"
+  },
+  {
+    "path": "runs/repair-arena-2026-12-23-live/README.md",
+    "sha": "e7f3bb214255d823baf800a90546fbd06aa2b0e2"
+  },
+  {
+    "path": "runs/repair-arena-2026-12-23-live/SHA256SUMS",
+    "sha": "77e3b00e3b8d4e307899a3fcc4158dd6849c2de3"
+  },
+  {
+    "path": "runs/repair-arena-2026-12-23-live/events.jsonl",
+    "sha": "76f535e5e8a25f61ca6242e8e66ea8b270d1d762"
+  },
+  {
+    "path": "runs/repair-arena-2026-12-23-live/sources.json",
+    "sha": "aa595a9f00f4e0889e2248ea4c88335f69d62c31"
+  },
+  {
+    "path": "runs/repair-arena-2026-12-23-local/README.md",
+    "sha": "31af5948fd17c16c52b30db7cc1a5a1517981c05"
+  },
+  {
+    "path": "runs/repair-arena-2026-12-23-local/SHA256SUMS",
+    "sha": "df4d06742cb57e046c590fbe82ed25529e773572"
+  },
+  {
+    "path": "runs/repair-arena-2026-12-23-local/execution.json",
+    "sha": "d2aa689829195b1d14e07b8bfed520eb1dd8b381"
+  },
+  {
+    "path": "runs/repair-arena-2026-12-23-local/matrix.json",
+    "sha": "379a1ee4449ce86699ff196ff9421188d4290a3c"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50604695311/README.md",
+    "sha": "f163ead37c4596487cf418d7d20bb8fff6f91f7a"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50604695311/SHA256SUMS",
+    "sha": "13f361a4b4f20e455113619b6bb756a2c6303b9e"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50604695311/events.jsonl",
+    "sha": "e6d539637268134a96de451452beb377e8701617"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50605684409/README.md",
+    "sha": "828cb38fe2dcb9a400eebf77be8ce9b61b2c2ce4"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50605684409/SHA256SUMS",
+    "sha": "cf349ddd3ef043443fcff33511d5dbae1f6bca81"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50605684409/events.jsonl",
+    "sha": "a0d26ad5d0d23bd7f5c7a24d6ce809116ef594f2"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50605684409/morning.md",
+    "sha": "12acee44c8187d84860902f0bf5e3900798e9d21"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50630121438/README.md",
+    "sha": "987ecc0cd7198812989e420420b3d09a3f7351d4"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50630121438/SHA256SUMS",
+    "sha": "a355de006da24517bedc7e9886eac86b12cec40f"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50630121438/events.jsonl",
+    "sha": "a20014aa89308e1886bc39de3bf844dd9895c239"
+  },
+  {
+    "path": "runs/smoke-2026-12-20-50630121438/morning.md",
+    "sha": "9198ffceaf128a451590417c6958e4be2bbdce85"
+  },
+  {
+    "path": "runs/smoke-2026-12-21-50869531626/README.md",
+    "sha": "770078690fed54907aa9299b5f9b00e54abf7ff1"
+  },
+  {
+    "path": "runs/smoke-2026-12-21-50869531626/SHA256SUMS",
+    "sha": "4c2ab2d91e09d4ae833d9d05bef468f2acb46326"
+  },
+  {
+    "path": "runs/smoke-2026-12-21-50869531626/events.jsonl",
+    "sha": "cdbc1f9489bab6f95c87dae4457a5013a5fc2854"
+  },
+  {
+    "path": "runs/smoke-2026-12-21-50869531626/morning.md",
+    "sha": "f297debb873208820f90e69b24e73d0b8aaace10"
+  },
+  {
+    "path": "runs/smoke-2026-12-21-50869531626/sources.json",
+    "sha": "59ff6955650df2ff489e49ccf055602b3eee484f"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-first/README.md",
+    "sha": "c94187a85f4e6750076cc4feaedbbc558fcc0105"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-first/SHA256SUMS",
+    "sha": "86fa1f36fd5b664a29f32aed5c823ffeae4d8d3d"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-first/events.jsonl",
+    "sha": "105f110cf92dcf35c7b4a274ba875b76b86534ae"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-first/sources.json",
+    "sha": "ae49de48206f2780d81fa414aa6ad7a7cc35c378"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-operator/README.md",
+    "sha": "6e025d0a472b10e9935c615465b19629d940dd54"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-operator/SHA256SUMS",
+    "sha": "25834eee8df833eaec046e9d6e57534deb19e8b7"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-operator/judge-proof.json",
+    "sha": "88bc524a492b13c336b567f5b30760323c3c5f4b"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-operator/local-tests.txt",
+    "sha": "3d0ac97b98ee83edb59b99f75d14086c83dd86a3"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-operator/matrix.json",
+    "sha": "9b6d7311fc6161f00182b25680bd400e487bb96b"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-operator/sonar-failure.json",
+    "sha": "adc6573cdac592925ea66d2fa5da090f5e7acabb"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-panel/README.md",
+    "sha": "ade4d200a725e7c9e91f52c31dcc06c885c1fe63"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-panel/SHA256SUMS",
+    "sha": "8234c107c061f11c2dbb50691c02ef99be4a4131"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-panel/events.jsonl",
+    "sha": "9382d5b6b93278945f62b9f94b4648bf53b218a4"
+  },
+  {
+    "path": "runs/sonar-context-2026-12-23-panel/sources.json",
+    "sha": "ed2f4de9f91df96dd817a08c323616abcd303146"
+  }
+]
