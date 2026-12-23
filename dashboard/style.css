@@ -373,3 +373,9 @@ footer {
 .incident-item{display:flex;flex-direction:column;gap:.35rem;text-align:left;width:100%;margin-bottom:.55rem;padding:.8rem}
 #investigation input[type=search]{max-width:100%;padding:.7rem;border:1px solid currentColor;border-radius:.4rem;font:inherit}
 #investigation details{margin:.65rem 0}
+.arena-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:14px 0}
+.arena-grid button{padding:10px 6px;text-align:center;font-variant-numeric:tabular-nums}
+.arena-grid .arena-reject{color:var(--rust);border-color:#cb986e}
+.arena-grid .arena-survive{background:#e1f6eb;color:var(--green);border:2px solid var(--green);font-weight:bold}
+.arena-detail{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+.arena-detail pre{white-space:pre-wrap}

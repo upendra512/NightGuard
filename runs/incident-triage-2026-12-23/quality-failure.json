@@ -1,0 +1,17 @@
+{
+  "headSha": "0e552b4faeefec9e59e3e07cf509f6d1eb6d8149",
+  "pullRequest": 9,
+  "workflowRun": 51287415780,
+  "job": 158430676227,
+  "officialCheck": 158431376467,
+  "gate": "FAILED",
+  "failedCondition": "D Reliability Rating on New Code (required A)",
+  "issue": "AaKiCY9kyhlVb78T72zB",
+  "path": "src/incident.mjs",
+  "line": 103,
+  "finding": "Provide a compare function to avoid sorting elements alphabetically.",
+  "severity": "High reliability impact",
+  "fixRevision": "66db59dcc132fe6b792bb5eebe974b7fd8ba698d",
+  "fix": "Order hints by the closed taxonomy instead of default Array.sort; no quality gate changed.",
+  "link": "https://sonarcloud.io/project/issues?pullRequest=9&open=AaKiCY9kyhlVb78T72zB&id=upendra512_NightGuard"
+}

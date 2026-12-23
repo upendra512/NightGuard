@@ -9,7 +9,7 @@ function element(parent, tag, content, cls) {
 const names = { ci: 'Builds', packages: 'Releases', full: 'Combined' };
 const time = (row) => new Date(row.time).toISOString().slice(11, 19);
 const shifts = data.shifts;
-const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation', repairqueue:'repairreview' };
+const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation', repairqueue:'repairreview', repairarena:'arenaview', citriage:'triageview' };
 function show(page) {
   for (const [button, target] of Object.entries(sectionMap)) {
     $(button).classList.toggle('active', page === button);
@@ -121,6 +121,15 @@ for (const [label,url] of [
   link.rel = 'noreferrer';
 }
 element(tray, 'p', 'Release review is not an execution failure. No automatic upgrade or merge was performed.', 'small');
+const qualified = data.qualifiedSmoke;
+const qualifiedRows = parseJournal(qualified.raw);
+const baseline = element($('summary'), 'div', undefined, 'note');
+element(baseline, 'h2', qualified.title);
+element(baseline, 'p', qualified.scope + ' · exact SHA ' + qualifiedRows[0].revision.slice(0, 7));
+element(baseline, 'p', qualifiedRows.map(row => row.decision + ' (' + row.ci + ', ' + row.gate + ')').join(' → '));
+const baselineLink = element(baseline, 'a', 'Original exact-main smoke');
+baselineLink.href = 'https://github.com/upendra512/NightGuard/actions/runs/' + qualified.run;
+baselineLink.target = '_blank'; baselineLink.rel = 'noreferrer';
 const current = () => shifts[Number($('shift').value)];
 function openShift(index) {
   $('shift').value = String(index);
@@ -420,3 +429,120 @@ element(proof,'h3','Operator correction · hard-kill proof');
 element(proof,'p','Total test-stage executions: '+data.checkpointProof.totalChecks+' (required 2) · controlled model calls: '+data.checkpointProof.modelCalls);
 element(proof,'b','Operator-authored change, not an independently approved autonomous PR.');
 element(proof,'p','The same process probe passed after SIGKILL, and Omega memory was recalled. See the final judge map and candidate CI.');
+
+// Actual finite-grammar execution: the user can inspect every rejected
+// mutation and its independent counterexample, rather than a success rate.
+function showArena(parent, arena) {
+  const matrix = arena.matrix;
+  element(parent, 'h2', 'Adversarial repair arena');
+  element(parent, 'p', 'One pinned public source. Every permitted guard is tested against real Python samples and an independent integer-sign oracle.');
+  const metrics = element(parent, 'div', undefined, 'metrics');
+  for (const [value, label, cls] of [
+    [matrix.variants.length * 8 + 8, 'Python executions', ''],
+    [matrix.variants.length - matrix.runtimeSurvivors.length, 'Rejected variants', 'amber'],
+    [matrix.semanticSurvivors.length, 'Equivalent guard', 'teal'],
+  ]) {
+    const item = element(metrics, 'div');
+    element(item, 'b', value, cls);
+    element(item, 'span', label);
+  }
+  note(parent, 'Scope.', 'Deterministic execution on one finite grammar, not model accuracy or publication approval. Earlier live source-repair HOLDs remain unchanged.');
+  const panel = element(parent, 'article');
+  const controls = element(panel, 'div', undefined, 'row');
+  element(controls, 'h3', 'Candidate matrix');
+  const filter = element(controls, 'select');
+  filter.setAttribute('aria-label', 'Show grammar variants');
+  for (const [value, label] of [['all', 'All 50'], ['reject', 'Rejected'], ['survive', 'Unique survivor']]) {
+    const option = element(filter, 'option', label);
+    option.value = value;
+  }
+  const grid = element(panel, 'div', undefined, 'arena-grid');
+  const details = element(panel, 'div', undefined, 'arena-detail');
+  function describe(row) {
+    details.replaceChildren();
+    element(details, 'h3', 'Variant ' + row.index + ' · ' + (row.witness ? 'REJECT' : 'EQUIVALENT'));
+    element(details, 'pre', arena.guards[row.index]);
+    element(details, 'p', 'Actual byte-exact checks: ' + row.passing + '/8 · exit codes: ' + row.exits.join(', '));
+    if (row.witness) {
+      const { window, field, rejects, shouldReject } = row.witness;
+      element(details, 'p', 'Counterexample: WINDOW=' + window + ', FIELD=' + field + ' (requested field ' + (field + 1) + ').');
+      element(details, 'b', 'Candidate: ' + (rejects ? 'reject' : 'accept') + ' · required: ' + (shouldReject ? 'reject' : 'accept'));
+    } else {
+      element(details, 'b', 'All nine sign pairs are equivalent to WINDOW <= 0 or FIELD < 0.');
+    }
+    element(details, 'p', 'Exact candidate SHA-256: ' + row.hash, 'small');
+  }
+  function render() {
+    grid.replaceChildren();
+    const rows = matrix.variants.filter(row => filter.value === 'all' ||
+      (filter.value === 'reject' ? row.witness !== null : row.witness === null));
+    for (const row of rows) {
+      const button = element(grid, 'button', row.index + ' · ' + row.passing + '/8', row.witness ? 'arena-reject' : 'arena-survive');
+      button.setAttribute('aria-label', 'Inspect variant ' + row.index + ', ' + (row.witness ? 'rejected' : 'equivalent'));
+      button.onclick = () => describe(row);
+    }
+    describe(rows.find(row => row.witness === null) ?? rows[0]);
+  }
+  filter.onchange = render;
+  render();
+  const raw = element(panel, 'details');
+  element(raw, 'summary', 'Inspect complete archived matrix');
+  element(raw, 'pre', JSON.stringify(matrix, null, 2));
+  const live = element(parent, 'article');
+  const decision = arena.live.at(-1);
+  const challenge = arena.live.filter(row => row.stage === 'challenge');
+  const matches = challenge.filter(row => row.opinion === row.expected).length;
+  element(live, 'h3', 'Independent live panel · ' + decision.verdict);
+  element(live, 'p', 'Tirion writer selected variant ' + arena.live.find(row => row.stage === 'writer').index +
+    '; actual reviewer matched ' + matches + '/' + challenge.length + ' fixed cases. Omega memory recalled: ' +
+    arena.live.find(row => row.stage === 'memory').recalled + '.');
+  for (const row of challenge) element(live, 'p', 'Variant ' + row.index + ' · required ' + row.expected + ' · returned ' + row.opinion);
+  element(live, 'b', 'Uncalibrated reviewer: preserve HOLD; no target publication or merge.');
+  const link = element(live, 'a', 'Original read-only Actions run');
+  link.href = 'https://github.com/upendra512/NightGuard/actions/runs/' + arena.run;
+  link.target = '_blank'; link.rel = 'noreferrer';
+  const receipts = element(live, 'details');
+  element(receipts, 'summary', 'Inspect exact live observation records');
+  element(receipts, 'pre', JSON.stringify(arena.live, null, 2));
+
+}
+showArena($('arenaview'), data.arena);
+
+
+function showTriage(parent, triage) {
+  element(parent,'h2','CI incident response');
+  element(parent,'p','Historical attempt classification, not current release approval. No automatic retry, repair or merge.');
+  const metric = element(parent,'article');
+  element(metric,'h3','Hosted Tirion + Omega pilot · calibration failed','amber');
+  const s = triage.summary;
+  element(metric,'p',s.matched+'/'+s.total+' model labels matched · '+s.stable+'/'+s.total+' stable receipts · '+s.reviewed+' REVIEW · Omega memory recalled: '+s.recalled+'.');
+  element(metric,'b','Two false-clear model opinions were blocked by the independent rule; both failed attempts remain REVIEW.');
+  const hosted = element(metric,'a','Original hosted pilot');
+  hosted.href='https://github.com/upendra512/NightGuard/actions/runs/'+triage.run;
+  hosted.target='_blank';hosted.rel='noreferrer';
+  for (const row of triage.rows.filter(r=>r.stage==='incident')) {
+    const r=row.result;
+    const card=element(parent,'article');
+    element(card,'h3',r.category+' · '+r.decision,r.decision==='REVIEW'?'amber':'teal');
+    element(card,'p','Run '+r.target.run+' · attempt '+r.target.attempt+' · model '+r.advice+' · stable '+r.stable);
+    const base='https://github.com/upendra512/NightGuard/actions/runs/'+r.target.run;
+    const source=element(card,'a','Inspect exact attempt');
+    source.href=base+'/attempts/'+r.target.attempt;source.target='_blank';source.rel='noreferrer';
+    element(card,'p',r.action);
+    if (r.evidence) {
+      element(card,'p','Observed commit: '+r.evidence.sha,'small');
+      for (const j of r.evidence.jobs) {
+        const line=element(card,'p');
+        element(line,'span',j.conclusion+' · '+(j.failed.map(step=>step.hint+' #'+(step.number??'?')).join(', ')||'no reported failed steps')+' · ');
+        const job=element(line,'a','Job '+j.id);
+        job.href=base+'/job/'+j.id;job.target='_blank';job.rel='noreferrer';
+      }
+      element(card,'p','Receipt SHA-256: '+r.evidenceHash,'small');
+    }
+    const raw=element(card,'details');
+    element(raw,'summary','Inspect bounded receipt');
+    element(raw,'pre',JSON.stringify(row,null,2));
+  }
+  element(parent,'p','Offline structural and hash audit runs at build time. The archive documents independent source corroboration; the dashboard does not query GitHub.');
+}
+showTriage($('triageview'),data.triage);

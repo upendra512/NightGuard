@@ -1,6 +1,6 @@
 # NightGuard
 
-**Catch a broken Node.js version pin before the next CI run.** A maintainer upgrades a dependency and raises the minimum Node version in `package.json`. CI still installs an older version from `.nvmrc`. NightGuard checks the mismatch, proposes a one-line diff and leaves the decision to the maintainer.
+**An overnight maintainer you can audit.** NightGuard tracks exact-commit CI, SonarQube and dependency evidence, proposes narrowly scoped repairs with Tirion, and resumes completed agent stages using Omega checkpoints. A failing verifier or independent reviewer blocks publication, even when the model is confident. It never auto-merges.
 
 A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift) project by Upendra Singh. The overnight watcher also checks CI, SonarQube Cloud and new releases of the four public packages NightGuard uses.
 
@@ -12,6 +12,21 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 [Final judge evidence map](docs/final-judge-map.md) · [Judge quickstart](docs/judge-quickstart.md) · [Controlled fault benchmark](runs/benchmark-2026-12-21/README.md) · [Live isolated repair evidence](runs/repair-2026-12-21/README.md)
 
+## Evaluate NightGuard in two minutes
+
+| Verified capability | Inspect or reproduce |
+| --- | --- |
+| Two continuous, unattended 6h22m shifts; 104 completed observations | [Raw journals and timing](docs/final-judge-map.md) |
+| Real worker termination, recovery from durable checkpoints | [Recovery trace](runs/recovery/README.md) · [completed-stage SIGKILL regression](runs/checkpoint-repair-2026-12-23-operator/README.md) |
+| Exact-code candidate CI and Sonar gate | [Controlled runtime-pin repair PR #4](https://github.com/upendra512/NightGuard/pull/4) |
+| Real public-fork repair proposals; independent reviewer dissent retained | [All five earlier attempts](docs/real-repository-repair.md) |
+| Adversarial repair oracle, 50 finite grammar variants | [Counterexample arena](docs/repair-arena.md) · [actual matrix](runs/repair-arena-2026-12-23-local/README.md) · `npm run repair:arena` |
+
+From a fresh checkout, `npm ci --ignore-scripts && npm run judge` reproduces
+the tests, evidence audit and controlled benchmark. `npm run gate` verifies
+current main online. The arena executes real Python samples; its controlled
+unit tests are not an inference benchmark. The [new live arena](runs/repair-arena-2026-12-23-live/README.md) is a separate read-only experiment: the Tirion writer selected the unique valid guard, the separate reviewer matched 2/3 fixed challenges, and Omega recalled the panel. Final HOLD; we did not overwrite dissent or publish a target PR.
+
 ## Explore the verified repair workflow
 
 [Open the walkthrough and live traces](docs/studio/README.md). After installing dependencies, run `npm run --silent dashboard > /tmp/NightGuard_Morning.html` and open the file locally. Compare both complete shifts, inspect individual model decisions, and replay a worker crash, the saved Omega checkpoint and Tirion’s one-line repair. The separate candidate check holds the draft until CI and SonarQube agree on the candidate SHA, including same-repository pull-request analysis on the free plan.
@@ -19,6 +34,17 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 ## Investigate incidents across repositories
 
 [Competitive sprint guide](docs/competitive-sprint.md) introduces the offline incident explorer, an explicit read-only public repository portfolio, and a second bounded repair for exact runtime pin files with invalid line endings. [Initial failed live pilots](runs/competitive-2026-12-22/README.md) · [Successful adversarial follow-up](runs/competitive-followup-2026-12-22/README.md). The [latest archived smoke](runs/smoke-2026-12-21-50869531626/README.md) keeps the actual 1.9.0 release alerts; it does not add overnight duration.
+
+## Route individual CI incidents
+
+Inspect a specified GitHub run attempt with `npm run triage -- owner/repo run-id attempt`.
+NightGuard separates failed runtime-pin, test, quality, agent, artifact and setup stages,
+bounds all model input to normalized facts, and rechecks the exact attempt after inference.
+A historical success never approves a newer release; no retry or merge is automatic.
+[Incident responder and live experiment](docs/incident-triage.md).
+The [three-attempt hosted pilot](runs/incident-triage-2026-12-23/README.md) exposed two false-clear model labels.
+Both failed attempts remained REVIEW; all three source receipts independently matched, and Omega recalled them.
+The pilot failed its calibration check (1/3), and is available in the offline dashboard.
 
 ## Compatibility and coverage
 

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { repairReal, applyGuard, exercise, TARGET } from '../src/real-repair.mjs';
+import { repairReal, applyGuard, exercise, TARGET, validSampleRows } from '../src/real-repair.mjs';
 import { liveRepair, appendStageOnce } from '../scripts/real-repair.mjs';
 import { digest } from '../src/repair.mjs';
 const source=readFileSync(new URL('../examples/real-repair/moving-average.py',import.meta.url),'utf8');
@@ -45,7 +45,7 @@ test('retain failed attempt and recover at second writer stage',async t=>{
   const {dir,model}=setup(t,['UPGRADE',wrong,correct,'KEEP']);
   const r=await repairReal({source,dir,model});
   assert.equal(r.attempt,2);
-  assert.ok(JSON.parse(readFileSync(join(dir,'after-1.json'))).some(x=>!x.pass));
+  assert.ok(JSON.parse(readFileSync(join(dir,'after-1.json'))).rows.some(x=>!x.pass));
 });
 test('triage dissent and reviewer dissent block draft',async t=>{
   for (const replies of [['REVIEW'],['UPGRADE',correct,'REVIEW']]) {
@@ -107,4 +107,62 @@ test('journal replay retains distinct writer attempts but rejects conflicting du
   assert.throws(()=>appendStageOnce(rows,{...first,guard:'tampered'},append),/Conflicting replay receipt/);
   assert.deepEqual(appends,[first,second]);
   assert.deepEqual(rows,appends);
+});
+
+test('damaged baseline receipt cannot manufacture a passing draft or repeat the completed check', async t => {
+  const {dir,model,prompts}=setup(t,['UPGRADE',correct,'KEEP']);
+  const path=join(dir,'before.json');
+  await assert.rejects(repairReal({source,dir,model,emit:row=>{
+    if(row.stage==='before')throw Error('interrupted');
+  }}),/interrupted/);
+  const saved=JSON.parse(readFileSync(path,'utf8'));
+  assert.equal(saved.sourceHash,TARGET.sourceHash);
+  for(const change of [
+    value=>value.rows=[],
+    value=>value.sourceHash='bad',
+    value=>value.rows[0].pass=true,
+    value=>value.rows[0].name='unexpected',
+    value=>value.rows[0].regression=false,
+    value=>value.rows[0].stdout=null,
+    value=>value.rows[0].status='0',
+    value=>value.rows[0].stderr='x'.repeat(32769),
+  ]){
+    const copy=structuredClone(saved); change(copy); writeFileSync(path,JSON.stringify(copy));
+    await assert.rejects(repairReal({source,dir,model,check:()=>assert.fail('check reran')}),/Invalid or stale/);
+  }
+  assert.equal(prompts.length,0);
+  assert.equal(existsSync(join(dir,'candidate.py')),false);
+  writeFileSync(path,JSON.stringify(saved));
+  const result=await repairReal({source,dir,model});
+  assert.equal(result.verdict,'DRAFT');
+  assert.equal(prompts.length,3);
+});
+
+test('a cached candidate check is tied to the exact proposed bytes',async t=>{
+  const {dir,model,prompts}=setup(t,['UPGRADE',correct,'KEEP']);
+  await assert.rejects(repairReal({source,dir,model,emit:row=>{
+    if(row.stage==='after')throw Error('interrupted');
+  }}),/interrupted/);
+  const after=JSON.parse(readFileSync(join(dir,'after-1.json'),'utf8'));
+  assert.equal(after.sourceHash,digest(applyGuard(source,correct)));
+  assert.ok(validSampleRows(after.rows));
+  assert.equal(validSampleRows(null),false);
+  // A different but grammar-valid writer answer cannot reuse the prior test.
+  writeFileSync(join(dir,'writer-1.json'),JSON.stringify(wrong));
+  await assert.rejects(repairReal({source,dir,model,check:()=>assert.fail('check reran')}),/Invalid or stale check receipt: after-1/);
+  assert.equal(prompts.length,2);
+  assert.equal(existsSync(join(dir,'candidate.py')),false);
+});
+
+test('lost durable Omega memory after checkpoint cannot be claimed as recalled',async t=>{
+  const {dir,model,prompts}=setup(t,['UPGRADE',correct,'KEEP']);
+  await assert.rejects(repairReal({source,dir,model,emit:row=>{
+    if(row.stage==='memory')throw Error('interrupted');
+  }}),/interrupted/);
+  rmSync(join(dir,'memory.json'));
+  const result=await repairReal({source,dir,model,check:()=>assert.fail('check reran')});
+  assert.equal(result.verdict,'HOLD');
+  assert.equal(result.reason,'durable memory recall failed');
+  assert.equal(prompts.length,3);
+  assert.equal(existsSync(join(dir,'candidate.py')),false);
 });

@@ -49,8 +49,12 @@ SETTINGS
 export TIRION_OFFLINE=1
 export NO_PROXY=localhost,127.0.0.1
 export no_proxy="$NO_PROXY"
+primary_grammar='root ::= "KEEP" | "UPGRADE" | "REVIEW"'
+if [[ "${1:-}" == incident ]]; then
+  primary_grammar='root ::= "PIN" | "TEST" | "QUALITY" | "AGENT" | "ARTIFACT" | "SETUP" | "OTHER" | "MULTIPLE" | "WAIT" | "NO_FAILURE"'
+fi
 ./llama-b13432/llama-server --model coder.gguf --alias qwen2.5-coder --host 127.0.0.1 --port 9931 \
-  --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja --grammar 'root ::= "KEEP" | "UPGRADE" | "REVIEW"' --no-webui --no-warmup >server.log 2>&1 &
+  --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja --grammar "$primary_grammar" --no-webui --no-warmup >server.log 2>&1 &
 pid=$!
 servers=("$pid")
 cleanup() {
@@ -61,10 +65,10 @@ cleanup() {
 }
 trap cleanup EXIT
 case "${1:-}" in
-  drill|repair|real-repair|real-repair-strong|checkpoint-repair)
+  drill|repair|real-repair|real-repair-strong|checkpoint-repair|repair-arena)
     target=examples/legacy
     if [[ "$1" == repair ]]; then target=${2:?Expected a project root}; fi
-    if [[ "$1" == real-repair || "$1" == real-repair-strong ]]; then
+    if [[ "$1" == real-repair || "$1" == real-repair-strong || "$1" == repair-arena ]]; then
       grammar='root ::= "if WINDOW " cmp " 0 " conj " FIELD " cmp " 0: sys.exit(\"window and field must be positive integers\")"
 cmp ::= "<" | "<=" | ">" | ">=" | "=="
 conj ::= "or" | "and"'
@@ -90,7 +94,7 @@ GRAMMAR
     servers+=("$!")
     ;;
 esac
-if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair ]]; then
+if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair || "${1:-}" == repair-arena ]]; then
   # Separate larger, Apache-2.0 coding model: no shared reviewer weights or endpoint.
   download 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/f0d2d3bb1a8cbc83ff1f890f98ac35ac5f219b2c/qwen2.5-coder-7b-instruct-q4_k_m-00001-of-00002.gguf' \
     reviewer-00001-of-00002.gguf 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be
@@ -121,7 +125,9 @@ for i in {1..90}; do
       drill) node scripts/writer-drill.mjs ;;
       real-repair|real-repair-strong) shift; node scripts/real-repair.mjs "$@" ;;
       checkpoint-repair) node scripts/checkpoint-repair.mjs ;;
+      repair-arena) node scripts/repair-arena.mjs --live ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
+      incident) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/incident.mjs --pilot ;;
       handover) shift; node scripts/handover.mjs "$@" ;;
       repair) shift; HOME="$original_home" NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/repair.mjs "$@" ;;
       *) NIGHTGUARD_GITHUB_TOKEN="$token" node src/shift.mjs "$@" ;;

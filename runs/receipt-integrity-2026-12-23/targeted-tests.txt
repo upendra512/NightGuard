@@ -1,0 +1,32 @@
+✔ candidate changes exactly two pinned statements, rejects arbitrary writes (1.606841ms)
+✔ authorizes only real resume proof and a separate approving reviewer (91.666462ms)
+✔ real SIGKILL resume performs no additional completed test stages (5486.180472ms)
+✔ draft transport binds exact repo, parent, content and reviewer approval (3780.031101ms)
+✔ replays candidate and all control outputs; altered decision and output are rejected (4811.508118ms)
+✔ reproduce all five genuine live HOLDs without accepting any as a draft (1550.428159ms)
+✔ pinned genuine source: four regressions fail and four controls pass before repair (378.692593ms)
+✔ reject arbitrary code and source mismatch (0.446544ms)
+✔ generates bounded candidate, recalls Omega memory and resumes without new calls (618.411866ms)
+✔ retain failed attempt and recover at second writer stage (780.346158ms)
+✔ triage dissent and reviewer dissent block draft (565.425775ms)
+✔ untrusted output and exhausted attempts hold (478.998999ms)
+✔ live fetch uses pinned URL and fails closed on missing source (471.418334ms)
+✔ restart after persisted diagnosis does not repeat completed inference (406.185435ms)
+✔ restart after persisted writer does not repeat completed inference (369.129873ms)
+✔ restart after persisted after does not repeat completed inference (407.013165ms)
+✔ restart after persisted review does not repeat completed inference (497.914306ms)
+✔ restart after persisted memory does not repeat completed inference (422.139923ms)
+✔ review sees exact guard, observed exit codes and passing count (366.935939ms)
+✔ separate reviewer provider handles only the review stage and dissent still holds (354.986409ms)
+✔ journal replay retains distinct writer attempts but rejects conflicting duplicates (0.442119ms)
+✔ damaged baseline receipt cannot manufacture a passing draft or repeat the completed check (418.297266ms)
+✔ a cached candidate check is tied to the exact proposed bytes (570.499908ms)
+✔ lost durable Omega memory after checkpoint cannot be claimed as recalled (379.369768ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10338.527076

@@ -144,6 +144,8 @@ test('latest smoke appears separately as genuine actionable release alerts', (t)
   assert.match(tray.textContent,/omega-core · 1.8.1 → 1.9.0/);
   assert.equal(tray.querySelectorAll('a').length,3);
   assert.equal($('summary').querySelectorAll('article').length,2);
+  assert.match($('summary').textContent,/December 23 qualified baseline/);
+  assert.match($('summary').textContent,/REVIEW \(pending, STALE\) → KEEP \(success, PASS\)/);
 });
 
 test('incident investigation filters by reason and preserves raw observations', t=>{
@@ -179,4 +181,61 @@ test('source repair decision center retains actual held attempt and raw reviewer
   assert.match($('repairreview').textContent,/Operator correction · hard-kill proof/);
   assert.match($('repairreview').textContent,/Total test-stage executions: 2/);
   assert.equal($('repairreview').querySelector('pre').textContent,read('runs/real-repair-2026-12-22/attempt1.jsonl'));
+});
+
+test('repair arena displays real mutation matrix and independently inspectable counterexamples', t => {
+  const {$}=dashboard(t);
+  $('repairarena').click();
+  const arena=$('arenaview');
+  assert.equal(arena.hidden,false);
+  assert.match(arena.textContent,/408Python executions/);
+  assert.match(arena.textContent,/49Rejected variants/);
+  assert.match(arena.textContent,/Variant 10 · EQUIVALENT/);
+  assert.equal(arena.querySelectorAll('.arena-grid button').length,50);
+  assert.equal(arena.querySelectorAll('.arena-survive').length,1);
+  assert.match(arena.querySelector('.arena-detail').textContent,/All nine sign pairs/);
+  const filter=arena.querySelector('select');
+  filter.value='reject';filter.onchange();
+  assert.equal(arena.querySelectorAll('.arena-grid button').length,49);
+  arena.querySelector('.arena-grid button').click();
+  assert.match(arena.querySelector('.arena-detail').textContent,/Counterexample: WINDOW=/);
+  assert.match(arena.querySelector('.arena-detail').textContent,/Candidate: .* · required:/);
+  filter.value='survive';filter.onchange();
+  assert.equal(arena.querySelectorAll('.arena-grid button').length,1);
+  assert.match(arena.querySelector('.arena-detail').textContent,/8\/8/);
+  assert.match(arena.querySelector('.arena-detail').textContent,/Exact candidate SHA-256/);
+  const archived=JSON.parse(read('runs/repair-arena-2026-12-23-local/matrix.json'));
+  assert.deepEqual(JSON.parse(arena.querySelector('details pre').textContent),archived);
+  assert.match(arena.textContent,/Independent live panel · HOLD/);
+  assert.match(arena.textContent,/matched 2\/3 fixed cases/);
+  assert.match(arena.textContent,/Variant 10 · required KEEP · returned REVIEW/);
+  assert.match(arena.textContent,/Omega memory recalled: true/);
+  assert.match(arena.querySelector('a').href,/51271248089$/);
+  $('repairqueue').click();
+  assert.equal(arena.hidden,true);
+  assert.match($('repairreview').textContent,/5 held public-fork attempts/);
+});
+
+
+test('CI triage dashboard shows both real false-clear labels, holds them and links exact attempts', t=>{
+  const {$}=dashboard(t);
+  $('citriage').click();
+  const view=$('triageview');
+  assert.equal(view.hidden,false);
+  assert.match(view.textContent,/1\/3 model labels matched/);
+  assert.match(view.textContent,/3\/3 stable receipts/);
+  const cards=[...view.querySelectorAll('article')].slice(1);
+  assert.equal(cards.length,3);
+  const expected=['AGENT · REVIEW','QUALITY · REVIEW','NO_FAILURE · OBSERVED_SUCCESS'];
+  const runs=[51271248089,51114363192,51272873813];
+  for(let i=0;i<cards.length;i++){
+    assert.equal(cards[i].querySelector('h3').textContent,expected[i]);
+    assert.equal(cards[i].querySelector('a').href,'https://github.com/upendra512/NightGuard/actions/runs/'+runs[i]+'/attempts/1');
+    const receipt=JSON.parse(cards[i].querySelector('pre').textContent).result;
+    assert.equal(receipt.advice,'NO_FAILURE');
+    assert.equal(receipt.target.run,runs[i]);
+    assert.match(cards[i].textContent,new RegExp(receipt.evidenceHash));
+    assert.equal(cards[i].querySelectorAll('a').length,receipt.evidence.jobs.length+1);
+  }
+  assert.match(view.textContent,/not current release approval/);
 });

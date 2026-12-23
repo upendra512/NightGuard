@@ -1,0 +1,10 @@
+{
+  "startedAt": "2026-12-23T07:01:12.061723+00:00",
+  "finishedAt": "2026-12-23T07:01:24.494162+00:00",
+  "command": "node scripts/repair-arena.mjs",
+  "exitCode": 0,
+  "environment": "local Node 24.24.0; actual pinned Python source; no model calls",
+  "sourceHash": "fe848a8719b185a50575b986d94ebcd9dd7dcad8331b79beabfa972023018af5",
+  "arenaSourceHash": "7d5ed842002465fa698c8156e7a279f9198f815b30c8b069cf9f219e4e659a56",
+  "exerciseSourceHash": "a66f58c627d0d140c902ac518483ad94292499ba245027aa825bd14d0ad4d218"
+}

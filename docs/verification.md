@@ -91,3 +91,7 @@ The [offline dashboard and verification guide](studio/README.md) compare both co
 ## Real public-fork repair
 
 The [first source-repair pilot](../runs/real-repair-2026-12-22/README.md) is archived with the raw reviewer dissent and initial security gate failure. The source was fetched from a public authorized fork and pinned by hash. Four bad-argument checks failed before the model-written candidate; 8/8 passed after. The run exited HOLD and did not publish a target PR.
+
+## Read-only CI incident response
+
+[Three actual attempt receipts](../runs/incident-triage-2026-12-23/README.md) independently match GitHub attempt/job metadata. Tirion returned false-clear labels on both failed attempts; the deterministic audit retained REVIEW and the workflow exited 2. The success receipt is not a release gate. The initial separate SonarQube reliability failure is preserved. Run `npm run evidence` and open the CI triage dashboard tab.

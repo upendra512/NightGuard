@@ -57,3 +57,24 @@ produces 2 total check stages with memory recall and three controlled model call
 and preserves a single copy of a completed stage. Historical records are intact.
 The [final-day main gate check](../runs/final-day-2026-12-23/README.md) is separate
 and recorded the stable, already-qualified main revision.
+
+## Counterexample arena — separate from archived live repairs
+
+[Reproduction and interpretation](repair-arena.md). Execute all 50 grammar
+variants on eight pinned Python cases each, then compare against the independent
+integer-sign oracle. A separate Tirion reviewer must reject both near-miss
+controls and approve the candidate, with Omega memory recall. No existing HOLD
+is overwritten or treated as publication approval. The [archived local matrix](../runs/repair-arena-2026-12-23-local/README.md) is independently replayed by the suite. The current repair checkpoint also rejects incomplete or wrong-source sample receipts and rechecks actual persisted Omega memory, with a real SIGKILL regression retained.
+
+- [Exact December 23 baseline smoke](../runs/final-main-smoke-2026-12-23/README.md):
+  two live observations, first REVIEW for pending CI / stale Sonar, then KEEP
+  on the exact officially analyzed SHA. It is not a new overnight shift.
+- [Current checkpoint integrity regression](../runs/receipt-integrity-2026-12-23/README.md):
+  actual local targeted-test output and a separate real SIGKILL probe, with
+  two completed check executions and persisted memory recall.
+
+- [Live counterexample panel](../runs/repair-arena-2026-12-23-live/README.md): Tirion chose the valid candidate, but the separate 7B reviewer returned REVIEW for all three cases. Omega recalled the panel; 2/3 correct, final HOLD, no publication. The raw record is audited against the independent runtime matrix.
+
+## Additional exact-attempt incident response evidence (PR #9 candidate)
+
+[Three real workflow attempts](../runs/incident-triage-2026-12-23/README.md) and independent source reconciliation. Tirion matched one of three selected cases; both false-clear suggestions were held at REVIEW by the exact-source verifier. Omega recalled all receipts. The incomplete agent calibration is a safety demonstration, not an achieved model accuracy target. Open the CI triage tab in the generated dashboard to inspect exact jobs and actions.
