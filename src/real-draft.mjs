@@ -1,3 +1,4 @@
+import { resumeDraftPublication } from './draft-resume.mjs';
 import assert from 'node:assert/strict';
 import { auditCompactReceipt } from './real-receipt.mjs';
 import { guardOptions, TARGET } from './real-repair.mjs';
@@ -36,30 +37,5 @@ export function prepareForkDraft({ rows, source, tests, runId }) {
 // leaves an inspectable branch and never advances the default branch.
 export async function publishForkDraft({ rows, source, tests, runId, transport }) {
   const plan=prepareForkDraft({rows,source,tests,runId});
-  const base=await transport.readBase(plan.repo,plan.baseBranch);
-  assert.equal(base.sha,plan.baseSha,'Target base moved');
-  assert.match(base.tree,/^[0-9a-f]{40}$/);
-  await transport.createBranch(plan.repo,plan.branch,plan.baseSha);
-  const tree=await transport.createTree(plan.repo,base.tree,plan.files);
-  assert.match(tree,/^[0-9a-f]{40}$/);
-  const commit=await transport.createCommit(plan.repo,plan.baseSha,tree,plan.title);
-  assert.match(commit,/^[0-9a-f]{40}$/);
-  await transport.advanceBranch(plan.repo,plan.branch,plan.baseSha,commit,false);
-  const candidate=await transport.readCandidate(plan.repo,commit);
-  assert.equal(candidate.parent,plan.baseSha);
-  assert.equal(candidate.tree,tree);
-  assert.equal(candidate.files.length,plan.files.length);
-  for(const expected of plan.files) {
-    const actual=candidate.files.find(f=>f.path===expected.path);
-    assert.equal(actual?.sha256,expected.sha256);
-    assert.equal(actual?.mode,expected.mode);
-  }
-  assert.equal((await transport.readBase(plan.repo,plan.baseBranch)).sha,plan.baseSha,'Target base moved');
-  const pr=await transport.openDraft(plan.repo,plan.baseBranch,plan.branch,plan.title,plan.body);
-  assert.equal(pr.draft,true);
-  assert.equal(pr.headSha,commit);
-  assert.equal(pr.baseSha,plan.baseSha);
-  assert.ok(Number.isSafeInteger(pr.number)&&pr.number>0);
-  return {repo:plan.repo,branch:plan.branch,baseSha:plan.baseSha,headSha:commit,
-    pr:pr.number,draft:true,externalGate:'UNVERIFIED',proof:plan.proof};
+  return resumeDraftPublication({ plan, transport });
 }

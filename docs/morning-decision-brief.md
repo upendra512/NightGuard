@@ -50,3 +50,19 @@ not a controlled accuracy experiment.
 No speculative time or money savings, live incident remediation, or deployment
 claims are inferred from these observations. This decision brief supplements,
 rather than edits, the original overnight reports.
+
+## Isolated repair-publication follow-up
+
+A separate short sprint investigates safe restart after a branch, commit ref,
+or draft has already been published. See [recovery method and limitations](draft-publication-recovery.md)
+and the [first failed model attempt](../runs/draft-publication-2026-12-23-first/README.md).
+The original two overnight reports and all previous refusals remain unchanged.
+The new tests use actual process termination and a persistent simulated remote;
+they do not count as extra unattended time or external repair PRs.
+
+**Latest repair decision:** keep the existing main. Both live writer attempts
+held at deterministic recovery verification; neither invoked the reviewer.
+The operator correction independently passed all three interruption boundaries.
+Review the [isolated repair decision](draft-publication-recovery.md) before
+considering a merge. This is one actual source defect, not three issue closures.
+No external fork publication from either model attempt.

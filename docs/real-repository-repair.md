@@ -79,3 +79,12 @@ Tirion writers failed the actual SIGKILL probe; an operator applied the
 independently tested correction. [Recovery proof and provenance](../runs/checkpoint-repair-2026-12-23-operator/README.md).
 The original pilot is now manual only on the pinned baseline; the repaired
 product has a reproducible regression test, not a claim of successful live autonomous publication.
+
+## Repair-publication restart
+
+On the isolated draft-recovery branch, the publication adapter now distinguishes
+an absent ref from an existing verified candidate and reconciles an existing
+open draft. Adapters need exact `readBranch` and complete `findDrafts`
+operations. See [the recovery protocol and two held live proposals](draft-publication-recovery.md).
+The operator-authored correction is not model authorization to publish the
+earlier external-fork repair. No additional target repo access is required.

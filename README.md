@@ -177,3 +177,13 @@ The [operator correction and actual SIGKILL proof](runs/checkpoint-repair-2026-1
 reduce executions to 2 while retaining the actual historic failures. The committed
 test verifies this on every Linux CI run; its model replies are controlled.
 No external repair PR, auto-merge, or additional overnight run is claimed.
+
+### Isolated development: recoverable repair publication
+
+The [draft publication recovery proof](docs/draft-publication-recovery.md)
+reproduces a real publisher restart defect and preserves both rejected live
+Tirion proposals alongside an independently tested operator correction.
+Three controlled GitHub-transport interruption scenarios recover without
+duplicate completed mutations. These are short tests with actual process
+termination and a simulated transport, not extra overnight work or successful
+autonomous third-party repair PRs. Keep release qualification tied to main.
