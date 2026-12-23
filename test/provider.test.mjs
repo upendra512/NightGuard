@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { tirionProvider, guardProvider, reviewerProvider, checkpointProvider, incidentProvider } from '../src/provider.mjs';
+import { tirionProvider, guardProvider, reviewerProvider, checkpointProvider, incidentProvider, contextWriterProvider } from '../src/provider.mjs';
 import { guardPattern } from '../src/real-repair.mjs';
 
 test(
@@ -80,6 +80,11 @@ console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'complet
     const incident=incidentProvider();
     assert.equal((await incident.generate({messages:[{role:'user',content:'QUALITY'}]})).content,'QUALITY');
     assert.equal((await incident.generate({messages:[{role:'user',content:'invalid'}]})).content,'INVALID');
+    const context=contextWriterProvider({profileHome:root,proposals:['valid expression']});
+    const contextAsk=content=>context.generate({messages:[{role:'user',content}]});
+    assert.equal((await contextAsk('valid expression')).content,'valid expression');
+    assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
+    assert.equal((await contextAsk('other')).content,'INVALID');
     const failures=[];
     const reviewer=reviewerProvider({profileHome:root,onFailure:x=>failures.push(x)});
     assert.equal((await reviewer.generate({messages:[{role:'user',content:'KEEP'}]})).content,'KEEP');

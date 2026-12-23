@@ -139,3 +139,13 @@ export function incidentProvider() {
     return {content:await ask(prompt,undefined,normalizeIncident)};
   }};
 }
+
+// The writer is confined to a separately configured, finite expression profile.
+// Never admit arbitrary JS or raw model output to candidate materialization.
+export function contextWriterProvider({profileHome,proposals}) {
+  return {id:'tirion-sonar-context',supports:['text'],async generate({messages}) {
+    const prompt=messages.findLast(m=>m.role==='user')?.content;
+    const normalizeExpression=text=>typeof text==='string'&&proposals.includes(text.trim())?text.trim():'INVALID';
+    return {content:await ask(prompt,undefined,normalizeExpression,profileHome)};
+  }};
+}
