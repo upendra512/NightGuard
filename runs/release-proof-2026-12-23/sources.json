@@ -1,0 +1,24 @@
+{
+  "job": 158613117680,
+  "startedIST": "2026-12-23 18:45:22 IST",
+  "finishedIST": "2026-12-23 18:47:23 IST",
+  "observedSha": "faadff04fe7475a5ecc38798cdae46bb02bc7883",
+  "logUrl": "https://github.com/upendra512/NightGuard/actions/runs/51341342457/job/158613117680",
+  "artifact": {
+    "id": 17664544599,
+    "name": "release-proof",
+    "size": 9144,
+    "digest": "sha256:42041aae6682bf02620d14032430fc045416ac0466587bc8270ebd66e876470d",
+    "expiresAt": "2027-01-06T13:17:20Z"
+  },
+  "provenance": "Hosted receipts reconstructed verbatim from two complete JSON objects printed in the timestamped job logs; artifact metadata verified, ZIP not downloaded. Local receipts obtained independently using the same command and public API reads.",
+  "independentSourceSnapshotMatched": true,
+  "run": 51341342457,
+  "runAttempt": 1,
+  "event": "push",
+  "headSha": "b769cba8a0357589a4f308b669737aca0eed9dd8",
+  "status": "completed",
+  "conclusion": "success",
+  "startedAt": "2026-12-23T13:15:22Z",
+  "finishedAt": "2026-12-23T13:17:23Z"
+}

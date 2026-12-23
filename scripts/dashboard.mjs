@@ -4,6 +4,7 @@ import { parseJournal } from '../dashboard/data.mjs';
 import { guardOptions } from '../src/real-repair.mjs';
 import { auditIncidentJournal } from '../src/incident.mjs';
 import { pilotTargets } from './incident.mjs';
+import { auditReleaseProof } from '../src/release-proof.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const events = (path) =>
@@ -19,7 +20,11 @@ function journal(path, title, scope, run) {
   return { title, scope, run, raw, hash, review };
 }
 const triageRows=events('runs/incident-triage-2026-12-23/events.jsonl');
+const releaseProof=JSON.parse(read('runs/release-proof-2026-12-23/receipts.json'));
+auditReleaseProof(releaseProof.positive.receipt);
+auditReleaseProof(releaseProof.negative.receipt);
 const data = {
+  releaseProof,
   triage: {rows:triageRows,summary:auditIncidentJournal(triageRows,pilotTargets),
     run:JSON.parse(read('runs/incident-triage-2026-12-23/sources.json')).run},
   shifts: [

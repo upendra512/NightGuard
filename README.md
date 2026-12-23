@@ -12,6 +12,10 @@ A solo [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift
 
 [Final judge evidence map](docs/final-judge-map.md) · [Judge quickstart](docs/judge-quickstart.md) · [Controlled fault benchmark](runs/benchmark-2026-12-21/README.md) · [Live isolated repair evidence](runs/repair-2026-12-21/README.md)
 
+## Exact release qualification
+
+Run `npm run qualify -- --expected <full-main-sha>` for two complete read-only snapshots of the exact main, CI attempt and required steps, coverage, Sonar analysis and official app check. A missing or changed fact yields HOLD, even if the optional Tirion advisor says KEEP. [Strict release proof and limitations](docs/release-proof.md) · [Verified hosted and independent local receipts](runs/release-proof-2026-12-23/README.md).
+
 ## Evaluate NightGuard in two minutes
 
 | Verified capability | Inspect or reproduce |

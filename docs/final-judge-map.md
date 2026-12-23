@@ -78,3 +78,6 @@ is overwritten or treated as publication approval. The [archived local matrix](.
 ## Additional exact-attempt incident response evidence (PR #9 candidate)
 
 [Three real workflow attempts](../runs/incident-triage-2026-12-23/README.md) and independent source reconciliation. Tirion matched one of three selected cases; both false-clear suggestions were held at REVIEW by the exact-source verifier. Omega recalled all receipts. The incomplete agent calibration is a safety demonstration, not an achieved model accuracy target. Open the CI triage tab in the generated dashboard to inspect exact jobs and actions.
+
+### Exact release attestation
+[Inspect the real release proof and negative control](../runs/release-proof-2026-12-23/README.md): two stable snapshots plus an independent local match on the previously qualified main, with exact CI steps and official Sonar app identity. Tirion advised REVIEW and Omega recalled the receipt. The deliberately wrong expected SHA yielded HOLD. This is a historical read-only proof, not approval of any subsequent commit.
