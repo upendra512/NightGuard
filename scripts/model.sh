@@ -50,7 +50,9 @@ export TIRION_OFFLINE=1
 export NO_PROXY=localhost,127.0.0.1
 export no_proxy="$NO_PROXY"
 primary_grammar='root ::= "KEEP" | "UPGRADE" | "REVIEW"'
-if [[ "${1:-}" == incident ]]; then
+if [[ "${1:-}" == tx-type-repair ]]; then
+  primary_grammar='root ::= "0" | "1" | "2" | "3"'
+elif [[ "${1:-}" == incident ]]; then
   primary_grammar='root ::= "PIN" | "TEST" | "QUALITY" | "AGENT" | "ARTIFACT" | "SETUP" | "OTHER" | "MULTIPLE" | "WAIT" | "NO_FAILURE"'
 fi
 ./llama-b13432/llama-server --model coder.gguf --alias qwen2.5-coder --host 127.0.0.1 --port 9931 \
@@ -98,7 +100,7 @@ GRAMMAR
     servers+=("$!")
     ;;
 esac
-if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair || "${1:-}" == repair-arena || "${1:-}" == sonar-context || "${1:-}" == sonar-context-panel || "${1:-}" == draft-publication ]]; then
+if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair || "${1:-}" == repair-arena || "${1:-}" == sonar-context || "${1:-}" == sonar-context-panel || "${1:-}" == draft-publication || "${1:-}" == tx-type-repair ]]; then
   # Separate larger, Apache-2.0 coding model: no shared reviewer weights or endpoint.
   download 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/f0d2d3bb1a8cbc83ff1f890f98ac35ac5f219b2c/qwen2.5-coder-7b-instruct-q4_k_m-00001-of-00002.gguf' \
     reviewer-00001-of-00002.gguf 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be
@@ -107,18 +109,23 @@ if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair || "${1:-}
   export NIGHTGUARD_REVIEWER_HOME="$base/reviewer"
   mkdir -p "$NIGHTGUARD_REVIEWER_HOME/config"
   sed -e 's/:9931/:9935/' -e 's/qwen2.5-coder/qwen2.5-coder-reviewer/' "$TIRION_HOME/config/user-settings.toml" >"$NIGHTGUARD_REVIEWER_HOME/config/user-settings.toml"
+  review_grammar='root ::= "KEEP" | "REVIEW"'
+  if [[ "${1:-}" == tx-type-repair ]]; then
+    review_grammar=$(cd "$repo" && node scripts/tx-type-repair.mjs --grammar)
+    export NIGHTGUARD_TX_WRITER_HOME="$NIGHTGUARD_REVIEWER_HOME"
+  fi
   ./llama-b13432/llama-server --model reviewer-00001-of-00002.gguf --alias qwen2.5-coder-reviewer --host 127.0.0.1 --port 9935 \
     --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja \
-    --grammar 'root ::= "KEEP" | "REVIEW"' --no-webui --no-warmup >reviewer.log 2>&1 &
+    --grammar "$review_grammar" --no-webui --no-warmup >reviewer.log 2>&1 &
   servers+=("$!")
 fi
 for i in {1..90}; do
   kill -0 "${servers[@]}"
-  if (( ${#servers[@]} > 1 )) && ! curl -fsS --max-time 2 http://127.0.0.1:9933/health >/dev/null 2>&1; then
+  if [[ "${1:-}" != tx-type-repair ]] && (( ${#servers[@]} > 1 )) && ! curl -fsS --max-time 2 http://127.0.0.1:9933/health >/dev/null 2>&1; then
     sleep 1
     continue
   fi
-  if (( ${#servers[@]} > 2 )) && ! curl -fsS --max-time 2 http://127.0.0.1:9935/health >/dev/null 2>&1; then
+  if { (( ${#servers[@]} > 2 )) || [[ "${1:-}" == tx-type-repair ]]; } && ! curl -fsS --max-time 2 http://127.0.0.1:9935/health >/dev/null 2>&1; then
     sleep 1
     continue
   fi
@@ -133,6 +140,7 @@ for i in {1..90}; do
       sonar-context) node scripts/sonar-context-pilot.mjs --live ;;
       sonar-context-panel) node scripts/sonar-context-panel.mjs ;;
       draft-publication) node scripts/draft-publication-pilot.mjs ;;
+      tx-type-repair) node scripts/tx-type-repair.mjs ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
       incident) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/incident.mjs --pilot ;;
       qualify) shift; NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/qualify.mjs --agent "$@" ;;
