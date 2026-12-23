@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
 import { isPin } from './policy.mjs';
+import { normalizeCheckpoint } from './checkpoint-repair.mjs';
 
 const exec = promisify(execFile);
 const configNames = [
@@ -44,7 +45,7 @@ async function ask(prompt, writerHome, output = normalize, profileHome, onFailur
       configNames.filter((k) => process.env[k]).map((k) => [k, process.env[k]]),
     );
     // A separate optional local profile can constrain the writer to numeric releases.
-    if (writerHome && (prompt.startsWith('Write the entire ') || prompt.startsWith('Write one Python guard'))) {
+    if (writerHome && (prompt.startsWith('Write the entire ') || prompt.startsWith('Write one Python guard') || prompt.startsWith('Write checkpoint statements'))) {
       env.TIRION_HOME = writerHome;
       delete env.TIRION_SETTINGS_PATH;
     }
@@ -117,5 +118,12 @@ export function reviewerProvider({profileHome,onFailure}) {
   return {id:'tirion-independent-reviewer',supports:['text'],async generate({messages}) {
     const prompt=messages.findLast(m=>m.role==='user')?.content;
     return {content:await ask(prompt,undefined,normalize,profileHome,onFailure)};
+  }};
+}
+
+export function checkpointProvider({writerHome}={}) {
+  return {id:'tirion-checkpoint-writer',supports:['text'],async generate({messages}) {
+    const prompt=messages.findLast(m=>m.role==='user')?.content;
+    return {content:await ask(prompt,writerHome,normalizeCheckpoint)};
   }};
 }

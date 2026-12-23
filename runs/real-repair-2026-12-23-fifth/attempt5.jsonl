@@ -1,0 +1,6 @@
+{"time":"2026-12-23T06:21:55.8768148Z","stage":"before","passing":[false,false,false,false,true,true,true,true],"exits":[0,0,0,0,0,0,0,0]}
+{"time":"2026-12-23T06:22:32.4582089Z","stage":"diagnosis","code":0}
+{"time":"2026-12-23T06:23:09.4157380Z","stage":"writer","attempt":1,"guardCode":10}
+{"time":"2026-12-23T06:23:09.5453070Z","stage":"after","attempt":1,"passing":[true,true,true,true,true,true,true,true],"exits":[1,1,1,1,0,0,0,0]}
+{"time":"2026-12-23T06:25:26.0533258Z","stage":"review","attempt":1,"code":1}
+{"time":"2026-12-23T06:25:26.0534122Z","stage":"decision","draft":false,"attempt":0}

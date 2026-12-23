@@ -58,8 +58,8 @@ an existing authorized GitHub connector can execute the replay-verified plan.
 - [Second held live attempt](../runs/real-repair-2026-12-22-followup/README.md)
 - [PR #7 quality and compatibility checks](https://github.com/upendra512/NightGuard/pull/7/checks)
 
-The new dashboard Repair queue shows all three held attempts rather than disguising
-them as successful autonomous repairs.
+The dashboard Repair queue shows all five held attempts rather than disguising
+them as successful autonomous repairs. The [fourth attempt](../runs/real-repair-2026-12-22-fourth/README.md) was a reviewer provider failure; the [fifth attempt](../runs/real-repair-2026-12-23-fifth/README.md) resolved that failure but the reviewer returned REVIEW. No target PR was opened.
 
 
 ### Separate review model

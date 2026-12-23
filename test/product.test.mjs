@@ -168,6 +168,7 @@ test('source repair decision center retains actual held attempt and raw reviewer
   assert.match($('repairreview').textContent,/First live source repair · HOLD/);
   assert.match($('repairreview').textContent,/Second live source repair · HOLD/);
   assert.match($('repairreview').textContent,/Third live source repair · HOLD/);
+  assert.match($('repairreview').textContent,/Fifth live source repair \(reviewer dissent\) · HOLD/);
   assert.match($('repairreview').textContent,/Independent reviewer: UNAVAILABLE/);
   assert.match($('repairreview').textContent,/Before: 4\/8 · After: 8\/8/);
   assert.match($('repairreview').textContent,/Independent reviewer: REVIEW/);

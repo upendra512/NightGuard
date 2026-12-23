@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { tirionProvider, guardProvider, reviewerProvider } from '../src/provider.mjs';
+import { tirionProvider, guardProvider, reviewerProvider, checkpointProvider } from '../src/provider.mjs';
 import { guardPattern } from '../src/real-repair.mjs';
 
 test(
@@ -36,7 +36,8 @@ require('node:fs').writeFileSync(${JSON.stringify(trace)}, JSON.stringify({
 if (text === 'fail') { console.error('sensitive'); process.exit(1); }
 if (text === 'context test') { console.error('context length exceeds limit; secret test-only-sentinel'); process.exit(1); }
 const guard = 'if WINDOW <= 0 or FIELD < 0: sys.exit("window and field must be positive integers")';
-const result = text.startsWith('Write one Python guard') ? (text.endsWith('bad') ? 'token-like text' : guard) : text;
+const checkpoint = "const before = await once(dir,'before',()=>check(source));\\nconst after = await once(dir,'after-'+attempt,()=>check(candidate));";
+const result = text.startsWith('Write checkpoint statements') ? (text.endsWith('bad')?'invalid':checkpoint) : text.startsWith('Write one Python guard') ? (text.endsWith('bad') ? 'token-like text' : guard) : text;
 console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'completed'},final_text:result}));
 `,
       { mode: 0o700 },
@@ -71,6 +72,11 @@ console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'complet
     assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
     assert.equal((await write('Write one Python guard bad')).content,'INVALID');
     await assert.rejects(writer.generate({messages:[]}), /Unexpected input/);
+    const checkpoint=checkpointProvider({writerHome:root});
+    const request=content=>checkpoint.generate({messages:[{role:'user',content}]});
+    assert.match((await request('Write checkpoint statements')).content,/await once/);
+    assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
+    assert.equal((await request('Write checkpoint statements bad')).content,'INVALID');
     const failures=[];
     const reviewer=reviewerProvider({profileHome:root,onFailure:x=>failures.push(x)});
     assert.equal((await reviewer.generate({messages:[{role:'user',content:'KEEP'}]})).content,'KEEP');

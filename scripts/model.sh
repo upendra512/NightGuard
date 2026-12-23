@@ -61,13 +61,21 @@ cleanup() {
 }
 trap cleanup EXIT
 case "${1:-}" in
-  drill|repair|real-repair|real-repair-strong)
+  drill|repair|real-repair|real-repair-strong|checkpoint-repair)
     target=examples/legacy
     if [[ "$1" == repair ]]; then target=${2:?Expected a project root}; fi
     if [[ "$1" == real-repair || "$1" == real-repair-strong ]]; then
       grammar='root ::= "if WINDOW " cmp " 0 " conj " FIELD " cmp " 0: sys.exit(\"window and field must be positive integers\")"
 cmp ::= "<" | "<=" | ">" | ">=" | "=="
 conj ::= "or" | "and"'
+    elif [[ "$1" == checkpoint-repair ]]; then
+      # The grammar includes single quotes in generated JS; use a literal heredoc.
+      grammar=$(cat <<'GRAMMAR'
+root ::= before "\n" after
+before ::= "const before = receipt(dir,'before',check(source));" | "const before = await once(dir,'before',()=>check(source));"
+after ::= "const after = receipt(dir, 'after-'+attempt, check(candidate));" | "const after = await once(dir,'after-'+attempt,()=>check(candidate));"
+GRAMMAR
+)
     else
       grammar=$(cd "$repo" && cd -- "$target" && node "$repo/scripts/writer-grammar.mjs")
     fi
@@ -80,7 +88,7 @@ conj ::= "or" | "and"'
     servers+=("$!")
     ;;
 esac
-if [[ "${1:-}" == real-repair-strong ]]; then
+if [[ "${1:-}" == real-repair-strong || "${1:-}" == checkpoint-repair ]]; then
   # Separate larger, Apache-2.0 coding model: no shared reviewer weights or endpoint.
   download 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/f0d2d3bb1a8cbc83ff1f890f98ac35ac5f219b2c/qwen2.5-coder-7b-instruct-q4_k_m-00001-of-00002.gguf' \
     reviewer-00001-of-00002.gguf 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be
@@ -110,6 +118,7 @@ for i in {1..90}; do
     case "${1:-}" in
       drill) node scripts/writer-drill.mjs ;;
       real-repair|real-repair-strong) shift; node scripts/real-repair.mjs "$@" ;;
+      checkpoint-repair) node scripts/checkpoint-repair.mjs ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
       handover) shift; node scripts/handover.mjs "$@" ;;
       repair) shift; HOME="$original_home" NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/repair.mjs "$@" ;;

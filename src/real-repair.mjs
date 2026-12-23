@@ -97,11 +97,11 @@ async function remember(dir, content) {
   });
 }
 
-export async function repairReal({ source, dir, model, reviewer = model, emit = () => {} }) {
+export async function repairReal({ source, dir, model, reviewer = model, emit = () => {}, check = exercise }) {
   if (digest(source) !== TARGET.sourceHash) throw Error('Target bytes differ from authorized base');
   mkdirSync(dir, { recursive:true, mode:0o700 });
   receipt(dir, 'target', TARGET);
-  const before = receipt(dir,'before',exercise(source));
+  const before = receipt(dir,'before',check(source));
   emit({stage:'before', rows:before});
   if (!baselineFailed(before)) return {verdict:'HOLD', reason:'baseline not reproduced', target:TARGET};
   const diagnosis = await once(dir, 'diagnosis', () => opinion(model, 'Independent defect triage',
@@ -119,7 +119,7 @@ export async function repairReal({ source, dir, model, reviewer = model, emit = 
     emit({stage:'writer', attempt, guard});
     if (typeof guard !== 'string' || !guardPattern.test(guard)) continue;
     const candidate = applyGuard(source, guard);
-    const after = receipt(dir, 'after-'+attempt, exercise(candidate));
+    const after = receipt(dir, 'after-'+attempt, check(candidate));
     emit({stage:'after', attempt, rows:after, candidateHash:digest(candidate)});
     if (!after.every(r=>r.pass)) continue;
     const review = await once(dir, 'review-'+attempt, () => opinion(reviewer, 'Independent source and regression reviewer',

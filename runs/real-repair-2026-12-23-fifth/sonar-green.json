@@ -1,0 +1,8 @@
+{
+  "sha": "d7c13154f8d2d74cbdb33aa70be33d7500eff1f9",
+  "check": 158356446800,
+  "conclusion": "success",
+  "summary": "Issues  \n![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed.svg '') [0 New issues](https://sonarcloud.io/project/issues?id=upendra512_NightGuard&pullRequest=7&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true)  \n![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/accepted.svg '') [0 Accepted issues](https://sonarcloud.io/project/issues?id=upendra512_NightGuard&pullRequest=7&issueStatuses=ACCEPTED)\n\nMeasures  \n![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed.svg '') [0 Security Hotspots](https://sonarcloud.io/project/security_hotspots?id=upendra512_NightGuard&pullRequest=7&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true)  \n![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed.svg '') [89.1% Coverage on New Code](https://sonarcloud.io/component_measures?id=upendra512_NightGuard&pullRequest=7&metric=new_coverage&view=list)  \n![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed.svg '') [0.0% Duplication on New Code](https://sonarcloud.io/component_measures?id=upendra512_NightGuard&pullRequest=7&metric=new_duplicated_lines_density&view=list)  \n  \n[See analysis details on SonarQube Cloud](https://sonarcloud.io/dashboard?id=upendra512_NightGuard&pullRequest=7)\n\n",
+  "details": "https://sonarcloud.io/dashboard?id=upendra512_NightGuard&pullRequest=7",
+  "job": "https://github.com/upendra512/NightGuard/runs/158356446800"
+}

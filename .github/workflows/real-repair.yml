@@ -2,7 +2,8 @@ name: NightGuard real repository repair pilot
 on:
   push:
     branches: [nightguard-repair/real-repository]
-    paths: [src/real-repair.mjs, src/provider.mjs, scripts/model.sh, scripts/real-repair.mjs, .github/workflows/real-repair.yml]
+    paths: [examples/real-repair/moving-average.py]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
