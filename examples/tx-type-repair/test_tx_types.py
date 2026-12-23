@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Regression for the exact jq/grep counting stage, without a Bitcoin node."""
 import json
-import os
 from pathlib import Path
 import subprocess
 import unittest

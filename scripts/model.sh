@@ -50,7 +50,7 @@ export TIRION_OFFLINE=1
 export NO_PROXY=localhost,127.0.0.1
 export no_proxy="$NO_PROXY"
 primary_grammar='root ::= "KEEP" | "UPGRADE" | "REVIEW"'
-if [[ "${1:-}" == tx-type-repair ]]; then
+if [[ "${1:-}" == tx-type-repair || "${1:-}" == tx-type-rereview ]]; then
   primary_grammar='root ::= "0" | "1" | "2" | "3"'
 elif [[ "${1:-}" == incident ]]; then
   primary_grammar='root ::= "PIN" | "TEST" | "QUALITY" | "AGENT" | "ARTIFACT" | "SETUP" | "OTHER" | "MULTIPLE" | "WAIT" | "NO_FAILURE"'
@@ -141,6 +141,7 @@ for i in {1..90}; do
       sonar-context-panel) node scripts/sonar-context-panel.mjs ;;
       draft-publication) node scripts/draft-publication-pilot.mjs ;;
       tx-type-repair) node scripts/tx-type-repair.mjs ;;
+      tx-type-rereview) node scripts/tx-type-rereview.mjs ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
       incident) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/incident.mjs --pilot ;;
       qualify) shift; NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/qualify.mjs --agent "$@" ;;

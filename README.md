@@ -187,3 +187,14 @@ Three controlled GitHub-transport interruption scenarios recover without
 duplicate completed mutations. These are short tests with actual process
 termination and a simulated transport, not extra overnight work or successful
 autonomous third-party repair PRs. Keep release qualification tied to main.
+
+### Pinned real-repository transaction-counter repair (separate experimental branch)
+
+See [first live held receipt](runs/2026-12-23-tx-type-repair-51375575204/README.md):
+the live Tirion writer improved a Bitcoin Optech fork's exact shell counter from
+3/8 to 8/8 cases, but independent model review mispredicted the old count.
+No repair was published from that failed attempt. A separate reviewer protocol
+retains that original dissent, explicitly distinguishes substring from whole-line
+grep semantics, and requires six independent real command-output predictions
+(including the original challenge). The original threshold has not been relaxed.
+This experiment is separate from the qualified release and the historical overnight shifts.
