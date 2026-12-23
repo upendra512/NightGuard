@@ -23,25 +23,38 @@ test('draft transport binds exact repo, parent, content and reviewer approval',a
   const plan=prepareForkDraft({rows,source,tests});
   assert.match(prepareForkDraft({rows,source,tests,runId:123}).body,/actions\/runs\/123/);
   assert.throws(()=>prepareForkDraft({rows,source,tests,runId:-1}));
-  const calls=[];
   const base={sha:plan.baseSha,tree:'a'.repeat(40)};
   const tree='b'.repeat(40),head='c'.repeat(40);
-  const transport={
-    async readBase(repo,branch){assert.equal(repo,plan.repo);assert.equal(branch,'master');return base},
-    async createBranch(...args){calls.push('branch');assert.deepEqual(args,[plan.repo,plan.branch,plan.baseSha])},
-    async createTree(repo,prior,files){calls.push('tree');assert.equal(prior,base.tree);assert.deepEqual(files,plan.files);return tree},
-    async createCommit(repo,parent,actual){calls.push('commit');assert.equal(parent,plan.baseSha);assert.equal(actual,tree);return head},
-    async advanceBranch(...args){calls.push('advance');assert.deepEqual(args,[plan.repo,plan.branch,plan.baseSha,head,false])},
-    async readCandidate(){return {parent:plan.baseSha,tree,files:plan.files}},
-    async openDraft(repo,baseBranch,branch){calls.push('draft');assert.equal(repo,plan.repo);assert.equal(baseBranch,'master');assert.equal(branch,plan.branch);return {draft:true,headSha:head,baseSha:plan.baseSha,number:1}},
-  };
+  function adapter(overrides={}) {
+    const calls=[],remote={head:null,prs:[]};
+    const transport={
+      async readBase(repo,branch){assert.equal(repo,plan.repo);assert.equal(branch,'master');return base},
+      async readBranch(repo,branch){assert.equal(repo,plan.repo);assert.equal(branch,plan.branch);return remote.head},
+      async createBranch(...args){calls.push('branch');assert.deepEqual(args,[plan.repo,plan.branch,plan.baseSha]);remote.head=plan.baseSha},
+      async createTree(repo,prior,files){calls.push('tree');assert.equal(prior,base.tree);assert.deepEqual(files,plan.files);return tree},
+      async createCommit(repo,parent,actual){calls.push('commit');assert.equal(parent,plan.baseSha);assert.equal(actual,tree);return head},
+      async advanceBranch(...args){calls.push('advance');assert.deepEqual(args,[plan.repo,plan.branch,plan.baseSha,head,false]);remote.head=head},
+      async readCandidate(){return {parent:plan.baseSha,tree,files:plan.files}},
+      async findDrafts(){return remote.prs},
+      async openDraft(repo,baseBranch,branch){
+        calls.push('draft');assert.equal(repo,plan.repo);assert.equal(baseBranch,'master');assert.equal(branch,plan.branch);
+        const pr={draft:true,headSha:head,baseSha:plan.baseSha,number:1};remote.prs.push(pr);return pr;
+      },
+      ...overrides,
+    };
+    return {transport,calls};
+  }
+  const {transport,calls}=adapter();
   const actual=await publishForkDraft({rows,source,tests,transport});
   assert.equal(actual.draft,true);assert.equal(actual.externalGate,'UNVERIFIED');
+  assert.deepEqual(await publishForkDraft({rows,source,tests,transport}),actual);
   assert.deepEqual(calls,['branch','tree','commit','advance','draft']);
-  await assert.rejects(publishForkDraft({rows,source,tests,transport:{...transport,readBase:async()=>({...base,sha:head})}}),/base moved/);
-  await assert.rejects(publishForkDraft({rows,source,tests,transport:{...transport,readCandidate:async()=>({parent:head,tree,files:plan.files})}}));
-  await assert.rejects(publishForkDraft({rows,source,tests,transport:{...transport,readCandidate:async()=>({parent:plan.baseSha,tree,files:plan.files.map(f=>({...f,mode:'100644'}))})}}));
-  await assert.rejects(publishForkDraft({rows,source,tests,transport:{...transport,openDraft:async()=>({draft:false,headSha:head,baseSha:plan.baseSha,number:1})}}));
+  for(const overrides of [
+    {readBase:async()=>({...base,sha:head})},
+    {readCandidate:async()=>({parent:head,tree,files:plan.files})},
+    {readCandidate:async()=>({parent:plan.baseSha,tree,files:plan.files.map(f=>({...f,mode:'100644'}))})},
+    {openDraft:async()=>({draft:false,headSha:head,baseSha:plan.baseSha,number:1})},
+  ]) await assert.rejects(publishForkDraft({rows,source,tests,transport:adapter(overrides).transport}));
   assert.throws(()=>prepareForkDraft({rows,source,tests:tests+'\n'}),/Regression test bytes/);
   const hold=structuredClone(rows);hold.at(-1).draft=false;
   assert.throws(()=>prepareForkDraft({rows:hold,source,tests}));

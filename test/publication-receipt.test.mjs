@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { auditPublicationReceipt } from '../src/publication-receipt.mjs';
+import { auditPublicationReceipt,auditHeldPublication,auditOperatorRecovery } from '../src/publication-receipt.mjs';
+import { readFileSync } from 'node:fs';
+import { materialize,proposals,FIRST_ATTEMPT_HASH } from '../scripts/draft-publication-pilot.mjs';
 import { digest } from '../src/repair.mjs';
 test('receipt binds all three crash boundaries, candidate, decision and timestamp',()=>{
   const writes=['branch','tree','commit','advance','draft'];
@@ -35,4 +37,20 @@ test('receipt binds all three crash boundaries, candidate, decision and timestam
   assert.equal(auditPublicationReceipt(second,candidate,0,'abc').after,3);
   assert.throws(()=>auditPublicationReceipt(second,candidate,0,'different'));
   assert.throws(()=>auditPublicationReceipt(second,candidate,0));
+});
+
+test('both actual held receipts and independent operator replay remain distinct',()=>{
+  const load=name=>readFileSync(new URL('../runs/'+name+'/events.jsonl',import.meta.url),'utf8').trim().split('\n').map(JSON.parse);
+  const baseline=readFileSync(new URL('./fixtures/draft-publication-baseline.txt',import.meta.url),'utf8');
+  const bad=materialize(baseline,proposals[2]);
+  const first=load('draft-publication-2026-12-23-first');
+  const retry=load('draft-publication-2026-12-23-retry');
+  assert.equal(auditHeldPublication(first,bad).verdict,'HOLD');
+  assert.equal(auditHeldPublication(retry,bad,FIRST_ATTEMPT_HASH).verdict,'HOLD');
+  for(const change of [r=>r[2].runs[0].killed=true,r=>r[2].runs[1].prCount=1,r=>r[3].verdict='DRAFT',r=>r[1].index=0]){
+    const badRows=structuredClone(first);change(badRows);assert.throws(()=>auditHeldPublication(badRows,bad));
+  }
+  const probe=JSON.parse(readFileSync(new URL('../runs/draft-publication-2026-12-23-operator/probe.json',import.meta.url),'utf8'));
+  assert.equal(auditOperatorRecovery(probe).passed,3);
+  assert.throws(()=>auditOperatorRecovery(first[0].runs));
 });

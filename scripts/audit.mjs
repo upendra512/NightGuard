@@ -9,6 +9,8 @@ import { auditIncidentJournal } from '../src/incident.mjs';
 import { pilotTargets } from './incident.mjs';
 import { auditReleaseProof } from '../src/release-proof.mjs';
 import { auditContext } from './sonar-context-pilot.mjs';
+import { materialize,proposals,FIRST_ATTEMPT_HASH,verifiedFeedback } from './draft-publication-pilot.mjs';
+import { auditHeldPublication,auditOperatorRecovery } from '../src/publication-receipt.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root));
@@ -95,6 +97,9 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  'draft-publication-2026-12-23-first': ['README.md','events.jsonl'],
+  'draft-publication-2026-12-23-retry': ['README.md','events.jsonl'],
+  'draft-publication-2026-12-23-operator': ['README.md','probe.json','candidate.mjs.txt'],
   'sonar-context-2026-12-23-panel': ['README.md','events.jsonl','sources.json'],
   'sonar-context-2026-12-23-operator': ['README.md','matrix.json','judge-proof.json','local-tests.txt','sonar-failure.json'],
   'sonar-context-2026-12-23-first': ['README.md','events.jsonl','sources.json'],
@@ -126,6 +131,16 @@ const additionalArchives = {
 };
 const archiveFilesVerified = Object.entries(additionalArchives).reduce((count,[dir,files]) =>
   count + verifyManifest(read,'runs/'+dir,files),0);
+const publicationBaseline=read('test/fixtures/draft-publication-baseline.txt').toString();
+const invalidPublication=materialize(publicationBaseline,proposals[2]);
+const firstPublication=read('runs/draft-publication-2026-12-23-first/events.jsonl').toString();
+verifiedFeedback(firstPublication);
+const publicationRows=text=>text.trim().split('\n').map(JSON.parse);
+const publicationFirst=auditHeldPublication(publicationRows(firstPublication),invalidPublication);
+const publicationRetry=auditHeldPublication(publicationRows(read('runs/draft-publication-2026-12-23-retry/events.jsonl').toString()),invalidPublication,FIRST_ATTEMPT_HASH);
+const publicationOperator=auditOperatorRecovery(JSON.parse(read('runs/draft-publication-2026-12-23-operator/probe.json')));
+assert.equal(read('runs/draft-publication-2026-12-23-operator/candidate.mjs.txt').toString(),materialize(publicationBaseline,proposals[0]));
+const draftPublication={first:publicationFirst,retry:publicationRetry,operator:publicationOperator};
 const contextFolder='runs/sonar-context-2026-12-23-first/';
 const contextRows=read(contextFolder+'events.jsonl').toString().trim().split('\n').map(JSON.parse);
 const contextSource=JSON.parse(read(contextFolder+'sources.json'));
@@ -271,6 +286,7 @@ console.log(
       ...timing,
       secondShift,
       archiveFilesVerified,
+      draftPublication,
       contextPilot,
       contextPanel,
       baselineSmoke: {observations:baselineRows.length, decisions:baselineRows.map(row=>row.decision), sha:baselineSources.headSha},
