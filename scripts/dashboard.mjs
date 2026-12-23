@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseJournal } from '../dashboard/data.mjs';
 import { guardOptions } from '../src/real-repair.mjs';
+import { auditIncidentJournal } from '../src/incident.mjs';
+import { pilotTargets } from './incident.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const events = (path) =>
@@ -16,7 +18,10 @@ function journal(path, title, scope, run) {
   const review = events('docs/studio/handover.jsonl').find((row) => row.journal === hash);
   return { title, scope, run, raw, hash, review };
 }
+const triageRows=events('runs/incident-triage-2026-12-23/events.jsonl');
 const data = {
+  triage: {rows:triageRows,summary:auditIncidentJournal(triageRows,pilotTargets),
+    run:JSON.parse(read('runs/incident-triage-2026-12-23/sources.json')).run},
   shifts: [
     journal(
       'runs/2026-12-18/events.jsonl',

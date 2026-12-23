@@ -107,9 +107,10 @@ test('the second shift retains its independent timing and reconciled advice', as
 
 test('the evidence command verifies supplemental archives and retains both failed pilots', async () => {
   const {execFileSync}=await import('node:child_process');
-  const {archiveFilesVerified,competitivePilots,liveArena,baselineSmoke,hardenedRecovery}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
+  const {archiveFilesVerified,competitivePilots,liveArena,baselineSmoke,hardenedRecovery,incidentTriage}=JSON.parse(execFileSync(process.execPath,['scripts/audit.mjs'],{encoding:'utf8'}));
   // Historical 52 supplemental files and 12 new arena/smoke/integrity files.
-  assert.equal(archiveFilesVerified,64);
+  assert.equal(archiveFilesVerified,68);
+  assert.deepEqual(incidentTriage,{stable:3,matched:1,reviewed:2,total:3,recalled:true});
   assert.deepEqual(liveArena,{complete:true,verdict:'HOLD',matched:2,total:3,recalled:true});
   assert.deepEqual(baselineSmoke.decisions,['REVIEW','KEEP']);
   assert.equal(hardenedRecovery.totalChecks,2);

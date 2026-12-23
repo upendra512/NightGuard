@@ -42,6 +42,9 @@ NightGuard separates failed runtime-pin, test, quality, agent, artifact and setu
 bounds all model input to normalized facts, and rechecks the exact attempt after inference.
 A historical success never approves a newer release; no retry or merge is automatic.
 [Incident responder and live experiment](docs/incident-triage.md).
+The [three-attempt hosted pilot](runs/incident-triage-2026-12-23/README.md) exposed two false-clear model labels.
+Both failed attempts remained REVIEW; all three source receipts independently matched, and Omega recalled them.
+The pilot failed its calibration check (1/3), and is available in the offline dashboard.
 
 ## Compatibility and coverage
 

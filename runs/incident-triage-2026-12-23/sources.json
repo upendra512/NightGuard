@@ -1,0 +1,120 @@
+{
+  "run": 51287371646,
+  "job": 158429662698,
+  "sha": "0e552b4faeefec9e59e3e07cf509f6d1eb6d8149",
+  "attempt": 1,
+  "created": "2026-12-23T08:31:38Z",
+  "updated": "2026-12-23T08:36:21Z",
+  "conclusion": "failure",
+  "artifacts": [
+    {
+      "id": 17642503871,
+      "name": "incident-triage",
+      "size": 7878,
+      "digest": "sha256:2653797fec2654afe3597c71f697914cf2a09527ac9c2f2e9b9a4f163801faa6",
+      "expired": false
+    }
+  ],
+  "exitCode": 2,
+  "source": "timestamped JSON records in GitHub job log; artifact metadata retrieved, ZIP not downloaded",
+  "corroboration": {
+    "method": "Independent GitHub REST GET exact attempt and attempt jobs; normalize and compare every field",
+    "checkedAt": "2026-12-23T08:36:58.183Z",
+    "matched": 3,
+    "total": 3,
+    "receipts": [
+      {
+        "repo": "upendra512/NightGuard",
+        "run": 51271248089,
+        "attempt": 1,
+        "sha": "f29fb084f7a043d631b8eff3302cb03de4803456",
+        "status": "completed",
+        "conclusion": "failure",
+        "updatedAt": "2026-12-23T07:06:09Z",
+        "jobs": [
+          {
+            "id": 158376350571,
+            "status": "completed",
+            "conclusion": "failure",
+            "failed": [
+              {
+                "number": 5,
+                "hint": "AGENT"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "upendra512/NightGuard",
+        "run": 51114363192,
+        "attempt": 1,
+        "sha": "3ce4abc5808df67a629147f587f73d998a21cb1f",
+        "status": "completed",
+        "conclusion": "failure",
+        "updatedAt": "2026-12-22T16:50:56Z",
+        "jobs": [
+          {
+            "id": 157842847141,
+            "status": "completed",
+            "conclusion": "success",
+            "failed": []
+          },
+          {
+            "id": 157842847683,
+            "status": "completed",
+            "conclusion": "success",
+            "failed": []
+          },
+          {
+            "id": 157843361878,
+            "status": "completed",
+            "conclusion": "failure",
+            "failed": [
+              {
+                "number": 6,
+                "hint": "QUALITY"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "upendra512/NightGuard",
+        "run": 51272873813,
+        "attempt": 1,
+        "sha": "e8b1225acb4e9b731d5878f7b979bdc73fef4f09",
+        "status": "completed",
+        "conclusion": "success",
+        "updatedAt": "2026-12-23T07:11:31Z",
+        "jobs": [
+          {
+            "id": 158381648739,
+            "status": "completed",
+            "conclusion": "success",
+            "failed": []
+          },
+          {
+            "id": 158381649150,
+            "status": "completed",
+            "conclusion": "success",
+            "failed": []
+          },
+          {
+            "id": 158382404172,
+            "status": "completed",
+            "conclusion": "success",
+            "failed": []
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "stable": 3,
+    "matched": 1,
+    "reviewed": 2,
+    "total": 3,
+    "recalled": true
+  }
+}

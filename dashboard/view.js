@@ -9,7 +9,7 @@ function element(parent, tag, content, cls) {
 const names = { ci: 'Builds', packages: 'Releases', full: 'Combined' };
 const time = (row) => new Date(row.time).toISOString().slice(11, 19);
 const shifts = data.shifts;
-const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation', repairqueue:'repairreview', repairarena:'arenaview' };
+const sectionMap = { compare: 'summary', explore: 'journal', recover: 'replay', incidents: 'investigation', repairqueue:'repairreview', repairarena:'arenaview', citriage:'triageview' };
 function show(page) {
   for (const [button, target] of Object.entries(sectionMap)) {
     $(button).classList.toggle('active', page === button);
@@ -507,3 +507,42 @@ function showArena(parent, arena) {
 
 }
 showArena($('arenaview'), data.arena);
+
+
+function showTriage(parent, triage) {
+  element(parent,'h2','CI incident response');
+  element(parent,'p','Historical attempt classification, not current release approval. No automatic retry, repair or merge.');
+  const metric = element(parent,'article');
+  element(metric,'h3','Hosted Tirion + Omega pilot · calibration failed','amber');
+  const s = triage.summary;
+  element(metric,'p',s.matched+'/'+s.total+' model labels matched · '+s.stable+'/'+s.total+' stable receipts · '+s.reviewed+' REVIEW · Omega memory recalled: '+s.recalled+'.');
+  element(metric,'b','Two false-clear model opinions were blocked by the independent rule; both failed attempts remain REVIEW.');
+  const hosted = element(metric,'a','Original hosted pilot');
+  hosted.href='https://github.com/upendra512/NightGuard/actions/runs/'+triage.run;
+  hosted.target='_blank';hosted.rel='noreferrer';
+  for (const row of triage.rows.filter(r=>r.stage==='incident')) {
+    const r=row.result;
+    const card=element(parent,'article');
+    element(card,'h3',r.category+' · '+r.decision,r.decision==='REVIEW'?'amber':'teal');
+    element(card,'p','Run '+r.target.run+' · attempt '+r.target.attempt+' · model '+r.advice+' · stable '+r.stable);
+    const base='https://github.com/upendra512/NightGuard/actions/runs/'+r.target.run;
+    const source=element(card,'a','Inspect exact attempt');
+    source.href=base+'/attempts/'+r.target.attempt;source.target='_blank';source.rel='noreferrer';
+    element(card,'p',r.action);
+    if (r.evidence) {
+      element(card,'p','Observed commit: '+r.evidence.sha,'small');
+      for (const j of r.evidence.jobs) {
+        const line=element(card,'p');
+        element(line,'span',j.conclusion+' · '+(j.failed.map(step=>step.hint+' #'+(step.number??'?')).join(', ')||'no reported failed steps')+' · ');
+        const job=element(line,'a','Job '+j.id);
+        job.href=base+'/job/'+j.id;job.target='_blank';job.rel='noreferrer';
+      }
+      element(card,'p','Receipt SHA-256: '+r.evidenceHash,'small');
+    }
+    const raw=element(card,'details');
+    element(raw,'summary','Inspect bounded receipt');
+    element(raw,'pre',JSON.stringify(row,null,2));
+  }
+  element(parent,'p','Offline structural and hash audit runs at build time. The archive documents independent source corroboration; the dashboard does not query GitHub.');
+}
+showTriage($('triageview'),data.triage);

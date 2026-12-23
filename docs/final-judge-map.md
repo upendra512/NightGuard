@@ -74,3 +74,7 @@ is overwritten or treated as publication approval. The [archived local matrix](.
   two completed check executions and persisted memory recall.
 
 - [Live counterexample panel](../runs/repair-arena-2026-12-23-live/README.md): Tirion chose the valid candidate, but the separate 7B reviewer returned REVIEW for all three cases. Omega recalled the panel; 2/3 correct, final HOLD, no publication. The raw record is audited against the independent runtime matrix.
+
+## Additional exact-attempt incident response evidence (PR #9 candidate)
+
+[Three real workflow attempts](../runs/incident-triage-2026-12-23/README.md) and independent source reconciliation. Tirion matched one of three selected cases; both false-clear suggestions were held at REVIEW by the exact-source verifier. Omega recalled all receipts. The incomplete agent calibration is a safety demonstration, not an achieved model accuracy target. Open the CI triage tab in the generated dashboard to inspect exact jobs and actions.

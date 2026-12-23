@@ -44,3 +44,7 @@ orders hints by the explicit closed taxonomy, uses a direct SHA-256 digest,
 and adds offline receipt and summary validation, including adversarial
 tampering, duplicate identity and inconsistent status tests. No gate setting
 or scoring condition was changed.
+
+[The actual pilot, including the failure and independent source reconciliation](../runs/incident-triage-2026-12-23/README.md), is now preserved. The dashboard
+CI triage tab links exact historical attempts and jobs and exposes the original model labels.
+Offline build-time auditing does not establish authenticity for arbitrary new input.

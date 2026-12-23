@@ -5,6 +5,8 @@ import { strict as assert } from 'node:assert';
 import { audit } from '../src/evidence.mjs';
 import { auditPilot, verifyManifest } from '../src/receipt-audit.mjs';
 import { auditArenaReceipt } from '../src/arena-receipt.mjs';
+import { auditIncidentJournal } from '../src/incident.mjs';
+import { pilotTargets } from './incident.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root));
@@ -91,6 +93,7 @@ const secondShift = {
   ...windowStats,
 };
 const additionalArchives = {
+  'incident-triage-2026-12-23': ['README.md','events.jsonl','sources.json','quality-failure.json'],
   'final-main-smoke-2026-12-23': ['README.md','events.jsonl','sources.json'],
   'receipt-integrity-2026-12-23': ['README.md','probe.json','targeted-tests.txt'],
   'repair-arena-2026-12-23-live': ['README.md','events.jsonl','sources.json'],
@@ -116,6 +119,17 @@ const additionalArchives = {
 };
 const archiveFilesVerified = Object.entries(additionalArchives).reduce((count,[dir,files]) =>
   count + verifyManifest(read,'runs/'+dir,files),0);
+const incidentFolder = 'runs/incident-triage-2026-12-23/';
+const incidentRows = read(incidentFolder+'events.jsonl').toString().trim().split('\n').map(JSON.parse);
+const incidentSources = JSON.parse(read(incidentFolder+'sources.json'));
+const incidentTriage = auditIncidentJournal(incidentRows,pilotTargets);
+assert.deepEqual(incidentTriage,incidentSources.summary);
+assert.deepEqual(incidentTriage,{stable:3,matched:1,reviewed:2,total:3,recalled:true});
+assert.deepEqual(incidentRows.slice(0,-1).map(r=>r.result.evidence),incidentSources.corroboration.receipts);
+assert.equal(incidentSources.corroboration.matched,3);
+assert.equal(incidentSources.conclusion,'failure');
+assert.equal(incidentSources.exitCode,2);
+assert.deepEqual(incidentRows.slice(0,-1).map(r=>r.result.decision),['REVIEW','REVIEW','OBSERVED_SUCCESS']);
 const baselineSmoke = read('runs/final-main-smoke-2026-12-23/events.jsonl').toString().trim().split('\n').map(JSON.parse);
 const baselineSources = JSON.parse(read('runs/final-main-smoke-2026-12-23/sources.json'));
 assert.deepEqual(baselineSmoke.map(row=>row.event), ['start','sweep-start','observation','sweep-end','sweep-start','observation','sweep-end','finish']);
@@ -156,6 +170,7 @@ console.log(
       baselineSmoke: {observations:baselineRows.length, decisions:baselineRows.map(row=>row.decision), sha:baselineSources.headSha},
       hardenedRecovery,
       liveArena,
+      incidentTriage,
       competitivePilots: attempts,
     },
     null,

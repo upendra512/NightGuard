@@ -215,3 +215,27 @@ test('repair arena displays real mutation matrix and independently inspectable c
   assert.equal(arena.hidden,true);
   assert.match($('repairreview').textContent,/5 held public-fork attempts/);
 });
+
+
+test('CI triage dashboard shows both real false-clear labels, holds them and links exact attempts', t=>{
+  const {$}=dashboard(t);
+  $('citriage').click();
+  const view=$('triageview');
+  assert.equal(view.hidden,false);
+  assert.match(view.textContent,/1\/3 model labels matched/);
+  assert.match(view.textContent,/3\/3 stable receipts/);
+  const cards=[...view.querySelectorAll('article')].slice(1);
+  assert.equal(cards.length,3);
+  const expected=['AGENT · REVIEW','QUALITY · REVIEW','NO_FAILURE · OBSERVED_SUCCESS'];
+  const runs=[51271248089,51114363192,51272873813];
+  for(let i=0;i<cards.length;i++){
+    assert.equal(cards[i].querySelector('h3').textContent,expected[i]);
+    assert.equal(cards[i].querySelector('a').href,'https://github.com/upendra512/NightGuard/actions/runs/'+runs[i]+'/attempts/1');
+    const receipt=JSON.parse(cards[i].querySelector('pre').textContent).result;
+    assert.equal(receipt.advice,'NO_FAILURE');
+    assert.equal(receipt.target.run,runs[i]);
+    assert.match(cards[i].textContent,new RegExp(receipt.evidenceHash));
+    assert.equal(cards[i].querySelectorAll('a').length,receipt.evidence.jobs.length+1);
+  }
+  assert.match(view.textContent,/not current release approval/);
+});
