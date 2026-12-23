@@ -75,3 +75,7 @@ in the offline dashboard to filter all 50 variants and see the exact
 byte-level check outcomes and counterexample for each rejected guard.
 See [the counterexample arena](repair-arena.md) for the exact oracle,
 negative-control panel, and scope. A calibrated panel is not a published PR.
+
+## Exact incident triage
+
+Use `npm run triage -- upendra512/NightGuard 51271248089 1` with a configured local Tirion model. See [incident triage](incident-triage.md). Failed attempts remain REVIEW, even when the agent agrees with a stage hint; a historical successful attempt is not release readiness.

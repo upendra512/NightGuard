@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
 import { isPin } from './policy.mjs';
 import { normalizeCheckpoint } from './checkpoint-repair.mjs';
+import { categories } from './incident.mjs';
 
 const exec = promisify(execFile);
 const configNames = [
@@ -125,5 +126,16 @@ export function checkpointProvider({writerHome}={}) {
   return {id:'tirion-checkpoint-writer',supports:['text'],async generate({messages}) {
     const prompt=messages.findLast(m=>m.role==='user')?.content;
     return {content:await ask(prompt,writerHome,normalizeCheckpoint)};
+  }};
+}
+
+export function normalizeIncident(text) {
+  const label = typeof text === 'string' ? text.trim() : '';
+  return categories.includes(label) ? label : 'INVALID';
+}
+export function incidentProvider() {
+  return {id:'tirion-incident',supports:['text'],async generate({messages}) {
+    const prompt=messages.findLast(m=>m.role==='user')?.content;
+    return {content:await ask(prompt,undefined,normalizeIncident)};
   }};
 }

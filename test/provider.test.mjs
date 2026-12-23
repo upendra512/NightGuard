@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { tirionProvider, guardProvider, reviewerProvider, checkpointProvider } from '../src/provider.mjs';
+import { tirionProvider, guardProvider, reviewerProvider, checkpointProvider, incidentProvider } from '../src/provider.mjs';
 import { guardPattern } from '../src/real-repair.mjs';
 
 test(
@@ -77,6 +77,9 @@ console.log(JSON.stringify({outcome:{status:text === 'stop' ? 'stopped':'complet
     assert.match((await request('Write checkpoint statements')).content,/await once/);
     assert.equal(JSON.parse(readFileSync(trace,'utf8')).home,root);
     assert.equal((await request('Write checkpoint statements bad')).content,'INVALID');
+    const incident=incidentProvider();
+    assert.equal((await incident.generate({messages:[{role:'user',content:'QUALITY'}]})).content,'QUALITY');
+    assert.equal((await incident.generate({messages:[{role:'user',content:'invalid'}]})).content,'INVALID');
     const failures=[];
     const reviewer=reviewerProvider({profileHome:root,onFailure:x=>failures.push(x)});
     assert.equal((await reviewer.generate({messages:[{role:'user',content:'KEEP'}]})).content,'KEEP');

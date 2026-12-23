@@ -23,7 +23,8 @@
     "portfolio": "node scripts/portfolio.mjs",
     "pin-format": "node scripts/pin-format.mjs",
     "judge": "npm test && npm run evidence && npm run benchmark",
-    "repair:arena": "node scripts/repair-arena.mjs"
+    "repair:arena": "node scripts/repair-arena.mjs",
+    "triage": "node scripts/incident.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",

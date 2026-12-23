@@ -49,8 +49,12 @@ SETTINGS
 export TIRION_OFFLINE=1
 export NO_PROXY=localhost,127.0.0.1
 export no_proxy="$NO_PROXY"
+primary_grammar='root ::= "KEEP" | "UPGRADE" | "REVIEW"'
+if [[ "${1:-}" == incident ]]; then
+  primary_grammar='root ::= "PIN" | "TEST" | "QUALITY" | "AGENT" | "ARTIFACT" | "SETUP" | "OTHER" | "MULTIPLE" | "WAIT" | "NO_FAILURE"'
+fi
 ./llama-b13432/llama-server --model coder.gguf --alias qwen2.5-coder --host 127.0.0.1 --port 9931 \
-  --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja --grammar 'root ::= "KEEP" | "UPGRADE" | "REVIEW"' --no-webui --no-warmup >server.log 2>&1 &
+  --ctx-size 24576 --parallel 1 --threads 3 --threads-batch 3 --temp 0.1 --jinja --grammar "$primary_grammar" --no-webui --no-warmup >server.log 2>&1 &
 pid=$!
 servers=("$pid")
 cleanup() {
@@ -123,6 +127,7 @@ for i in {1..90}; do
       checkpoint-repair) node scripts/checkpoint-repair.mjs ;;
       repair-arena) node scripts/repair-arena.mjs --live ;;
       competitive) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/competitive.mjs ;;
+      incident) NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/incident.mjs --pilot ;;
       handover) shift; node scripts/handover.mjs "$@" ;;
       repair) shift; HOME="$original_home" NIGHTGUARD_GITHUB_TOKEN="$token" node scripts/repair.mjs "$@" ;;
       *) NIGHTGUARD_GITHUB_TOKEN="$token" node src/shift.mjs "$@" ;;

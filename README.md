@@ -35,6 +35,14 @@ unit tests are not an inference benchmark. The [new live arena](runs/repair-aren
 
 [Competitive sprint guide](docs/competitive-sprint.md) introduces the offline incident explorer, an explicit read-only public repository portfolio, and a second bounded repair for exact runtime pin files with invalid line endings. [Initial failed live pilots](runs/competitive-2026-12-22/README.md) · [Successful adversarial follow-up](runs/competitive-followup-2026-12-22/README.md). The [latest archived smoke](runs/smoke-2026-12-21-50869531626/README.md) keeps the actual 1.9.0 release alerts; it does not add overnight duration.
 
+## Route individual CI incidents
+
+Inspect a specified GitHub run attempt with `npm run triage -- owner/repo run-id attempt`.
+NightGuard separates failed runtime-pin, test, quality, agent, artifact and setup stages,
+bounds all model input to normalized facts, and rechecks the exact attempt after inference.
+A historical success never approves a newer release; no retry or merge is automatic.
+[Incident responder and live experiment](docs/incident-triage.md).
+
 ## Compatibility and coverage
 
 The three Omega runtime packages are pinned together at **1.9.0**. The
